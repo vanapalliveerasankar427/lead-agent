@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141415">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Lead Agent Live Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Lead Agent, unslopped (method: unslop by Damir Sokolovsky, @heydamir, CC BY 4.0)
+   PRODUCT    Finds Hyderabad businesses with no website, contacts them, tracks who says yes
+   CHARACTER  steady, exact, local
+   WORLD      shop streets, the khata ledger, a call list on a desk
+   MOMENTS    the Interested card on Home, the nearby list with distances
+   SIGNATURE  distance tag in mono with a route dot, like "1.2 km", used wherever distance shows */
+:root,[data-palette=night]{color-scheme:dark;
+  --deep:#0f0f10;--bg:#141415;--tile:#19191b;--tile-2:#232325;--tile-3:#2c2c2f;--line:rgba(237,237,237,.08);--line-2:rgba(237,237,237,.13);
+  --ink:#ededed;--mut:#a1a1a6;--ph:#85858b;--up:#4cc38a;--hot:#ef8a5d;--hot-soft:rgba(239,138,93,.10);
+  --info:#8fb3d9;--info-soft:rgba(143,179,217,.10);--warn:#d9b45f;--warn-soft:rgba(217,180,95,.10);--bad:#e5484d;--bad-soft:rgba(229,72,77,.10);
+  --chat:#0f0f10;--msg-in:#232325;--msg-out:#1d2b23;--msgbox:#19191b;--msgbox-line:rgba(237,237,237,.08);--msgbox-ink:#ededed;
+  --sheet:#19191b;--nav:#0f0f10;--accent-ink:#1a1407;--wa-ink:#06210f;--c:#d4af6a;--c-txt:#d4af6a;--shadow:none}
+[data-palette=day]{color-scheme:light;
+  --deep:#f4f4f5;--bg:#fafafa;--tile:#ffffff;--tile-2:#f4f4f5;--tile-3:#e9e9eb;--line:rgba(23,23,23,.08);--line-2:rgba(23,23,23,.14);
+  --ink:#171717;--mut:#525252;--ph:#737373;--up:#16a34a;--hot:#c4561f;--hot-soft:#fbefe8;
+  --info:#2c6ea3;--info-soft:#eaf1f8;--warn:#8a6412;--warn-soft:#f7f0de;--bad:#dc2626;--bad-soft:#fbeaea;
+  --chat:#f4f4f5;--msg-in:#ffffff;--msg-out:#e6f2ea;--msgbox:#fafafa;--msgbox-line:rgba(23,23,23,.08);--msgbox-ink:#171717;
+  --sheet:#ffffff;--nav:#ffffff;--accent-ink:#ffffff;--wa-ink:#06210f;--c:#866420;--c-txt:#7a5b1c;--shadow:0 1px 2px rgba(0,0,0,.05)}
+html{--accent:var(--c);--accent-soft:color-mix(in srgb,var(--c) 12%,transparent);--ease:cubic-bezier(.22,1,.36,1);--spring:var(--ease);--wa:#25d366;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--sans:Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  overscroll-behavior-y:none;overflow-x:clip;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--sans);overflow-x:clip;min-height:100vh;
+  padding-bottom:calc(84px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
+::selection{background:var(--c);color:var(--accent-ink)}
+a{color:var(--c-txt)}
+h1,h2,h3,.big,.bignum,.ring .pct,.stats b{font-family:var(--sans);font-weight:500;letter-spacing:0;text-wrap:balance}
+h2{font-size:18px;line-height:1.3;margin:0 0 4px}
+h3{font-size:15px;margin:0;line-height:1.35}
+.muted{color:var(--mut)}.small{font-size:13px}
+.aurora,.thread{display:none}
+.lic{width:18px;height:18px;flex:none;display:inline-block;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+/* top bar */
+header.top{position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+header.top .tbar{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:4px;height:56px;padding:0 8px 0 16px}
+.logo{display:flex;align-items:center;gap:8px;flex:1;text-decoration:none;color:var(--ink)}
+.logo img{display:none}
+.logo .mark{width:20px;height:20px;color:var(--c)}
+.logo b{font:600 17px/1 var(--sans);white-space:nowrap}
+.iconbtn{width:40px;height:40px;border:0;border-radius:8px;background:transparent;display:grid;place-items:center;color:var(--mut);cursor:pointer;position:relative;flex:none;transition:background-color .15s var(--ease),color .15s var(--ease),transform .15s var(--ease)}
+.iconbtn:hover{background:var(--tile-2);color:var(--ink)}.iconbtn:active{transform:scale(.97)}
+.iconbtn svg{width:20px;height:20px;stroke-width:1.5}
+.badge{position:absolute;top:6px;right:6px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--hot);color:#1a0d07;font:500 11px/16px var(--mono);text-align:center;display:none}
+.badge.on{display:block}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) 16px max(16px,env(safe-area-inset-left))}
+/* page title */
+.band{padding:24px 0 16px;margin:0}
+.band svg.gl,.hero svg.gl,.seal{display:none!important}
+.band h1{font-size:28px;line-height:1.15;margin:0;font-weight:500}
+.band .sub{color:var(--mut);font-size:14px;margin-top:4px;max-width:60ch}
+/* next-step card (moment) */
+.hero{position:relative;border-radius:16px;padding:20px;margin:0 0 12px;background:var(--tile);border:1px solid var(--line)}
+.hero .k{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.hero .k::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c)}
+.hero.hotbg{background:linear-gradient(var(--hot-soft),var(--hot-soft)),var(--tile);border-color:color-mix(in srgb,var(--hot) 30%,transparent)}
+.hero.hotbg .k::before{background:var(--hot)}
+.hero h2{font-size:22px;line-height:1.25;margin:8px 0 16px;font-weight:500}
+.hero h2 em{font-style:normal;color:var(--c-txt)}.hero.hotbg h2 em{color:var(--hot)}
+.hero .btn{background:var(--c);color:var(--accent-ink);border-color:transparent}
+.hero.hotbg .btn{background:var(--hot);border-color:var(--hot);color:#1a0d07}
+/* cards */
+.card{background:var(--tile);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;position:relative;box-shadow:var(--shadow)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 12px}
+.bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.bento>*{margin:0}
+.stat{display:flex;flex-direction:column;justify-content:space-between;min-height:112px;padding:16px;border-radius:12px}
+.stat .lab{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:8px}
+.stat .lab i{width:6px;height:6px;border-radius:50%;background:var(--tile-3)}
+.stat .big{font:500 30px/1 var(--sans);margin:12px 0 4px;font-variant-numeric:tabular-nums}
+.stat .foot{font-size:12px;color:var(--mut)}
+.stat.lime .lab i{background:var(--c)}.stat.lime .big{color:var(--ink)}
+.stat.sky .lab i{background:var(--info)}
+.stat.hot .lab i{background:var(--hot)}.stat.hot .big{color:var(--hot)}
+/* motion: one entrance, short */
+.anim>*{animation:rise .36s var(--ease) both;animation-delay:calc(min(var(--i,0),5)*48ms)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+@keyframes pop{from{opacity:0}}
+@keyframes fi{from{opacity:0}}
+section[data-view]{display:none}section[data-view].on{display:block;animation:fi .2s var(--ease)}
+/* buttons */
+.btn{font:500 14px/1.2 var(--sans);min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line-2);cursor:pointer;background:var(--tile-2);color:var(--ink);
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+  transition:background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease),transform .15s var(--ease)}
+.btn:hover{background:var(--tile-3)}.btn:active{transform:scale(.98)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.brand{background:var(--c);border-color:transparent;color:var(--accent-ink)}
+.btn.brand:hover{background:color-mix(in srgb,var(--c) 88%,var(--ink))}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:var(--wa-ink)}.btn.wa .lic{width:18px;height:18px}
+.btn.ghost{background:transparent;box-shadow:none}.btn.ghost:hover{background:var(--tile-2)}
+.btn.hot{background:var(--hot);border-color:var(--hot);color:#1a0d07}
+.btn.danger{background:var(--bad-soft);border-color:transparent;color:var(--bad)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:13px;border-radius:8px}
+.btn.block{width:100%}.btn.big{min-height:48px;font-size:15px}
+.btn .lic{width:16px;height:16px;vertical-align:-3px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;gap:8px;align-items:center;justify-content:space-between}
+:focus-visible{outline:2px solid var(--c);outline-offset:2px;border-radius:8px}
+/* inputs */
+label{display:block;font-size:13px;font-weight:500;color:var(--mut);margin:12px 0 4px}
+input,select,textarea{font:16px var(--sans);width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--tile-2);color:var(--ink);transition:border-color .15s var(--ease)}
+input::placeholder,textarea::placeholder{color:var(--ph)}
+input:focus,select:focus,textarea:focus{border-color:var(--c);outline:none}
+textarea{min-height:168px;resize:vertical;line-height:1.55}
+/* setup checklist */
+.step{display:flex;align-items:center;gap:12px;padding:12px 0}
+.step+.step{border-top:1px solid var(--line)}
+.check{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;flex:none;color:transparent}
+.check .lic{width:14px;height:14px;stroke-width:2}
+.check.done{background:var(--up);border-color:var(--up);color:#06210f}
+.step .txt{flex:1}
+.meter{height:4px;border-radius:2px;background:var(--tile-2);overflow:hidden;margin:12px 0 4px}
+.meter i{display:block;height:100%;border-radius:2px;background:var(--c);transition:transform .5s var(--ease)}
+/* list rows */
+.lead{display:flex;gap:12px;align-items:center;padding:12px 4px;cursor:pointer;width:100%;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;color:inherit;font:inherit;transition:background-color .15s var(--ease);border-radius:0}
+.lead:last-child{border-bottom:0}
+.leadwrap{border-bottom:1px solid var(--line)}.leadwrap:last-child{border-bottom:0}.leadwrap .lead{border-bottom:0;padding-bottom:8px}
+.qacts{display:flex;flex-wrap:wrap;gap:8px;padding:0 4px 12px 56px}
+.reach{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--ink);margin-top:2px}.reach>span{display:inline-flex;align-items:center;gap:4px;overflow-wrap:anywhere}.reach .lic{width:14px;height:14px;color:var(--ph)}
+.lead:hover{background:var(--tile-2)}
+.av3d{position:relative;flex:none;width:40px;height:40px;border-radius:10px;background:var(--tile-2);border:1px solid var(--line);display:grid;place-items:center;color:var(--mut)}
+.av3d .lic{width:18px;height:18px}
+.av3d .flame{position:absolute;right:-2px;top:-2px;width:10px;height:10px;border-radius:50%;background:var(--hot);border:2px solid var(--tile)}
+.lead .body{flex:1}
+.lead h3{font:500 15px/1.35 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{display:inline-flex;align-items:center;gap:6px;font:500 12px/1 var(--sans);padding:4px 8px;border-radius:6px;background:var(--tile-2);color:var(--mut);white-space:nowrap;border:0}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.plain::before{display:none}
+.pill.drafted{color:var(--mut)}
+.pill.contacted{color:var(--info);background:var(--info-soft)}
+.pill.replied{color:var(--warn);background:var(--warn-soft)}
+.pill.interested,.pill.won{color:var(--hot);background:var(--hot-soft)}
+.pill.not_interested,.pill.do_not_contact{color:var(--bad);background:var(--bad-soft)}
+.empty{text-align:center;color:var(--mut);padding:24px 12px;border-radius:12px;background:var(--tile-2);font-size:14px}
+.empty .e{display:block;margin:0 auto 8px;width:24px;height:24px;color:var(--ph)}.empty .e .lic{width:24px;height:24px}
+.empty h2{color:var(--ink)}
+/* chips + tiles */
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px}
+.chips.scroll::-webkit-scrollbar{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;font:500 13px var(--sans);min-height:32px;padding:4px 12px;border-radius:8px;background:transparent;border:1px solid var(--line);color:var(--mut);cursor:pointer;white-space:nowrap;flex:none;transition:background-color .15s var(--ease),color .15s var(--ease),border-color .15s var(--ease)}
+.chip:hover{color:var(--ink)}
+.chip.on{background:var(--tile-2);border-color:var(--line-2);color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.chip .c{color:var(--ph);font:400 12px var(--mono)}
+.chip .lic{width:16px;height:16px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(min-width:600px){.tiles{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.tile{font:inherit;border:1px solid var(--line);background:var(--tile);border-radius:12px;padding:12px 8px;cursor:pointer;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:8px;position:relative;min-height:84px;transition:background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease)}
+.tile .em{line-height:0}.tile .em .lic{width:22px;height:22px}
+.tile span{font-size:13px;text-align:center;line-height:1.25}
+.tile:hover{background:var(--tile-2)}
+.tile.on{border-color:var(--c);background:var(--accent-soft);color:var(--ink)}
+.tile.on .em{color:var(--c-txt)}
+.tile.on::after{content:"";position:absolute;top:8px;right:8px;width:6px;height:6px;border-radius:50%;background:var(--c)}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border-radius:12px;background:var(--tile-2);border:1px solid var(--line);cursor:pointer}
+.switch input{appearance:none;-webkit-appearance:none;width:44px;height:24px;min-height:0;padding:0;border-radius:12px;background:var(--tile-3);position:relative;cursor:pointer;flex:none;transition:background-color .15s var(--ease);border:0}
+.switch input::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .18s var(--ease)}
+.switch input:checked{background:var(--c)}.switch input:checked::after{transform:translateX(20px)}
+/* segmented */
+.seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--deep);border:1px solid var(--line);margin:0 0 12px;overflow-x:auto;scrollbar-width:none;position:relative}
+.seg .ind{display:none}
+.seg button{flex:1 0 auto;border:0;background:transparent;color:var(--mut);font:500 14px var(--sans);padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background-color .15s var(--ease),color .15s var(--ease)}
+.seg button .lic{width:16px;height:16px}
+.seg button .c{font-weight:400}
+#waSeg button{flex:1 1 0;padding:8px 4px;gap:6px}
+.seg button.on{background:var(--tile-2);color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+/* ring + stats + feed */
+.ringwrap{display:flex;align-items:center;gap:16px}
+.ring{width:104px;height:104px;flex:none;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:6;stroke-linecap:round}
+.ring .bg{stroke:var(--tile-2)}.ring .fg{stroke:var(--c);transition:stroke-dashoffset .5s var(--ease)}
+.ring .pct{position:absolute;inset:0;display:grid;place-items:center;font:500 20px var(--mono)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;flex:1}
+.stats b{display:block;font:500 20px var(--mono);font-variant-numeric:tabular-nums}.stats span{font-size:12px;color:var(--mut)}
+.feed{margin-top:16px;display:flex;flex-direction:column;gap:4px;max-height:188px;overflow:hidden}
+.feed div{font-size:13px;padding:8px 12px;border-radius:8px;background:var(--tile-2);color:var(--mut)}
+.feed div::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ph);margin-right:8px;vertical-align:middle}
+.bar{height:4px;border-radius:2px;background:var(--tile-2);overflow:hidden;margin:12px 0 0}
+.bar i{display:block;height:100%;border-radius:2px;background:var(--c);transition:width .5s var(--ease)}
+/* send card stack */
+.stack{position:relative}
+.stack .peek{display:none}
+.scard{position:relative;transition:transform .3s var(--ease),opacity .3s var(--ease)}
+.scard.out{transform:translateX(-12px);opacity:0}
+.scard.skip{transform:translateX(12px);opacity:0}
+.scard.in{animation:rise .3s var(--ease) both}
+.msgbox{white-space:pre-wrap;background:var(--msgbox);border:1px solid var(--msgbox-line);color:var(--msgbox-ink);border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.55;max-height:240px;overflow:auto;margin:12px 0}
+.counter{font-size:13px;color:var(--mut)}.counter b{color:var(--ink);font-family:var(--mono);font-weight:500}
+.bignum{font:500 32px var(--mono);text-align:center;margin:16px 0 4px;font-variant-numeric:tabular-nums}
+/* contact rows */
+.cline{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:13px;margin-top:2px;color:var(--mut)}
+.cline .lic{width:14px;height:14px;color:var(--ph)}
+.cline.mobile,.cline.landline{color:var(--ink);font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
+.cline.none{color:var(--ph)}
+.ctag{font:500 11px/1 var(--sans);padding:3px 6px;border-radius:4px;background:var(--tile-2);color:var(--mut)}
+.ctag.wa{background:color-mix(in srgb,var(--up) 12%,transparent);color:var(--up)}
+/* signature: distance tag */
+.dist{display:inline-flex;align-items:center;gap:4px;font:500 12px/1 var(--mono);color:var(--ink)}
+.dist::before{content:"";width:6px;height:6px;border-radius:50%;border:1.5px solid var(--c)}
+.creach{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 4px}
+.creach span{font-size:12px;font-weight:500;padding:4px 8px;border-radius:6px;background:var(--tile-2);color:var(--mut);display:inline-flex;align-items:center;gap:4px}
+.creach span .lic{width:12px;height:12px;stroke-width:2}
+.creach span.yes{background:color-mix(in srgb,var(--up) 12%,transparent);color:var(--up)}
+.creach span.no{color:var(--ph)}
+.crow{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.crow:first-of-type{border-top:0}
+.crow .ic{width:36px;height:36px;display:grid;place-items:center;flex:none;border-radius:8px;background:var(--tile-2);color:var(--mut)}
+.crow .v{flex:1 1 168px}.crow .v b{display:block;font:500 15px var(--sans);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.crow .v span{font-size:12px;color:var(--mut)}
+.crow .acts{display:flex;gap:8px;flex:none;margin-left:auto}
+.enq{background:var(--hot-soft);border:1px solid color-mix(in srgb,var(--hot) 30%,transparent);border-radius:12px;padding:16px;margin:12px 0;display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:14px}
+.enq dt{color:var(--mut)}.enq dd{margin:0;font-weight:500}
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:89;opacity:0;pointer-events:none;transition:opacity .3s var(--ease)}
+.scrim.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:640px;max-height:90vh;overflow:auto;background:var(--sheet);border-top:1px solid var(--line-2);border-radius:20px 20px 0 0;z-index:90;
+  padding:4px 16px calc(24px + env(safe-area-inset-bottom));transform:translateY(105%);visibility:hidden;transition:transform .4s var(--ease),visibility .4s}
+.sheet.open{transform:none;visibility:visible}
+.sheet .card{background:var(--bg)}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--line-2);margin:8px auto 16px}
+.chat{background:var(--chat);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;max-height:320px;overflow:auto}
+.msg{max-width:86%;padding:8px 12px;border-radius:12px 12px 12px 4px;white-space:pre-wrap;font-size:14px;background:var(--msg-in)}
+.msg.out{align-self:flex-end;background:var(--msg-out);border-radius:12px 12px 4px 12px}
+.msg small{display:block;font:400 11px var(--mono);color:var(--mut);margin-top:4px}
+details>summary{list-style:none;cursor:pointer;font-weight:500;display:flex;align-items:center;justify-content:space-between;gap:8px}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"";width:7px;height:7px;border-right:1.5px solid var(--mut);border-bottom:1.5px solid var(--mut);transform:rotate(45deg);transition:transform .18s var(--ease);flex:none}
+details[open]>summary::after{transform:rotate(-135deg)}
+/* bottom dock */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--nav);border-top:1px solid var(--line);
+  padding:4px 4px calc(4px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+nav.tabs .ind{display:none}
+nav.tabs button{flex:1 1 0;max-width:148px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;border:0;background:none;color:var(--ph);font:500 11px var(--sans);cursor:pointer;white-space:nowrap;transition:color .15s var(--ease)}
+nav.tabs button i{width:44px;height:24px;border-radius:8px;display:grid;place-items:center;transition:background-color .15s var(--ease)}
+nav.tabs .lic{width:20px;height:20px}
+nav.tabs button.on{color:var(--ink)}
+nav.tabs button.on i{background:var(--tile-2);color:var(--c-txt)}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:95;max-width:440px;margin:0 auto;display:flex;align-items:center;gap:12px;
+  padding:12px 8px 12px 12px;border-radius:12px;background:var(--tile-2);border:1px solid var(--line-2);color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.28);
+  opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .18s var(--ease),transform .18s var(--ease)}
+#toast.on{opacity:1;transform:none;pointer-events:auto}
+#toast .ti{width:28px;height:28px;flex:none;border-radius:8px;display:grid;place-items:center;background:var(--accent-soft);color:var(--c-txt)}
+#toast .ti .lic{width:16px;height:16px;stroke-width:2}
+#toast.ok .ti{background:color-mix(in srgb,var(--up) 14%,transparent);color:var(--up)}
+#toast.warn .ti{background:var(--warn-soft);color:var(--warn)}
+#toast.error .ti{background:var(--bad-soft);color:var(--bad)}
+#toast .tt{flex:1;font-size:14px;line-height:1.35}#toast .tt b{display:block;font-weight:500}#toast .tt span{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+#toast .tx{flex:none;width:32px;height:32px;border:0;border-radius:8px;background:none;color:var(--ph);display:grid;place-items:center;cursor:pointer}
+#toast .tx:hover{background:var(--tile-3);color:var(--ink)}#toast .tx .lic{width:16px;height:16px}
+#toast .ta{flex:none;border:0;background:none;color:var(--c-txt);font:500 14px var(--sans);padding:8px;cursor:pointer}
+.banner{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--tile);font-size:13px;color:var(--mut);margin:0 0 12px}
+.banner b{color:var(--ink);font-weight:500}
+.skel{height:56px;border-radius:10px;margin:8px 0;background:var(--tile-2)}
+.confetti{display:none}
+/* auth */
+.auth{max-width:420px;margin:6vh auto 0}
+.auth .seg{margin-top:4px}
+.err{padding:12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--bad) 40%,transparent);background:var(--bad-soft);font-size:14px;margin-top:12px}
+.swatches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.swatch{font:500 14px var(--sans);color:var(--mut);background:var(--tile-2);border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.swatch.on{border-color:var(--c);color:var(--ink)}
+.swatch .dots{display:flex}.swatch .dots i{width:14px;height:14px;border-radius:50%;border:1px solid var(--line-2);margin-left:-4px}.swatch .dots i:first-child{margin-left:0}
+.ulist .lead{cursor:default}
+.hide{display:none!important}
+/* OTP: glass card on a gold light, only on this screen */
+.otp-stage{position:relative;margin:24px -16px 0;padding:32px 16px 40px;border-radius:24px;overflow:hidden;isolation:isolate;
+  background:linear-gradient(115deg,transparent 30%,color-mix(in srgb,var(--c) 14%,transparent) 48%,transparent 62%),radial-gradient(120% 60% at 110% 0%,color-mix(in srgb,var(--c) 28%,transparent),transparent 60%),radial-gradient(90% 50% at -20% 100%,color-mix(in srgb,var(--c) 18%,transparent),transparent 60%),var(--deep)}
+.otp-stage::before{content:"";position:absolute;inset:-40% -60%;z-index:-1;background:repeating-linear-gradient(115deg,transparent 0 46px,color-mix(in srgb,var(--c) 18%,transparent) 47px 49px,transparent 50px 110px);
+  mask:radial-gradient(70% 60% at 70% 30%,#000,transparent 75%);-webkit-mask:radial-gradient(70% 60% at 70% 30%,#000,transparent 75%)}
+.otp-card{position:relative;max-width:400px;margin:0 auto;padding:28px 20px 20px;border-radius:20px;text-align:center;
+  background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 45%,rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.12);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 20px 40px -20px rgba(0,0,0,.6);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2)}
+[data-palette=day] .otp-stage{background:radial-gradient(120% 60% at 110% 0%,color-mix(in srgb,var(--c) 22%,transparent),transparent 60%),#efece6}
+[data-palette=day] .otp-card{background:linear-gradient(160deg,rgba(255,255,255,.85),rgba(255,255,255,.55));border-color:rgba(0,0,0,.06);box-shadow:inset 0 1px 0 #fff,0 20px 40px -24px rgba(80,60,20,.35)}
+.otp-key{width:44px;height:44px;margin:0 auto 12px;display:grid;place-items:center;border-radius:12px;color:var(--c-txt);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 10%,transparent)}
+.otp-key .lic{width:20px;height:20px}
+.otp-card h1{font-size:28px;line-height:1.15;margin:0;font-weight:500}.otp-card h1 em{font-style:normal;color:var(--c-txt)}
+.otp-sub{color:var(--mut);font-size:14px;margin:8px auto 24px;max-width:30ch}.otp-sub b{color:var(--ink);font-weight:500}
+.otp-row{display:flex;justify-content:center;gap:8px}
+.otp-box{width:44px;height:52px;min-height:0;padding:0;text-align:center;font:500 22px var(--mono);caret-color:var(--c);border-radius:12px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);color:var(--ink);transition:border-color .15s var(--ease),background-color .15s var(--ease),box-shadow .15s var(--ease),transform .15s var(--ease)}
+[data-palette=day] .otp-box{background:#fff;border-color:rgba(0,0,0,.1)}
+.otp-box:focus{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent);outline:none}
+.otp-box.filled{border-color:color-mix(in srgb,var(--c) 70%,transparent);background:color-mix(in srgb,var(--c) 8%,transparent);animation:otpIn .18s var(--ease)}
+@keyframes otpIn{from{transform:scale(.92)}}
+.otp-card.bad .otp-row{animation:otpShake .32s var(--ease)}.otp-card.bad .otp-box{border-color:color-mix(in srgb,var(--bad) 70%,transparent)}
+@keyframes otpShake{20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.otp-card.ok .otp-box{border-color:var(--up);background:color-mix(in srgb,var(--up) 12%,transparent);transition-delay:calc(var(--d,0)*40ms)}
+.otp-err{min-height:20px;margin:12px 0 0;font-size:13px;color:var(--bad)}
+.otp-resend{margin:4px 0 16px;font-size:13px;color:var(--mut)}.otp-resend .linkbtn{margin:0;padding:4px}.otp-resend .linkbtn:disabled{color:var(--mut);cursor:default;text-decoration:none}
+.otp-go .lic{transition:transform .15s var(--ease)}.otp-go:not(:disabled):hover .lic{transform:translateX(2px)}.otp-go.busy{opacity:.7}
+.otp-alt{margin:12px 0 0;font-size:12px;color:var(--ph)}.otp-back{margin:4px 0 0}
+@media(max-width:370px){.otp-box{width:38px;height:48px}.otp-row{gap:6px}}
+/* code accepted: the boxes lock into a grid, green lines join them, one tick */
+.otp-row{position:relative}.otp-row .otp-box{position:relative;z-index:1}
+.otp-row.lock{display:grid;grid-template-columns:repeat(var(--cols,3),44px);gap:20px 28px;justify-content:center;padding:4px 0}
+.otp-card.ok .otp-box{box-shadow:0 0 16px -6px color-mix(in srgb,var(--up) 70%,transparent)}
+.otp-lines,.otp-tickw{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.otp-lines{z-index:0}.otp-tickw{z-index:2}
+.otp-lines line{stroke:var(--up);stroke-width:2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .3s var(--ease)}
+.otp-lines.on line{stroke-dashoffset:0}
+.otp-tickw circle{fill:var(--up);transform-box:fill-box;transform-origin:center;transform:scale(0);transition:transform .28s var(--ease)}
+.otp-tickw path{fill:none;stroke:#0f1a12;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .24s .14s var(--ease)}
+.otp-row.done .otp-box{opacity:.3;transition:opacity .25s var(--ease)}
+.otp-row.done .otp-tickw circle{transform:scale(1)}.otp-row.done .otp-tickw path{stroke-dashoffset:0}
+.linkbtn{border:0;background:none;padding:8px 0;margin:4px 0 0;font:500 13px var(--sans);color:var(--c-txt);cursor:pointer}
+.linkbtn:hover{text-decoration:underline}
+.avatar{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--tile-2);border:1px solid var(--line);color:var(--mut);font:500 14px var(--sans)}
+code{font:12px var(--mono);background:var(--tile-2);padding:2px 6px;border-radius:4px;overflow-wrap:anywhere}
+.num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+@media(max-width:370px){nav.tabs button i{width:40px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>try{document.documentElement.dataset.palette=JSON.parse(localStorage.getItem("la_theme"))||"night"}catch(e){document.documentElement.dataset.palette="night"}</script>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12b48f"/><stop offset="1" stop-color="#5fd9b8"/></linearGradient></defs></svg>
+
+<header class="top" id="topbar"><div class="tbar">
+  <a class="logo" href="#" data-tab="home"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg><b>Lead Agent</b></a>
+  <button class="iconbtn" data-action="theme" aria-label="Switch light or dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  <button class="iconbtn" data-action="alerts" aria-label="Alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="badge" id="bellBadge"></span></button>
+  <button class="iconbtn" data-tab="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</div><div class="thread"></div></header>
+<div class="wrap">
+  <div class="band" id="pageBand"><svg class="gl" aria-hidden="true"></svg><span class="seal" id="seal">LA</span><h1 id="title">Lead Agent</h1><div class="sub" id="subtitle"></div></div>
+  <div id="demoBanner" class="banner hide"></div>
+
+  <section data-view="login"><div class="auth" id="auth"></div></section>
+
+  <section data-view="home"><div id="home" class="anim"></div></section>
+
+  <section data-view="find"><div id="find"></div></section>
+
+  <section data-view="send">
+    <div class="seg" id="sendSeg"><span class="ind"></span><button data-mode="quick" class="on" data-ic="chat">WhatsApp</button><button data-mode="call" data-ic="phone">Call</button><button data-mode="bulk" data-ic="rocket">Auto</button></div>
+    <div id="send"></div>
+  </section>
+
+  <section data-view="clients">
+    <div class="card" style="padding:12px 12px 6px">
+      <input id="leadSearch" type="search" placeholder="Search" aria-label="Search">
+      <div class="seg" id="waSeg" style="margin:12px 0 8px;overflow:visible"></div>
+      <div class="chips scroll" id="statusChips"></div>
+      <div class="chips scroll" id="contactChips" style="margin-top:4px"></div>
+      <div class="chips scroll" id="distChips" style="margin-top:4px"></div>
+      <p class="muted small hide" id="waHint" style="margin:8px 4px 4px"></p>
+    </div>
+    <div class="card"><div id="leadList"></div></div>
+  </section>
+
+  <section data-view="settings"><form id="settingsForm" class="anim"></form></section>
+</div>
+
+<div class="scrim" id="scrim" data-action="close-sheet"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Details"><div class="grab"></div><div id="sheetBody"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<nav class="tabs" id="tabs">
+  <span class="ind" id="navInd"></span>
+  <button data-tab="home" class="on"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></i>Home</button>
+  <button data-tab="find"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg></i>Find</button>
+  <button data-tab="send"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></i>Send</button>
+  <button data-tab="clients"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></i>Clients</button>
+</nav>
+
+<script>
+/* In-browser sample backend for the live demo. Same logic as the Python server, fake data, nothing is sent. */
+window.LEAD_AGENT_MOCK = (() => {
+const PRESETS = {"cities": {"Hyderabad": ["Ameerpet", "Banjara Hills", "Jubilee Hills", "Madhapur", "Gachibowli", "Kondapur", "Kukatpally", "KPHB Colony", "Miyapur", "Chandanagar", "Lingampally", "Nizampet", "Bachupally", "Manikonda", "Tolichowki", "Mehdipatnam", "Attapur", "Rajendranagar", "Himayatnagar", "Narayanaguda", "Abids", "Koti", "Nampally", "Charminar", "Secunderabad", "Begumpet", "Somajiguda", "Panjagutta", "SR Nagar", "Erragadda", "Sanath Nagar", "Moosapet", "Dilsukhnagar", "LB Nagar", "Kothapet", "Vanasthalipuram", "Hayathnagar", "Uppal", "Habsiguda", "Tarnaka", "Malkajgiri", "ECIL", "AS Rao Nagar", "Kompally", "Alwal", "Bowenpally", "Shamshabad", "Masab Tank"], "Vijayawada": ["Benz Circle", "Governorpet", "Patamata", "Moghalrajpuram", "Labbipet", "Gunadala", "Bhavanipuram", "Auto Nagar", "Poranki", "Kanuru"], "Visakhapatnam": ["MVP Colony", "Dwaraka Nagar", "Gajuwaka", "Madhurawada", "Seethammadhara", "Rushikonda", "Asilmetta", "Maddilapalem", "Pendurthi", "NAD Junction"], "Warangal": ["Hanamkonda", "Kazipet", "Subedari", "Nakkalagutta", "Hunter Road"]}, "categories": ["clinics", "dental clinic", "skin clinic", "physiotherapy", "diagnostic centre", "hospital", "hotels", "restaurants", "cafe", "bakery", "gym", "beauty salon", "play school", "coaching centre", "interior designer", "real estate agent", "car service", "boutique"], "coords": {"Ameerpet": [17.4375, 78.4483], "Banjara Hills": [17.4156, 78.4347], "Jubilee Hills": [17.4325, 78.4073], "Madhapur": [17.4483, 78.3915], "Gachibowli": [17.4401, 78.3489], "Kondapur": [17.461, 78.363], "Kukatpally": [17.4849, 78.4138], "KPHB Colony": [17.4933, 78.3996], "Miyapur": [17.4968, 78.3614], "Chandanagar": [17.493, 78.327], "Lingampally": [17.4931, 78.3175], "Nizampet": [17.517, 78.387], "Bachupally": [17.544, 78.363], "Manikonda": [17.4045, 78.387], "Tolichowki": [17.399, 78.415], "Mehdipatnam": [17.395, 78.441], "Attapur": [17.371, 78.43], "Rajendranagar": [17.32, 78.4], "Himayatnagar": [17.401, 78.487], "Narayanaguda": [17.396, 78.488], "Abids": [17.392, 78.476], "Koti": [17.385, 78.486], "Nampally": [17.39, 78.468], "Charminar": [17.3616, 78.4747], "Secunderabad": [17.4399, 78.4983], "Begumpet": [17.444, 78.467], "Somajiguda": [17.424, 78.458], "Panjagutta": [17.426, 78.451], "SR Nagar": [17.441, 78.439], "Erragadda": [17.457, 78.432], "Sanath Nagar": [17.456, 78.443], "Moosapet": [17.47, 78.425], "Dilsukhnagar": [17.3687, 78.5247], "LB Nagar": [17.3457, 78.5522], "Kothapet": [17.368, 78.545], "Vanasthalipuram": [17.327, 78.565], "Hayathnagar": [17.327, 78.604], "Uppal": [17.405, 78.559], "Habsiguda": [17.418, 78.542], "Tarnaka": [17.428, 78.538], "Malkajgiri": [17.452, 78.526], "ECIL": [17.47, 78.57], "AS Rao Nagar": [17.479, 78.553], "Kompally": [17.536, 78.487], "Alwal": [17.504, 78.51], "Bowenpally": [17.477, 78.485], "Shamshabad": [17.254, 78.429], "Masab Tank": [17.401, 78.453]}};
+const KEY = "la_demo_v8";
+const now = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; };
+const fresh = () => ({leads:[], msgs:{}, chat:{}, enq:{}, alerts:[], nextId:1, nextAlert:1, sentToday:0,
+  settings:{OWNER_NAME:"Veera", OWNER_PORTFOLIO:"https://veerasankar.com", OWNER_WHATSAPP:"", DEFAULT_LANGUAGE:"en", PRICE_INFO:"",
+    NTFY_TOPIC:"", TELEGRAM_CHAT_ID:"", ALERT_EMAIL:"", SMTP_HOST:"", SMTP_PORT:587, SMTP_USER:"", WHATSAPP_PHONE_NUMBER_ID:"demo",
+    WHATSAPP_TEMPLATE_NAME:"website_offer", WHATSAPP_TEMPLATE_LANG:"en", WHATSAPP_TEMPLATE_PARAMS:2, WHATSAPP_VERIFY_TOKEN:"demo",
+    DAILY_SEND_LIMIT:50, SEND_INTERVAL_SECONDS:40, SEND_HOURS:"10-19", AUTO_PAUSE_STOP_RATE:8, ANTHROPIC_MODEL:"claude-haiku-4-5",
+    VAPI_ASSISTANT_ID:"", VAPI_PHONE_NUMBER_ID:""}});
+let S; try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch(e){ S = fresh(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
+const cfg = k => S.settings[k];
+let bulk = {running:false}, camp = {running:false, paused_reason:""}, bulkTimer = null, campTimer = null;
+
+/* ---------- leads & scoring ---------- */
+const KW = {clinic:["clinic","hospital","dental","doctor","physio","diagnostic","skin","eye","ortho","pediatric"],
+  hotel:["hotel","lodge","resort","inn","stay","residency","guest"], restaurant:["restaurant","cafe","bakery","biryani","mess","food","tiffin"]};
+const kindOf = l => { const t = `${l.category} ${l.name}`.toLowerCase(); for (const k in KW) if (KW[k].some(w => t.includes(w))) return k; return "default"; };
+const mobile = p => /^91[6-9]\d{9}$/.test(p) || /^demo/.test(p);
+function score(l){ let s = !l.website ? 50 : 35; if (l.rating >= 4) s += 15; s += l.reviews >= 50 ? 15 : l.reviews >= 15 ? 8 : 0; s += l.mob ? 20 : 5; return s; }
+const PREFIX = ["Sri Sai","Lakshmi","Sunrise","Green Park","City","Royal","Vijaya","Sri Venkateswara","Annapurna","Star","Prime","Om","Balaji","Sai Krishna","Durga","Gayatri","Sree Ram","Siri","Pragathi","Hanuman","Vasavi","Kaveri","Nandini","Surya"];
+const title = s => s.replace(/\b\w/g, c => c.toUpperCase());
+let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+function nearestArea(lat, lng){ let best = "Hyderabad", bd = 1e9; for (const [a, c] of Object.entries(PRESETS.coords || {})){ const d = (c[0]-lat)**2 + (c[1]-lng)**2; if (d < bd){ bd = d; best = a; } } return best; }
+function addLead(category, area, i, pos){
+  const name = `${PREFIX[Math.floor(rnd()*PREFIX.length)]} ${title(category.replace(/s$/,""))}`;
+  if (S.leads.some(l => l.name === name && l.area === area)) return 0;
+  let lat, lng;
+  if (pos){ const r = Math.sqrt(rnd()) * pos.radius_km, th = rnd() * 2 * Math.PI; lat = pos.lat + (r * Math.cos(th)) / 110.574; lng = pos.lng + (r * Math.sin(th)) / (111.32 * Math.cos(pos.lat * Math.PI / 180)); area = nearestArea(lat, lng); }
+  else { const c = (PRESETS.coords || {})[area] || [17.4375, 78.4483]; lat = c[0] + (rnd() - .5) * 0.02; lng = c[1] + (rnd() - .5) * 0.02; }
+  if (S.leads.some(l => l.name.startsWith(name) && l.area === area)) return 0;
+  const site = [null, null, null, "https://facebook.com/page", "https://instagram.com/page", "https://realsite.in", "https://realsite.in"][Math.floor(rnd()*7)];
+  if (site === "https://realsite.in") return -1;
+  const l = {id:S.nextId++, place_id:`demo-${S.nextId}`, name, category, area, address:`${10+Math.floor(rnd()*80)}-${Math.floor(rnd()*9)}-${100+Math.floor(rnd()*800)}, ${area}`,
+    phone:`demo${String(S.nextId).padStart(6,"0")}`, phone_display:`00000 ${String(10000+S.nextId).slice(-5)}`,
+    rating:Math.round((3.4 + rnd()*1.5)*10)/10, reviews:Math.floor(rnd()*400), website:site, maps_url:"https://maps.google.com",
+    lat, lng, mob:rnd() > .22, whatsapp_status:"unknown", wa_truth:rnd() > .15, status:"drafted", email:null, alt_phone:null, call_attempts:0, language:cfg("DEFAULT_LANGUAGE"), created_at:now()};
+  if (!l.mob && rnd() < .5) l.email = `hello@${name.toLowerCase().replace(/[^a-z]+/g, "")}.example`;
+  if (!l.mob){ if (rnd() < .3){ l.phone = ""; l.phone_display = ""; } else { l.phone = `demo4${String(S.nextId).padStart(5,"0")}`; l.phone_display = `040 0000 ${String(1000+S.nextId).slice(-4)}`; } }
+  l.score = score(l); l.draft_message = draft(l);
+  S.leads.push(l); return 1;
+}
+
+/* ---------- drafter ---------- */
+const BEN = {clinic:["ఆన్‌లైన్ అపాయింట్‌మెంట్ బుకింగ్, డాక్టర్ ప్రొఫైల్, టైమింగ్స్, Google లో ఇంకా ఎక్కువ మందికి కనిపించడం","online appointment booking, doctor profiles, timings, and showing up for more patients on Google"],
+  hotel:["రూమ్ ఫోటోలు, డైరెక్ట్ బుకింగ్ (OYO/MakeMyTrip కమిషన్ లేకుండా), WhatsApp బుకింగ్ బటన్","room photos, direct bookings without OTA commission, and a WhatsApp booking button"],
+  restaurant:["మెనూ, ఫోటోలు, టేబుల్ బుకింగ్, డైరెక్ట్ ఆర్డర్లు (Swiggy/Zomato కమిషన్ లేకుండా)","menu, photos, table booking and direct orders without Swiggy/Zomato commission"],
+  default:["మీ సర్వీసులు, ఫోటోలు, లొకేషన్, WhatsApp కాంటాక్ట్ బటన్ ఉన్న ప్రొఫెషనల్ వెబ్‌సైట్","a professional site with your services, photos, location and a WhatsApp contact button"]};
+function draft(l){
+  const te = l.language === "te", b = BEN[kindOf(l)][te?0:1], good = l.rating >= 4 && l.reviews >= 10, me = cfg("OWNER_NAME"), pf = cfg("OWNER_PORTFOLIO");
+  const comp = good ? (te ? `Google లో మీకు ${l.rating}★ రేటింగ్, ${l.reviews} రివ్యూలు ఉన్నాయి, చాలా బాగుంది! కానీ ` : `You have a great ${l.rating}★ rating with ${l.reviews} reviews on Google, but `) : "";
+  const gap = l.website ? (te ? "మీకు సొంత వెబ్‌సైట్ కనిపించలేదు, సోషల్ పేజ్ మాత్రమే ఉంది." : "I noticed you only have a social/listing page, not your own website.")
+                        : (te ? "మీకు వెబ్‌సైట్ లేదు అని గమనించాను." : "I noticed you don't have a website yet.");
+  return te
+    ? `నమస్తే ${l.name} టీమ్ 🙏\nనా పేరు ${me}, నేను వెబ్‌సైట్లు డిజైన్ చేస్తాను. ${comp}${gap}\n\nమీ కోసం ఒక వెబ్‌సైట్ చేసి ఇవ్వగలను: ${b}.\nనా వర్క్: ${pf}\n\nఆసక్తి ఉంటే "YES" అని రిప్లై ఇవ్వండి, డీటెయిల్స్ పంపుతాను. వద్దు అనుకుంటే "STOP" అని పంపండి, మళ్ళీ మెసేజ్ చేయను.`
+    : `Hello ${l.name} team 🙏\nI'm ${me}, I design websites for local businesses. ${comp}${gap}\n\nI can build one for you with ${b}.\nMy work: ${pf}\n\nReply "YES" if interested and I'll share details. Reply "STOP" and I won't message again.`;
+}
+
+/* ---------- reply bot (port of agent.py) ---------- */
+const TE = /[ఀ-౿]/;
+const STOP=["stop","unsubscribe","block","dont message","don't message","spam","మెసేజ్ చేయొద్దు"];
+const NO=["no","nope","not interested","vaddu","vadhu","avasaram ledu","వద్దు","వద్దండి","అవసరం లేదు","ఆసక్తి లేదు","already have"];
+const YES=["yes","yess","yeah","ya","ok","okay","sure","interested","haa","ha","avunu","sare","kavali","details","please","అవును","సరే","కావాలి","ఓకే","చెప్పండి"];
+const PRICE=["price","cost","charge","rate","how much","budget","entha","enta","ఎంత","ధర","ఖర్చు"];
+const has = (t, ws) => { t = t.toLowerCase(); const tok = new Set(t.match(/[a-z']+/g) || []); return ws.some(w => (TE.test(w) || w.includes(" ")) ? t.includes(w) : tok.has(w)); };
+function classify(t){ if (has(t,STOP)) return "stop"; if (has(t,NO)) return (has(t,YES) && !has(t,["not interested","వద్దు"])) ? "yes" : "no"; if (has(t,PRICE)) return "price"; if (has(t,YES)) return "yes"; return "unclear"; }
+const EN = ["yes","send","details","please","interested","price","how","what","thanks","not","the","much","website","need","want","call","who","is","this","me"];
+const langOf = (t, fb) => { if (TE.test(t)) return "te"; const w = t.toLowerCase().match(/[a-z]+/g) || []; return (w.some(x => EN.includes(x)) && !w.some(x => ["avunu","sare","kavali","entha","vaddu"].includes(x))) ? "en" : fb; };
+const NEEDS = {clinic:["అపాయింట్‌మెంట్ బుకింగ్, డాక్టర్ వివరాలు, ట్రీట్మెంట్లు, గ్యాలరీ","appointment booking, doctor details, treatments, gallery"],hotel:["రూమ్ ఫోటోలు, ధరలు, ఆన్‌లైన్ బుకింగ్","room photos, tariffs, online booking, location map"],restaurant:["మెనూ, ఫోటోలు, ఆన్‌లైన్ ఆర్డర్","menu, photos, online ordering, table booking"],default:["సర్వీసులు, ఫోటోలు, WhatsApp బటన్","services, photos, contact form, WhatsApp button"]};
+const log = (id, direction, channel, body) => (S.msgs[id] = S.msgs[id] || []).push({direction, channel, body, created_at:now()});
+function alert(kind, l, e){
+  const T = {interested:"New interested lead", handoff:"A lead needs your reply", "follow-up":"New message from a lead", system:"ℹLead Agent"}[kind];
+  const body = l ? [`${l.name} (${l.category})`, `${l.phone_display}`, ...[["Contact","contact_name"],["Needs","needs"],["Budget","budget"],["Call at","best_time"]].filter(([,k]) => e[k]).map(([lab,k]) => `${lab}: ${e[k]}`)].join("\n") : e.needs;
+  S.alerts.unshift({id:S.nextAlert++, kind, title:T, body, lead_id:l ? l.id : null, created_at:now()});
+}
+function handle(l, text, channel){
+  log(l.id, "in", channel, text);
+  if (l.status === "do_not_contact") return null;
+  const L = langOf(text, l.language), T = (te, en) => L === "te" ? te : en, c = S.chat[l.id] = S.chat[l.id] || {step:"start", data:{}}, d = c.data, me = cfg("OWNER_NAME"), it = classify(text);
+  let r = null;
+  if (it === "stop"){ l.status = "do_not_contact"; c.step = "closed"; r = T("సరే, ఇకపై మీకు మెసేజ్ చేయను. ఇబ్బంది పెట్టినందుకు క్షమించండి 🙏", "Understood, I won't message you again. Sorry for the trouble 🙏"); }
+  else if (c.step === "start"){
+    if (it === "no"){ l.status = "not_interested"; c.step = "closed"; r = T("పర్వాలేదండి, ధన్యవాదాలు 🙏", "No problem, thanks for your time 🙏 Message this number anytime if you need a website later."); }
+    else if (it === "yes" || it === "price"){ l.status = "replied"; c.step = "ask_name";
+      r = (it === "price" ? T(`ధర మీకు కావాల్సిన పేజీలు, ఫీచర్లను బట్టి ఉంటుంది. ${me} గారు కరెక్ట్ కోట్ చెప్తారు. `, `The price depends on the pages and features you need; ${me} will give an exact quote. `) : T("చాలా సంతోషం! ", "Great! "))
+        + T("కొన్ని చిన్న ప్రశ్నలు అడుగుతాను (1 నిమిషం). మీ పేరు ఏంటి?", "A few quick questions (1 minute). May I know your name?"); }
+    else { d.unclear = (d.unclear || 0) + 1; l.status = "replied";
+      if (d.unclear >= 2){ c.step = "human"; alert("handoff", l, {needs:`Needs a human reply. Last message: ${text}`}); r = T(`ధన్యవాదాలు! ${me} గారు త్వరలోనే స్వయంగా రిప్లై ఇస్తారు.`, `Thanks! ${me} will reply to you personally soon.`); }
+      else r = T("మీ బిజినెస్‌కి వెబ్‌సైట్ చేయించుకోవడంలో ఆసక్తి ఉందా? YES లేదా NO అని రిప్లై ఇవ్వండి.", "Would you be interested in a website for your business? Please reply YES or NO."); }
+  }
+  else if (c.step === "ask_name"){ d.contact_name = text.slice(0,80); c.step = "ask_needs"; const ex = NEEDS[kindOf(l)]; r = T(`ధన్యవాదాలు ${d.contact_name} గారు! వెబ్‌సైట్‌లో ఏమేం ఉండాలి? (ఉదా: ${ex[0]})`, `Thanks ${d.contact_name}! What should the website have? (e.g. ${ex[1]})`); }
+  else if (c.step === "ask_needs"){ d.needs = text.slice(0,300); c.step = "ask_budget"; r = T("సుమారు బడ్జెట్ ఎంత? (5,000 లోపు / 5,000–15,000 / 15,000 పైన / ఇంకా తెలియదు)", "Roughly what budget do you have in mind? (e.g. under ₹5,000 / ₹5,000–15,000 / above ₹15,000 / not sure)"); }
+  else if (c.step === "ask_budget"){ d.budget = text.slice(0,100); c.step = "ask_time"; r = T(`${me} గారు మీతో మాట్లాడటానికి ఏ టైమ్ బాగుంటుంది?`, `When is a good time for ${me} to call you? (e.g. tomorrow after 5pm)`); }
+  else if (c.step === "ask_time"){ d.best_time = text.slice(0,100); c.step = "done"; l.status = "interested"; S.enq[l.id] = {...d}; alert("interested", l, d);
+    r = T(`సూపర్! మీ డీటెయిల్స్ అందాయి ✅ ${me} గారు ${d.best_time} కి కాల్ చేస్తారు.`, `Perfect, got your details ✅ ${me} will call you ${d.best_time}. Meanwhile, see our work: ${cfg("OWNER_PORTFOLIO")}`); }
+  else { alert("follow-up", l, {needs:`New message from lead: ${text}`}); if (!d.acked){ d.acked = true; r = T(`మెసేజ్ అందింది 🙏`, `Got it, ${me} will get back to you shortly 🙏`); } }
+  if (r) log(l.id, "out", "bot", r);
+  return r;
+}
+
+/* ---------- contact info (same rules as db.contact_info) ---------- */
+const SOC = {"facebook.com":"Facebook","instagram.com":"Instagram","justdial.com":"JustDial","practo.com":"Practo","zomato.com":"Zomato"};
+let OTP = null;
+function ci(l){
+  const mobile = !!l.phone && l.mob, landline = !!l.phone && !l.mob, site = (l.website||"").toLowerCase();
+  const social = Object.keys(SOC).find(h => site.includes(h)); const sn = social ? SOC[social] : null;
+  const wa = mobile ? (l.whatsapp_status || "unknown") : "no";
+  return {phone_type: mobile ? "mobile" : landline ? "landline" : "none", social_name: sn, has_whatsapp: mobile && wa !== "no", whatsapp_status: wa,
+    contact_group: mobile && wa === "yes" ? "whatsapp" : mobile && wa === "unknown" ? "mobile" : l.phone ? "callonly" : "nophone",
+    wa_side: mobile && wa !== "no" ? "with" : "without",
+    reach: [["call", !!(l.phone || l.alt_phone)], ["email", !!l.email], ["social", !!sn]].filter(x => x[1]).map(x => x[0]).concat(l.phone || l.alt_phone || l.email || sn ? [] : ["nothing"]),
+    is_sample: true, contact_type: mobile ? "mobile" : landline ? "landline" : l.email ? "email" : sn ? "social" : "none"};
+}
+/* ---------- helpers ---------- */
+const get = id => { const l = S.leads.find(x => x.id === +id); if (!l) throw new Error("lead not found"); return l; };
+const withEnq = l => ({...l, ...(S.enq[l.id] || {}), ...ci(l)});
+const order = {interested:0, replied:1};
+const sorted = arr => [...arr].sort((a, b) => (order[a.status] ?? 2) - (order[b.status] ?? 2) || b.score - a.score || b.id - a.id);
+const waLink = l => ci(l).has_whatsapp ? `https://wa.me/${encodeURIComponent(l.phone)}?text=${encodeURIComponent(l.draft_message || "")}` : null;
+const eligible = (cat, min) => sorted(S.leads.filter(l => l.status === "drafted" && l.mob && l.phone && l.whatsapp_status !== "no" && l.score >= min && (!cat || l.category.toLowerCase().includes(cat.toLowerCase()))));
+function stats(){
+  const st = ["new","drafted","contacted","replied","interested","not_interested","do_not_contact","won","skipped"], o = {};
+  st.forEach(s => o[s] = S.leads.filter(l => l.status === s).length);
+  return {...o, total:S.leads.length, sent_today:S.sentToday, daily_limit:+cfg("DAILY_SEND_LIMIT"), whatsapp_api:true, voice:false, places:true, ai:false,
+    owner:cfg("OWNER_NAME"), notify:["app", ...(cfg("NTFY_TOPIC") ? ["ntfy"] : [])], send_interval:cfg("SEND_INTERVAL_SECONDS"), bulk_running:!!bulk.running, campaign_running:!!camp.running};
+}
+function canContact(l){
+  if (["do_not_contact","not_interested"].includes(l.status)) throw new Error("This business said no / STOP. Don't contact them again.");
+  if (["contacted","replied","interested","won"].includes(l.status)) throw new Error("Already contacted. Don't send the first message twice.");
+  if (S.sentToday >= +cfg("DAILY_SEND_LIMIT")) throw new Error(`Daily limit of ${cfg("DAILY_SEND_LIMIT")} reached. Continue tomorrow.`);
+}
+const quality = () => { const c = S.leads.filter(l => l.contacted_at).length, s = S.leads.filter(l => l.contacted_at && l.status === "do_not_contact").length; return {contacted:c, stopped:s, stop_rate:c ? Math.round(1000*s/c)/10 : 0}; };
+const t = () => new Date().toLocaleTimeString("en-IN", {hour:"2-digit", minute:"2-digit", second:"2-digit", hour12:false});
+
+/* simulated replies after bulk send, so you can watch alerts arrive */
+const SCRIPTS = [["Yes, send details","Ravi","Photos, booking and a WhatsApp button","5-15k","Tomorrow 11am"],["How much?","Srinivas","Menu and online orders","Not sure","Monday evening"],["STOP"],["Not interested"],["Who is this?"]];
+function fakeReply(l){
+  if (rnd() > 0.45) return;
+  const script = SCRIPTS[Math.floor(rnd()*SCRIPTS.length)];
+  script.forEach((msg, i) => setTimeout(() => { handle(l, msg, "whatsapp"); save(); }, 1500 + i * 1200));
+}
+
+/* ---------- API ---------- */
+async function api(path, body){
+  await new Promise(r => setTimeout(r, 60));
+  const [p, qs] = path.split("?"); const q = Object.fromEntries(new URLSearchParams(qs || "")); const b = body || {};
+  const out = route(p, q, b, body !== undefined); save(); return JSON.parse(JSON.stringify(out));
+}
+function route(p, q, b, post){
+  if (p === "/api/me") return {ok:!!S.user, user:S.user || null, needs_setup:false, signup_open:true, code_required:false, demo_mode:true};
+  if (p === "/api/login" || p === "/api/signup"){ if (!b.email || !b.password) throw new Error("Enter your email and password"); if (p === "/api/signup" && b.password.length < 8) throw new Error("Password must be at least 8 characters");
+    S.user = {id:1, email:b.email, name:b.name || b.email.split("@")[0], is_admin:1}; if (b.name) S.settings.OWNER_NAME = b.name; return {ok:true, user:S.user}; }
+  if (p === "/api/logout"){ S.user = null; return {ok:true}; }
+  if (p === "/api/password") return {ok:true};
+  if (p === "/api/forgot"){ const code = String(Math.floor(Math.random() * 1e6)).padStart(6, "0"); OTP = {email:b.email, code, tries:0, at:Date.now()}; return {ok:true, sent:true, resend_in:60, digits:6, demo_code:code}; }
+  if (p === "/api/forgot/verify"){ if (!OTP || OTP.email !== b.email) throw new Error("This code has expired. Tap Resend for a new one");
+    if (OTP.tries >= 5) throw new Error("Too many wrong tries. Tap Resend for a new code");
+    if (b.code !== OTP.code){ OTP.tries++; const left = 5 - OTP.tries; throw new Error(left ? `That code isn't right. ${left} ${left === 1 ? "try" : "tries"} left` : "Too many wrong tries. Tap Resend for a new code"); }
+    OTP = null; return {ok:true, token:"demo-token"}; }
+  if (p === "/api/reset/check") return {ok:true, email:S.user?.email || "you@example.com"};
+  if (p === "/api/reset"){ if (!b.password || b.password.length < 8) throw new Error("Password must be at least 8 characters"); S.user = S.user || {id:1, email:"you@example.com", name:"You", is_admin:1}; save(); return {ok:true, user:S.user}; }
+  if (p === "/api/admin/reset_link") return {ok:true, email:S.user?.email || "you@example.com", hours:24, link:"https://your-app-link/?reset=demo-only-link"};
+  if (p === "/api/admin/users") return {users:[{id:1, email:S.user?.email || "you@example.com", name:S.user?.name, is_admin:1, created_at:now(), leads:S.leads.length}], allow_signups:true, code_required:false};
+  if (p === "/api/stats") return stats();
+  if (p === "/api/leads"){
+    let L = S.leads.filter(l => (!q.status || l.status === q.status) && (!q.q || `${l.name} ${l.area} ${l.category}`.toLowerCase().includes(q.q.toLowerCase())))
+      .filter(l => !q.wa || ci(l).wa_side === q.wa)
+      .filter(l => !q.contact || ci(l).contact_group === q.contact || ci(l).reach.includes(q.contact));
+    L = sorted(L); if (q.wa === "with") L.sort((a, b) => (ci(a).whatsapp_status !== "yes") - (ci(b).whatsapp_status !== "yes"));
+    return L.slice(0, +q.limit || 300).map(l => ({...withEnq(l), wa_link:waLink(l), mobile:l.mob}));
+  }
+  const m = p.match(/^\/api\/lead\/(\d+)$/);
+  if (m){ const l = get(m[1]); return {lead:{...l, ...ci(l), wa_link:waLink(l)}, messages:S.msgs[l.id] || [], enquiry:S.enq[l.id] || null, chat_step:(S.chat[l.id] || {step:"start"}).step}; }
+  if (p === "/api/contact_counts"){ const c = {whatsapp:0, mobile:0, callonly:0, email:0, nophone:0, with:0, without:0, call:0, social:0, nothing:0};
+    S.leads.filter(l => !q.status || l.status === q.status).forEach(l => { const x = ci(l); c[x.contact_group]++; c[x.wa_side]++; if (l.email) c.email++; if (x.wa_side === "without") ["call","social","nothing"].forEach(k => { if (x.reach.includes(k)) c[k]++; }); }); return c; }
+  if (p === "/api/wa_status"){ const l = get(b.id); l.whatsapp_status = b.status; if (b.status === "no") log(l.id, "out", "manual", "Not on WhatsApp — moved to the Call list"); return {ok:true, ...ci(l)}; }
+  if (p === "/api/contact"){ const l = get(b.id); if (b.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.email)) throw new Error("That email doesn't look right"); l.email = b.email || null; l.alt_phone = (b.alt_phone||"").replace(/[^\d+]/g,"") || null; return {ok:true, ...ci(l)}; }
+  if (p === "/api/calls/next"){ const L = S.leads.filter(l => ["drafted","new"].includes(l.status) && l.phone && (l.call_attempts||0) < 3)
+      .sort((a, b) => (a.call_attempts||0) - (b.call_attempts||0) || ((ci(a).contact_group === "callonly" ? 0 : 1) - (ci(b).contact_group === "callonly" ? 0 : 1)) || b.score - a.score); return L.length ? {lead:{...L[0], ...ci(L[0])}, remaining:L.length} : {lead:null, remaining:0}; }
+  if (p === "/api/call_result"){ const l = get(b.id); l.call_attempts = (l.call_attempts||0) + 1;
+    log(l.id, "out", "call", {interested:"Call: interested", not_interested:"Call: not interested", no_answer:"Call: no answer", callback:"Call: asked to call back later"}[b.result]);
+    if (b.result === "interested"){ S.enq[l.id] = {contact_name:b.contact_name, needs:b.needs, budget:b.budget, best_time:b.best_time}; l.status = "interested"; l.contacted_at = now(); alert("interested", l, S.enq[l.id]); }
+    else if (b.result === "not_interested"){ l.status = "not_interested"; l.contacted_at = now(); }
+    else if (b.result === "no_answer" && l.call_attempts >= 3) l.status = "skipped";
+    return {ok:true, attempts:l.call_attempts}; }
+  if (p === "/api/alerts") return S.alerts.filter(a => a.id > (+q.since || 0)).slice(0, +q.limit || 50);
+  if (p === "/api/presets") return {...PRESETS, lead_categories:[...new Set(S.leads.map(l => l.category))]};
+  if (p === "/api/settings"){
+    if (post){ Object.entries(b).forEach(([k, v]) => { if (v !== "" || !/KEY|TOKEN|SECRET|PASS/.test(k)) S.settings[k] = v; }); }
+    const s = {...S.settings}; ["GOOGLE_PLACES_API_KEY","WHATSAPP_TOKEN","WHATSAPP_APP_SECRET","ANTHROPIC_API_KEY","VAPI_API_KEY","VAPI_WEBHOOK_SECRET","TELEGRAM_BOT_TOKEN","SMTP_PASS"].forEach(k => s[k] = {set:k === "GOOGLE_PLACES_API_KEY" || k === "WHATSAPP_TOKEN"}); return s;
+  }
+  if (p === "/api/bulk/estimate"){ const n = (b.categories || []).length * (b.near ? 1 : (b.areas || []).length); return {searches:n, google_requests:n * Math.ceil((b.per_search || 20) / 20), max_results:n * (b.per_search || 20)}; }
+  if (p === "/api/bulk/status") return {...bulk, log:(bulk.log || []).slice(-12)};
+  if (p === "/api/bulk/start"){
+    const near = b.near || null;
+    if (near){ b.areas = ["near you"]; b.city = `${near.radius_km} km around you`; }
+    if (!b.categories?.length || !b.areas?.length) throw new Error("Pick at least one category and one area.");
+    if (bulk.running) throw new Error("A bulk search is already running.");
+    const combos = b.areas.flatMap(a => b.categories.map(c => [c, a]));
+    bulk = {running:true, city:b.city, total:combos.length, done:0, found:0, new_leads:0, skipped_has_website:0, errors:0, current:"", log:[], finished_at:null};
+    let i = 0;
+    bulkTimer = setInterval(() => {
+      if (!bulk.running || i >= combos.length){ clearInterval(bulkTimer); if (bulk.running){ bulk.running = false; bulk.current = ""; bulk.finished_at = now(); bulk.log.push(`${t()}  Finished. Messages written for ${bulk.new_leads} new leads.`);
+        S.alerts.unshift({id:S.nextAlert++, kind:"system", title:"✅ Bulk search finished", body:`${bulk.new_leads} new leads in ${bulk.city} (${bulk.skipped_has_website} skipped: already have a website)`, lead_id:null, created_at:now()}); save(); } return; }
+      const [c, a] = combos[i++]; bulk.current = near ? `${c} near you` : `${c} in ${a}, ${bulk.city}`;
+      let added = 0, n = near ? 4 + Math.floor(rnd()*5) : 1 + Math.floor(rnd()*4);
+      for (let k = 0; k < n; k++){ const r = addLead(c, a, k, near); bulk.found++; if (r > 0) added++; if (r < 0) bulk.skipped_has_website++; }
+      bulk.new_leads += added; bulk.done++; if (added) bulk.log.push(`${t()}  ${c} · ${a}: +${added} new`); save();
+    }, 220);
+    return {...bulk};
+  }
+  if (p === "/api/bulk/cancel"){ if (bulk.running){ bulk.running = false; bulk.finished_at = now(); bulk.log.push(`${t()}  Stopped by you.`); } return {ok:true}; }
+  if (p === "/api/campaign/status") return {...camp, log:(camp.log || []).slice(-12), remaining:(camp.queue || []).length, sent_today:S.sentToday, daily_limit:+cfg("DAILY_SEND_LIMIT"), ...quality(), eligible:eligible(q.category, +q.min_score || 0).length, api:true};
+  if (p === "/api/campaign/start"){
+    const leads = eligible(b.category, +b.min_score || 0).slice(0, +b.limit || undefined);
+    if (!leads.length) throw new Error("No leads ready to send (status 'To send' with a mobile number).");
+    camp = {running:true, paused_reason:"", total:leads.length, sent:0, failed:0, skipped:0, waiting:"", log:[], queue:leads.map(l => l.id)};
+    campTimer = setInterval(() => {
+      if (!camp.running){ clearInterval(campTimer); return; }
+      if (!camp.queue.length){ camp.running = false; camp.log.push(`${t()}  Campaign finished.`); clearInterval(campTimer);
+        S.alerts.unshift({id:S.nextAlert++, kind:"system", title:"✅ Campaign finished", body:`Sent ${camp.sent} messages.`, lead_id:null, created_at:now()}); save(); return; }
+      if (S.sentToday >= +cfg("DAILY_SEND_LIMIT")){ camp.running = false; camp.paused_reason = `Daily limit of ${cfg("DAILY_SEND_LIMIT")} reached. Press Resume tomorrow.`; return; }
+      const l = get(camp.queue.shift());
+      if (l.status !== "drafted"){ camp.skipped++; return; }
+      if (!l.wa_truth){ l.whatsapp_status = "no"; log(l.id, "in", "whatsapp", "Not on WhatsApp — moved to the Call list"); camp.log.push(`${t()}  Not on WhatsApp → ${l.name} (moved to Call list)`); save(); return; }
+      log(l.id, "out", "whatsapp", `[template website_offer] ${l.draft_message}`); l.status = "contacted"; l.contacted_at = now(); l.whatsapp_status = "yes"; S.sentToday++; camp.sent++;
+      camp.log.push(`${t()}  Sent → ${l.name} ✓ delivered`); fakeReply(l); save();
+    }, 900);
+    return {...camp, remaining:camp.queue.length};
+  }
+  if (p === "/api/campaign/pause"){ camp.running = false; camp.paused_reason = "Paused by you."; return route("/api/campaign/status", {}, {}, false); }
+  if (p === "/api/quick/next"){ const e = eligible(q.category, +q.min_score || 0); return e.length ? {lead:{...e[0], ...ci(e[0]), wa_link:waLink(e[0])}, remaining:e.length} : {lead:null, remaining:0}; }
+  if (p === "/api/sent"){ const l = get(b.id); canContact(l); log(l.id, "out", "manual", l.draft_message); l.status = "contacted"; l.whatsapp_status = "yes"; l.contacted_at = now(); S.sentToday++; fakeReply(l); return {ok:true}; }
+  if (p === "/api/send_api"){ const l = get(b.id); canContact(l); if (!l.wa_truth){ l.whatsapp_status = "no"; save(); throw new Error("This number is not on WhatsApp. Moved to the Call list."); } log(l.id, "out", "whatsapp", `[template website_offer] ${l.draft_message}`); l.status = "contacted"; l.contacted_at = now(); S.sentToday++; fakeReply(l); return {ok:true}; }
+  if (p === "/api/skip"){ get(b.id).status = "skipped"; return {ok:true}; }
+  if (p === "/api/draft"){ if (b.all) return {drafted:0}; const l = get(b.id); l.draft_message = draft(l); return {message:l.draft_message}; }
+  if (p === "/api/save_draft"){ get(b.id).draft_message = b.message; return {ok:true}; }
+  if (p === "/api/language"){ const l = get(b.id); l.language = b.language; l.draft_message = draft(l); return {message:l.draft_message}; }
+  if (p === "/api/status"){ get(b.id).status = b.status; return {ok:true}; }
+  if (p === "/api/manual_interest"){ const l = get(b.id); S.enq[l.id] = {contact_name:b.contact_name, needs:b.needs, budget:b.budget, best_time:b.best_time}; l.status = "interested"; alert("interested", l, S.enq[l.id]); return {ok:true}; }
+  if (p === "/api/simulate"){ const l = get(b.id); return {reply:handle(l, b.text, "simulator"), status:l.status}; }
+  if (p === "/api/demo"){ let n = 0; ["clinics","hotels","restaurants","dental clinic"].forEach(c => ["Kukatpally","Madhapur"].forEach(a => { if (addLead(c, a) > 0) n++; })); return {added:n}; }
+  if (p === "/api/test_alert"){ S.alerts.unshift({id:S.nextAlert++, kind:"system", title:"ℹ️ Lead Agent", body:"Test notification: alerts are working", lead_id:null, created_at:now()}); return {channels:["app"]}; }
+  if (p === "/api/call") throw new Error("AI calls need your Vapi keys (not available in the demo).");
+  if (p === "/api/search"){ let n = 0, f = 0, s = 0; for (let k = 0; k < 8; k++){ const r = addLead(b.category, b.area, k); f++; if (r > 0) n++; if (r < 0) s++; } return {found:f, new_leads:n, skipped_has_website:s, drafted:n}; }
+  throw new Error("Not available in the demo");
+}
+api.banner = `<span><b>Demo</b> with sample businesses. Nothing is really sent.</span><button class="btn sm ghost" onclick="try{localStorage.removeItem('la_demo_v8');localStorage.removeItem('la_lastAlert');localStorage.removeItem('la_prevStats');localStorage.removeItem('la_myloc');localStorage.removeItem('la_showBulkResult')}catch(e){};location.reload()">Reset</button>`;
+if (!S.leads.length){ ["clinics","hotels","restaurants","dental clinic"].forEach(c => ["Kukatpally","Madhapur","Ameerpet"].forEach(a => addLead(c, a))); save(); }
+return api;
+})();
+
+</script>
+<script>
+{
+/* ===== line icons (lucide style, 24 grid, 1.5 stroke) ===== */
+const ICONS = {
+  clinic:'<path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/>',
+  dental:'<path d="M7 3C4.5 3 3 5 3 7.5c0 3 1.5 5 2 8 .5 3 1 5.5 2.5 5.5S9 18 10 16c.5-1 1.5-1 2-1s1.5 0 2 1c1 2 1 5 2.5 5s2-2.5 2.5-5.5c.5-3 2-5 2-8C21 5 19.5 3 17 3c-2 0-3 1-5 1S9 3 7 3z"/>',
+  skin:'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+  physio:'<path d="M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z"/>',
+  diag:'<path d="M10 2v7.5L4.2 19A2 2 0 0 0 6 22h12a2 2 0 0 0 1.8-3L14 9.5V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/>',
+  hospital:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 7v6M9 10h6M10 21v-4h4v4"/>',
+  hotel:'<path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M12 4v6"/><path d="M2 18h20"/>',
+  food:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+  cafe:'<path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/>',
+  bakery:'<path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3M12 8v3M17 8v3"/><path d="M7 4h.01M12 4h.01M17 4h.01"/>',
+  gym:'<path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/>',
+  salon:'<circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/>',
+  school:'<rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/><rect x="8" y="3" width="8" height="8" rx="1"/>',
+  coaching:'<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
+  interior:'<path d="M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3"/><path d="M2 16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z"/><path d="M4 18v2"/><path d="M20 18v2"/>',
+  realty:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  car:'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
+  boutique:'<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
+  shop:'<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2 2.7 2.7 0 0 1-2-.8 2.7 2.7 0 0 1-2 .8 2.7 2.7 0 0 1-2-.8 2.7 2.7 0 0 1-2 .8 2.7 2.7 0 0 1-2-.8 2.7 2.7 0 0 1-2 .8 2.7 2.7 0 0 1-2-.8A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/>',
+  home:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  find:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  send:'<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
+  clients:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  mobile:'<rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/>',
+  phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  pin:'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+  noPhone:'<path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><path d="M22 2 2 22"/>',
+  fire:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  chat:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+  rocket:'<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+  copy:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  pencil:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
+  plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+  ban:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+  key:'<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',
+  arrow:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'
+};
+const CAT_KEY = c => { c = String(c || "").toLowerCase();
+  if (/dental|dentist|tooth/.test(c)) return "dental"; if (/skin|derma|cosmet/.test(c)) return "skin"; if (/physio|ortho|bone/.test(c)) return "physio";
+  if (/diagnos|lab|scan|path/.test(c)) return "diag"; if (/hospital|nursing/.test(c)) return "hospital"; if (/clinic|doctor|medical|pediatric|health|eye/.test(c)) return "clinic";
+  if (/hotel|lodg|inn|resort|stay|residency|guest/.test(c)) return "hotel"; if (/cafe|coffee|tea/.test(c)) return "cafe"; if (/bakery|cake|sweet/.test(c)) return "bakery";
+  if (/restaur|food|mess|biryani|tiffin|dhaba|kitchen/.test(c)) return "food"; if (/gym|fitness|yoga/.test(c)) return "gym"; if (/salon|beauty|spa|parlour|parlor/.test(c)) return "salon";
+  if (/play ?school|kids|school|nursery/.test(c)) return "school"; if (/coaching|tuition|academy|institute|class/.test(c)) return "coaching";
+  if (/interior|furniture/.test(c)) return "interior"; if (/real estate|realty|property|builder/.test(c)) return "realty"; if (/car|auto|garage|bike|motor/.test(c)) return "car";
+  if (/boutique|tailor|cloth|fashion/.test(c)) return "boutique"; return "shop"; };
+function iconDefs(){}
+function ico(key, size = 18, cls = ""){
+  const k = ICONS[key] ? key : "shop";
+  return `<svg class="lic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
+}
+
+/* ================= core ================= */
+const MOCK = window.LEAD_AGENT_MOCK || null;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = {get(k,d){try{const v=localStorage.getItem("la_"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("la_"+k,JSON.stringify(v))}catch(e){}}};
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let STATS = {}, PRESETS = {cities:{},categories:[],lead_categories:[]}, TAB = "home", LEAD_STATUS = "drafted", SWREG = null, LOGGED_IN = true, SEND_MODE = "quick";
+const sel = {cats:new Set(store.get("cats",["clinics","dental clinic","hotels","restaurants"])), city:store.get("city","Hyderabad"), all:store.get("allAreas",true), areas:new Set(store.get("areas",[]))};
+const EMOJI = {"clinics":"","dental clinic":"","skin clinic":"","physiotherapy":"","diagnostic centre":"","hospital":"","hotels":"","restaurants":"","cafe":"","bakery":"","gym":"","beauty salon":"","play school":"","coaching centre":"","interior designer":"","real estate agent":"","car service":"","boutique":""};
+const emojiFor = c => { c = String(c||"").toLowerCase(); for (const k in EMOJI) if (c.includes(k.replace(/s$/,""))) return EMOJI[k]; if (/hotel|lodg|resort|inn/.test(c)) return ""; if (/restaur|food|mess|biryani/.test(c)) return ""; if (/clinic|doctor|medical|physio|pediatric/.test(c)) return ""; return ""; };
+const STATUS = {drafted:"Ready",contacted:"Messaged",replied:"Replied",interested:"Interested",not_interested:"Not interested",do_not_contact:"Said STOP",won:"Won",skipped:"Skipped",new:"New"};
+
+async function api(path, body){
+  if (MOCK) return MOCK(path, body);
+  const r = await fetch(path, body!==undefined ? {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),credentials:"same-origin"} : {credentials:"same-origin"});
+  const j = await r.json().catch(()=>({}));
+  if (r.status === 401 && !["/api/login","/api/signup"].includes(path)){ showLogin(await fetchMe()); throw new Error("Please log in"); }
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+function toast(t, kind, sub, action){
+  const el = $("#toast"); t = String(t ?? "").trim();
+  kind = kind || (/^(couldn|can't|cannot|wrong|failed|error|this .* expired|not allowed|blocked)/i.test(t) ? "error" : /first$|^pick |^set /i.test(t) ? "warn" : "ok");
+  const icon = {ok:"check", info:"bell", warn:"bell", error:"x"}[kind] || "check";
+  el.className = kind;
+  el.innerHTML = `<span class="ti">${ico(icon)}</span><div class="tt"><b>${esc(t)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</div>${action ? `<button class="ta" type="button">${esc(action.label)}</button>` : ""}<button class="tx" type="button" aria-label="Dismiss">${ico("x")}</button>`;
+  const hide = () => el.classList.remove("on");
+  el.querySelector(".tx").onclick = hide;
+  if (action) el.querySelector(".ta").onclick = () => { hide(); action.fn(); };
+  requestAnimationFrame(() => el.classList.add("on"));
+  clearTimeout(el._t); el._t = setTimeout(hide, kind === "error" ? 5200 : sub ? 4200 : 2800);
+}
+async function run(fn){ try { return await fn(); } catch(e){ toast(e.message, "error"); } }
+function countUp(root){
+  (root||document).querySelectorAll("[data-count]").forEach(el => {
+    const to = +el.dataset.count || 0, from = +(el.dataset.from || 0);
+    if (REDUCED || from === to){ el.textContent = to.toLocaleString("en-IN"); return; }
+    const t0 = performance.now(), d = 900;
+    const step = now => { const p = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(from + (to - from) * e).toLocaleString("en-IN"); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+function stagger(root){ [...root.children].forEach((c,i) => c.style.setProperty("--i", i)); }
+function confetti(){ return;
+  if (REDUCED) return;
+  const box = document.createElement("div"); box.className = "confetti";
+  const colors = ["#3356d6","#e0662f","#2f7a59","#e3b65a","#7b9cf0"];
+  for (let i = 0; i < 60; i++){ const p = document.createElement("i"); p.style.left = Math.random()*100 + "vw"; p.style.background = colors[i % colors.length];
+    p.style.setProperty("--x", (Math.random()*200-100) + "px"); p.style.setProperty("--r", (Math.random()*720-360) + "deg"); p.style.animationDelay = Math.random()*0.4 + "s"; box.appendChild(p); }
+  document.body.appendChild(box); setTimeout(() => box.remove(), 2400);
+}
+function moveSeg(seg){ const on = seg.querySelector("button.on"), ind = seg.querySelector(".ind"); if (!on || !ind) return; ind.style.width = on.offsetWidth + "px"; ind.style.transform = `translateX(${on.offsetLeft - 4}px)`; }
+const initials = n => String(n||"?").replace(/[^A-Za-z0-9 @.]/g,"").split(/[ @.]/).filter(Boolean).slice(0,2).map(w => w[0]).join("").toUpperCase() || "?";
+const hello = () => { const h = new Date().getHours(); return h<12?"Good morning":h<17?"Good afternoon":"Good evening"; };
+
+/* ================= navigation ================= */
+const HEAD = {find:["Find businesses","Places with no website yet"],send:["Send messages","Reach out in a few taps"],clients:["Your clients","Everyone you found"],settings:["Settings","Connections, alerts and limits"],login:["Lead Agent",""]};
+const SEAL = {home:"home", find:"find", send:"send", clients:"clients", settings:"bell", login:"rocket"};
+function guilloche(svg){
+  if (!svg || svg.dataset.done) return; svg.dataset.done = 1;
+  const W = 600, H = 220; let d = "";
+  for (let k = 0; k < 14; k++){
+    const amp = 18 + k * 4, ph = k * 0.45, y0 = 26 + k * 13; let path = `M0 ${y0}`;
+    for (let x = 0; x <= W; x += 10) path += ` L${x} ${(y0 + Math.sin(x / 38 + ph) * amp * 0.35 + Math.sin(x / 91 + ph * 2) * amp * 0.25).toFixed(1)}`;
+    d += `<path d="${path}" fill="none" stroke="currentColor" stroke-width="${k % 3 ? .6 : 1}" opacity="${.35 + (k % 4) * .12}"/>`;
+  }
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("preserveAspectRatio", "none"); svg.innerHTML = d;
+}
+function setHeader(){
+  $("#seal").innerHTML = ico(SEAL[TAB] || "rocket", 52);
+  if (TAB === "home"){ $("#title").textContent = "Today"; $("#subtitle").textContent = new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"}); }
+  else { const [t,s] = HEAD[TAB] || ["Lead Agent",""]; $("#title").textContent = t; $("#subtitle").textContent = s; }
+}
+function go(tab){
+  TAB = tab;
+  $$("section[data-view]").forEach(s => s.classList.toggle("on", s.dataset.view === tab));
+  const idx = ["home","find","send","clients"].indexOf(tab);
+  $$("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+  document.documentElement.dataset.sec = tab;
+  $("#tabs").classList.toggle("hide", tab === "login");
+  $("#pageBand").classList.toggle("hide", tab === "login");
+  $$("#topbar .iconbtn:not([data-action=theme])").forEach(b => b.classList.toggle("hide", tab === "login"));
+  window.scrollTo({top:0, behavior: REDUCED ? "auto" : "smooth"});
+  setHeader();
+  ({home:loadHome, find:loadFind, send:loadSend, clients:loadClients, settings:loadSettings})[tab]?.();
+}
+let ME = {};
+let AUTH_MODE = "login";
+function showLogin(me){ LOGGED_IN = false; if (me) ME = me; AUTH_MODE = ME.needs_setup ? "signup" : AUTH_MODE; go("login"); renderAuth(); }
+let RESET_TOKEN = "", RESET_EMAIL = "", FORGOT_SENT = null;
+function renderAuth(err){
+  const keep = {name:$("#aName")?.value || "", email:$("#aEmail")?.value || ""};
+  const setup = ME.needs_setup, canSign = ME.signup_open !== false;
+  if (AUTH_MODE === "forgot") return renderForgot(err, keep.email);
+  if (AUTH_MODE === "reset") return renderReset(err);
+  const head = setup ? ["Create your admin account", "You're the first person here. This account will manage the app."]
+    : AUTH_MODE === "signup" ? ["Create your account", "Find local businesses that need a website"] : ["Log in", "See your businesses and their replies"];
+  $("#auth").innerHTML = `<div class="band"><h1>${head[0]}</h1><div class="sub">${head[1]}</div></div>
+    <div class="card">${!setup && canSign ? `<div class="seg"><button type="button" data-auth="login" class="${AUTH_MODE==="login"?"on":""}">Log in</button><button type="button" data-auth="signup" class="${AUTH_MODE==="signup"?"on":""}">Create account</button></div>` : ""}
+      <form id="authForm">
+        ${AUTH_MODE === "signup" ? `<label for="aName">Your name</label><input id="aName" name="name" autocomplete="name" placeholder="Veera" value="${esc(keep.name)}">` : ""}
+        <label for="aEmail">Email</label><input id="aEmail" name="email" type="email" autocomplete="email" required value="${esc(keep.email)}" placeholder="${setup && ME.admin_email_required ? "The admin email set on the server" : "you@example.com"}">
+        <div class="spread"><label for="aPw">Password</label>${AUTH_MODE === "login" && !setup ? `<button type="button" class="linkbtn" data-auth="forgot">Forgot password?</button>` : ""}</div>
+        <input id="aPw" name="password" type="password" minlength="${AUTH_MODE==="signup"?8:1}" autocomplete="${AUTH_MODE==="signup"?"new-password":"current-password"}" required placeholder="${AUTH_MODE==="signup"?"At least 8 characters":""}">
+        ${AUTH_MODE === "signup" && ME.code_required ? `<label for="aCode">Invite code</label><input id="aCode" name="code" required placeholder="Ask the admin">` : ""}
+        ${err ? `<div class="err">${esc(err)}</div>` : ""}
+        <div style="height:16px"></div><button class="btn brand block big">${AUTH_MODE === "signup" ? "Create account" : "Log in"}</button>
+      </form>${!canSign && !setup ? `<p class="muted small" style="margin-top:12px">New accounts are closed. Ask the admin to invite you.</p>` : ""}</div>`;
+}
+let OTP_T = null, OTP_LEFT = 0, OTP_DIGITS = 6;
+function renderForgot(err, email){
+  const back = `<button type="button" class="btn ghost block" data-auth="login">Back to log in</button>`;
+  if (FORGOT_SENT) return renderOtp(err);
+  let body;
+  if (ME.reset_email || MOCK) body = `<form id="forgotForm"><label for="fEmail">Email</label><input id="fEmail" name="email" type="email" autocomplete="email" required value="${esc(email||"")}" placeholder="you@example.com">
+      ${err ? `<div class="err">${esc(err)}</div>` : ""}<div style="height:16px"></div><button class="btn brand block big">Send code</button></form><div style="height:8px"></div>${back}`;
+  else body = `<p style="margin:0 0 8px">Ask the admin of this app for a reset link. They can make one in <b>Settings → Accounts</b> and send it to you on WhatsApp.</p>
+      <p class="muted small" style="margin:0 0 16px">If you are the admin, run <code>python server.py reset-link your@email</code> on the server. To let people reset by email themselves, set MAIL_HOST, MAIL_USER, MAIL_PASS and PUBLIC_URL.</p>${back}`;
+  $("#auth").innerHTML = `<div class="band"><h1>Reset your password</h1><div class="sub">We'll email you a 6-digit code</div></div><div class="card">${body}</div>`;
+}
+function maskEmail(e){ const [u, d] = String(e).split("@"); return d ? `${u.slice(0, 2)}${"•".repeat(Math.max(1, Math.min(6, u.length - 2)))}@${d}` : e; }
+function renderOtp(err){
+  const boxes = Array.from({length:OTP_DIGITS}, (_, i) => `<input class="otp-box" inputmode="numeric" pattern="[0-9]*" maxlength="${i ? 1 : OTP_DIGITS}" ${i ? "" : `autocomplete="one-time-code"`} aria-label="Digit ${i + 1}" data-i="${i}">`).join("");
+  $("#auth").innerHTML = `<div class="otp-stage"><div class="otp-card" id="otpCard">
+      <span class="otp-key">${ico("key")}</span>
+      <h1>Verify <em>code</em></h1>
+      <p class="otp-sub">Enter the ${OTP_DIGITS}-digit code we sent to <b>${esc(maskEmail(FORGOT_SENT))}</b></p>
+      <form id="otpForm" autocomplete="off"><div class="otp-row" id="otpRow">${boxes}</div>
+        <p class="otp-err" id="otpErr" role="alert">${err ? esc(err) : ""}</p>
+        <p class="otp-resend">Didn't get it? <button type="button" class="linkbtn" data-action="otp-resend" id="otpResend"></button></p>
+        <button class="btn brand block big otp-go" id="otpGo" disabled>Verify and continue ${ico("arrow",16)}</button></form>
+      <p class="otp-alt">${MOCK ? "Demo: the code shows in a notification, nothing is emailed" : "Or tap the link in the same email. Check Spam too"}</p>
+      <button type="button" class="linkbtn otp-back" data-auth="login">Use a different email</button>
+    </div></div>`;
+  const ins = [...document.querySelectorAll(".otp-box")];
+  const val = () => ins.map(x => x.value).join("");
+  const sync = () => { ins.forEach(x => x.classList.toggle("filled", !!x.value)); $("#otpGo").disabled = val().length !== OTP_DIGITS; };
+  const fill = (from, digits) => { digits.split("").forEach((d, k) => { if (ins[from + k]) ins[from + k].value = d; }); const nx = Math.min(from + digits.length, OTP_DIGITS - 1); ins[nx].focus(); sync(); if (val().length === OTP_DIGITS) $("#otpForm").requestSubmit(); };
+  ins.forEach((inp, i) => {
+    inp.addEventListener("input", () => { const d = inp.value.replace(/\D/g, ""); inp.value = ""; $("#otpCard").classList.remove("bad"); $("#otpErr").textContent = ""; if (d) fill(i, d.slice(0, OTP_DIGITS - i)); else sync(); });
+    inp.addEventListener("keydown", e => {
+      if (e.key === "Backspace" && !inp.value && i) { ins[i - 1].value = ""; ins[i - 1].focus(); sync(); e.preventDefault(); }
+      if (e.key === "ArrowLeft" && i) ins[i - 1].focus(); if (e.key === "ArrowRight" && i < OTP_DIGITS - 1) ins[i + 1].focus();
+    });
+    inp.addEventListener("paste", e => { const d = (e.clipboardData.getData("text") || "").replace(/\D/g, ""); if (d){ e.preventDefault(); fill(0, d.slice(0, OTP_DIGITS)); } });
+    inp.addEventListener("focus", () => inp.select());
+  });
+  if (err) $("#otpCard").classList.add("bad");
+  ins[0].focus();
+  otpTimer();
+}
+/* success moment: four (or six) boxes snap into a square, joined by green lines, then one green tick */
+function otpLock(){ return new Promise(done => {
+  const row = $("#otpRow"), card = $("#otpCard");
+  if (card) card.classList.add("ok");
+  if (!row || REDUCED) return done();
+  const bx = [...row.querySelectorAll(".otp-box")], n = bx.length, cols = Math.ceil(n / 2);
+  const a = bx.map(b => b.getBoundingClientRect());
+  row.style.setProperty("--cols", cols); row.classList.add("lock");
+  const b2 = bx.map(b => b.getBoundingClientRect());
+  bx.forEach((b, i) => { b.style.transition = "none"; b.style.transform = `translate(${a[i].left - b2[i].left}px,${a[i].top - b2[i].top}px)`; });
+  void row.offsetWidth;
+  bx.forEach((b, i) => { b.style.transition = `transform .42s var(--ease) ${i * 40}ms`; b.style.transform = ""; });
+  setTimeout(() => {
+    const r = row.getBoundingClientRect(), c = bx.map(b => { const q = b.getBoundingClientRect(); return [q.left - r.left + q.width / 2, q.top - r.top + q.height / 2]; });
+    const seg = []; c.forEach((p, i) => { if ((i + 1) % cols && c[i + 1]) seg.push([p, c[i + 1]]); if (c[i + cols]) seg.push([p, c[i + cols]]); });
+    const NS = "http://www.w3.org/2000/svg", mk = cls => { const v = document.createElementNS(NS, "svg"); v.setAttribute("class", cls); v.setAttribute("viewBox", `0 0 ${r.width} ${r.height}`); v.setAttribute("aria-hidden", "true"); return v; };
+    const L = mk("otp-lines"); L.innerHTML = seg.map(([p, q]) => `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" pathLength="1"/>`).join("");
+    const T = mk("otp-tickw"), cx = r.width / 2, cy = r.height / 2;
+    T.innerHTML = `<circle cx="${cx}" cy="${cy}" r="20"/><path d="M${cx - 8} ${cy}l5.5 5.5l10.5-11" pathLength="1"/>`;
+    row.prepend(L); row.append(T);
+    requestAnimationFrame(() => L.classList.add("on"));
+    setTimeout(() => { row.classList.add("done"); setTimeout(done, 520); }, 320);
+  }, 420 + n * 40);
+}); }
+function otpTimer(){
+  clearInterval(OTP_T);
+  const tick = () => { const b = $("#otpResend"); if (!b) return clearInterval(OTP_T);
+    if (OTP_LEFT > 0){ b.disabled = true; b.innerHTML = `Resend in <span class="mono">00:${String(OTP_LEFT).padStart(2, "0")}</span>`; OTP_LEFT--; }
+    else { b.disabled = false; b.textContent = "Resend code"; clearInterval(OTP_T); } };
+  tick(); OTP_T = setInterval(tick, 1000);
+}
+async function sendOtp(email){
+  const r = await api("/api/forgot", {email});
+  if (r.sent === false){ ME.reset_email = false; FORGOT_SENT = null; return renderAuth(); }
+  FORGOT_SENT = email; OTP_DIGITS = r.digits || 6; OTP_LEFT = r.resend_in || 60;
+  renderAuth();
+  if (r.demo_code) toast("Demo code: " + r.demo_code, "info", "In the real app this comes by email");
+}
+function renderReset(err){
+  $("#auth").innerHTML = `<div class="band"><h1>Choose a new password</h1><div class="sub">${RESET_EMAIL ? `For ${esc(RESET_EMAIL)}` : "Checking your link…"}</div></div>
+    <div class="card"><form id="resetForm"><label for="rPw">New password</label><input id="rPw" name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters">
+      <label for="rPw2">Type it again</label><input id="rPw2" name="password2" type="password" minlength="8" autocomplete="new-password" required>
+      ${err ? `<div class="err">${esc(err)}</div>` : ""}<div style="height:16px"></div><button class="btn brand block big">Save and log in</button></form>
+      <p class="muted small" style="margin:12px 0 0">You'll be logged out on every other device.</p></div>`;
+}
+async function openReset(token){
+  RESET_TOKEN = token; AUTH_MODE = "reset"; go("login"); renderAuth();
+  try { const r = await api("/api/reset/check", {token}); if (!r.ok){ AUTH_MODE = "forgot"; FORGOT_SENT = null; return renderAuth("This reset link has expired or was already used. Ask for a new one."); } RESET_EMAIL = r.email; renderAuth(); }
+  catch(e){ renderAuth(e.message); }
+}
+
+/* ================= home ================= */
+let PREV = store.get("prevStats", {});
+async function loadStats(){
+  STATS = await api("/api/stats"); setHeader();
+  const b = $("#bellBadge"), n = STATS.interested || 0; b.textContent = n; b.classList.toggle("on", n > 0);
+}
+async function loadHome(){
+  await run(async () => {
+    await loadStats();
+    const s = STATS, messaged = s.contacted + s.replied + s.interested + s.not_interested + s.do_not_contact + (s.won||0);
+    const replied = s.replied + s.interested + s.not_interested + s.do_not_contact + (s.won||0);
+    const notifOK = (s.notify||[]).length > 1 || (!MOCK && "Notification" in window && Notification.permission === "granted");
+    const steps = [[s.places, "Connect Google", "So the app can find businesses", "settings", "google"], [notifOK, "Turn on alerts", "Get notified when someone is interested", "notify"], [s.whatsapp_api, "Auto-send (optional)", "Connect WhatsApp API for bulk", "settings", "whatsapp"]];
+    const done = steps.filter(x => x[0]).length;
+    const hot = await api("/api/leads?status=interested&limit=5");
+    const al = await api("/api/alerts?limit=6");
+    let hero;
+    if (s.interested) hero = `<div class="hero hotbg"><svg class="gl" aria-hidden="true"></svg><div class="k">${s.interested} interested</div><h2>${s.interested === 1 ? "<em>1 business</em> wants a website. Call them" : `<em>${s.interested} businesses</em> want a website. Call them`}</h2><button class="btn" data-goto="clients" data-status="interested">See who →</button></div>`;
+    else if (s.drafted) hero = `<div class="hero"><svg class="gl" aria-hidden="true"></svg><div class="k">Next step</div><h2><em>${s.drafted.toLocaleString("en-IN")} businesses</em> are ready for your message</h2><button class="btn" data-tab="send">Start sending →</button></div>`;
+    else if (s.total) hero = `<div class="hero"><svg class="gl" aria-hidden="true"></svg><div class="k">All sent</div><h2>Waiting for replies. Find more businesses meanwhile?</h2><button class="btn" data-tab="find">Find more →</button></div>`;
+    else hero = `<div class="hero"><svg class="gl" aria-hidden="true"></svg><div class="k">Step 1</div><h2>Find businesses with <em>no website</em> near you</h2><button class="btn" data-tab="find">Find businesses →</button></div>`;
+    const job = (s.bulk_running || s.campaign_running) ? `<div class="card"><div class="spread"><h3>${s.bulk_running ? "Finding businesses…" : "Sending messages…"}</h3><button class="btn ghost sm" data-tab="${s.bulk_running ? "find" : "send"}">Open</button></div><div class="bar"><i id="jobBar" style="width:5%"></i></div></div>` : "";
+    $("#home").innerHTML = hero + job + `
+      ${done < 2 ? `<div class="card"><div class="spread"><h2>Finish setup</h2><span class="muted small">${done}/3</span></div><div class="meter"><i style="width:${done/3*100}%"></i></div>
+        ${steps.map(([ok,t,d,act,sec]) => `<div class="step"><span class="check ${ok?"done":""}">${ico("check")}</span><div class="txt"><h3>${t}</h3><div class="muted small">${d}</div></div>${ok ? "" : act === "notify" ? `<button class="btn ghost sm" data-action="enable-notifs">Turn on</button>` : `<button class="btn ghost sm" data-tab="settings" data-open="${sec}">Set up</button>`}</div>`).join("")}</div>` : ""}
+      <div class="bento">
+        <div class="card stat lime"><div class="lab"><i></i>Found</div><div class="big" data-count="${s.total}" data-from="${PREV.total||0}">0</div><div class="foot">with no website</div></div>
+        <div class="card stat sky"><div class="lab"><i></i>Messaged</div><div class="big" data-count="${messaged}" data-from="${PREV.messaged||0}">0</div><div><div class="foot">Today ${s.sent_today}/${s.daily_limit}</div><div class="bar"><i style="width:${Math.min(100,100*s.sent_today/Math.max(1,s.daily_limit))}%"></i></div></div></div>
+        <div class="card stat"><div class="lab"><i style="background:var(--warn)"></i>Replied</div><div class="big" data-count="${replied}" data-from="${PREV.replied||0}">0</div><div class="foot">${messaged ? Math.round(100*replied/messaged) : 0}% reply rate</div></div>
+        <div class="card stat hot"><div class="lab"><i></i>Interested</div><div class="big" data-count="${s.interested + (s.won||0)}" data-from="${PREV.hot||0}">0</div><div class="foot">${s.interested ? "call them today" : "your next clients"}</div></div>
+      </div>
+      <div class="grid"><div>
+        <div class="card"><div class="spread" style="margin-bottom:4px"><h2>Interested</h2>${hot.length ? `<button class="btn ghost sm" data-goto="clients" data-status="interested">All</button>` : ""}</div>
+          ${hot.length ? hot.map(leadRow).join("") : `<div class="empty"><span class="e">${ico("target",24)}</span>No one yet. When a business says yes, they appear here and your phone buzzes.</div>`}</div>
+      </div><div>
+        <div class="card"><div class="spread" style="margin-bottom:4px"><h2>Latest activity</h2>${al.length ? `<button class="btn ghost sm" data-action="alerts">All</button>` : ""}</div>
+          ${al.length ? al.map(alertRow).join("") : `<div class="empty"><span class="e">${ico("inbox",24)}</span>Nothing yet.</div>`}</div>
+      </div></div>`;
+    stagger($("#home")); countUp($("#home")); $$("#home svg.gl").forEach(guilloche);
+    PREV = {total:s.total, messaged, replied, hot:s.interested + (s.won||0)}; store.set("prevStats", PREV);
+    if (s.bulk_running || s.campaign_running){
+      const j = s.bulk_running ? await api("/api/bulk/status") : await api("/api/campaign/status");
+      const pct = s.bulk_running ? j.done / Math.max(1, j.total) : (j.sent||0) / Math.max(1, j.total||0);
+      requestAnimationFrame(() => { const b = $("#jobBar"); if (b) b.style.width = Math.max(5, pct*100) + "%"; });
+    }
+  });
+}
+function alertRow(a){
+  const ic = ico({interested:"fire",handoff:"clients","follow-up":"chat",system:"bell"}[a.kind] || "bell", 40);
+  const time = String(a.created_at||"").slice(11,16);
+  return `<div class="lead" ${a.lead_id ? `data-lead="${+a.lead_id}"` : ""} style="cursor:${a.lead_id?"pointer":"default"}"><div class="av3d">${ic}</div>
+    <div class="body"><h3>${esc(a.title.replace(/^\S+\s/,""))}</h3><div class="muted small">${esc(a.body.split("\n")[0])}</div></div><span class="muted small">${esc(time)}</span></div>`;
+}
+const fmtPhone = p => { p = String(p||"").replace(/\D/g,""); if (p.length === 12 && p.startsWith("91")) p = p.slice(2); return p.length === 10 ? p.slice(0,5) + " " + p.slice(5) : p; };
+const telOf = p => { p = String(p||"").replace(/\D/g,""); if (p.length === 10) p = "91" + p; return "+" + p; };
+const isSample = l => !!(MOCK || l.is_sample);
+// Sample businesses have fake numbers: their buttons carry NO real link, so nothing can open WhatsApp or the dialer.
+const safeUrl = u => { u = String(u || "").trim(); return /^(https?:\/\/|tel:\+?[\d]+$|mailto:)/i.test(u) ? u : "#"; };
+const lnk = (l, url, kind) => isSample(l) ? `href="#" role="button" data-sample="${kind}"` : ((kind === "wa" || kind === "web") ? `href="${esc(safeUrl(url))}" target="_blank" rel="noopener noreferrer"` : `href="${esc(safeUrl(url))}"`);
+const HUE = {clinic:205, hotel:32, restaurant:12, default:160};
+function avatar(l){
+  return `<div class="av3d">${ico(CAT_KEY(l.category || l.name))}${l.status === "interested" ? `<i class="flame"></i>` : ""}</div>`;
+}
+function contactLine(l){
+  const ph = esc(l.phone_display || fmtPhone(l.phone));
+  if (l.phone_type === "mobile" && l.whatsapp_status === "yes") return `<div class="cline mobile">${ico("mobile",16)} ${ph} <span class="ctag wa">WhatsApp</span></div>`;
+  if (l.phone_type === "mobile" && l.whatsapp_status === "no") return `<div class="cline landline">${ico("mobile",16)} ${ph} <span class="ctag">No WhatsApp · call</span></div>`;
+  if (l.phone_type === "mobile") return `<div class="cline mobile">${ico("mobile",16)} ${ph} <span class="ctag">WhatsApp not checked</span></div>`;
+  if (l.phone_type === "landline") return `<div class="cline landline">${ico("phone",16)} ${ph} <span class="ctag">Landline</span></div>`;
+  if (l.email) return `<div class="cline">${ico("mail",16)} ${esc(l.email)}</div>`;
+  if (l.social_name) return `<div class="cline">${ico("link",16)} ${esc(l.social_name)} page only</div>`;
+  return `<div class="cline none">${ico("noPhone",16)} No phone or email on Google</div>`;
+}
+function reachLine(l){
+  const parts = [];
+  if (l.phone) parts.push(`<span>${ico(l.phone_type === "mobile" ? "mobile" : "phone",14)} <span class="mono">${esc(l.phone_display || fmtPhone(l.phone))}</span></span>`);
+  if (l.alt_phone) parts.push(`<span>${ico("phone",14)} <span class="mono">${esc(fmtPhone(l.alt_phone))}</span></span>`);
+  if (l.email) parts.push(`<span>${ico("mail",14)} ${esc(l.email)}</span>`);
+  if (l.social_name) parts.push(`<span>${ico("link",14)} ${esc(l.social_name)} page</span>`);
+  return parts.length ? `<div class="reach">${parts.join("")}</div>` : `<div class="cline none">${ico("noPhone",14)} No phone, email or page on Google. Visit or add details</div>`;
+}
+function quickActs(l){
+  const a = [];
+  if (l.phone || l.alt_phone) a.push(`<a class="btn sm" ${lnk(l, "tel:" + telOf(l.phone || l.alt_phone), "tel")}>${ico("phone",16)} Call</a>`);
+  if (l.email) a.push(`<a class="btn sm" ${lnk(l, `mailto:${encodeURIComponent(l.email)}?subject=${encodeURIComponent("A website for " + l.name)}&body=${encodeURIComponent(l.draft_message||"")}`, "mail")}>${ico("mail",16)} Email</a>`);
+  if (l.social_name && l.website) a.push(`<a class="btn sm" ${lnk(l, l.website, "web")}>${ico("link",16)} Page</a>`);
+  if (!a.length && (l.maps_url || l.address)) a.push(`<a class="btn sm" ${lnk(l, l.maps_url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(l.name + " " + (l.address||""))}`, "web")}>${ico("pin",16)} Map</a>`);
+  return a.length ? `<div class="qacts">${a.join("")}</div>` : "";
+}
+function leadRow(l){
+  const without = LEAD_WA === "without" && TAB === "clients";
+  const row = `<button class="lead" data-lead="${+l.id}">${avatar(l)}
+    <div class="body"><h3>${esc(l.name)}</h3>${without ? reachLine(l) : contactLine(l)}<div class="muted small">${(d => d != null ? `<b class="dist">${fmtKm(d)}</b> · ` : "")(leadDist(l))}${esc((l.area||"").replace(/, Hyderabad$/,""))} · ${esc(l.rating ?? "–")} rating${l.contact_name ? ` · ${esc(l.contact_name)}` : ""}</div></div>
+    <span class="pill ${esc(l.status)}">${STATUS[l.status]||esc(l.status)}</span></button>`;
+  return without ? `<div class="leadwrap">${row}${quickActs(l)}</div>` : row;
+}
+
+/* ================= find ================= */
+let BULK_POLL = null;
+async function loadFind(){
+  await run(async () => {
+    if (!PRESETS.categories.length) PRESETS = await api("/api/presets");
+    const b = await api("/api/bulk/status");
+    if (b.running || (b.finished_at && store.get("showBulkResult", false))) return renderBulk(b);
+    renderFindForm();
+  });
+}
+let FIND_MODE = store.get("findMode", "near"), MY_LOC = store.get("myloc", null), RADIUS = store.get("radius", 5);
+const tilesHTML = n => `<div class="card"><h2>${n}. What kind of business?</h2><p class="muted small" style="margin:0 0 12px">Tap all that you want.</p>
+  <div class="tiles">${PRESETS.categories.map(c => `<button class="tile ${sel.cats.has(c)?"on":""}" data-cat="${esc(c)}"><span class="em">${ico(CAT_KEY(c), 44)}</span><span>${esc(c[0].toUpperCase()+c.slice(1))}</span></button>`).join("")}</div></div>`;
+const IN_FRAME = (() => { try { return window.self !== window.top; } catch(e){ return true; } })();
+function locCard(){
+  const coords = PRESETS.coords || {};
+  const pick = `<select id="locPick" aria-label="Pick your area"><option value="">${MY_LOC ? "Change: pick an area" : "Or pick your area"}</option>${Object.keys(coords).sort().map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join("")}</select>`;
+  const pin = `<details style="margin-top:12px"><summary class="small">Paste a Google Maps pin</summary>
+    <p class="muted small" style="margin:8px 0">In Google Maps, long-press your spot, copy the numbers like <code>17.44861, 78.39083</code> or the share link, and paste here.</p>
+    <form data-form="pin" class="row" style="flex-wrap:nowrap"><input name="pin" placeholder="17.44861, 78.39083" inputmode="decimal" autocomplete="off"><button class="btn">Set</button></form></details>`;
+  const gpsBtn = (label, cls) => `<button class="btn ${cls}" data-action="locate">${ico("pin")} ${label}</button>`;
+  const frameNote = IN_FRAME ? `<p class="muted small" style="margin:8px 0 0">This preview can't read GPS. On the app's own link (installed on your phone) the button asks for location. Here, paste a Maps pin or pick an area.</p>` : "";
+  if (!MY_LOC) return `<div class="card"><h2>1. Where are you?</h2><p class="muted small" style="margin:0 0 12px">We search around your exact spot and show how far each business is.</p>
+    ${gpsBtn("Use my location", "brand block big")}<div id="locMsg" class="muted small" style="margin:8px 0 12px">${IN_FRAME ? "" : "Your phone will ask to share location. Tap Allow, and turn on Precise location."}</div>${frameNote}${pick}${pin}</div>`;
+  const how = MY_LOC.src === "gps" ? `GPS · accurate to ±${Math.round(MY_LOC.acc||0)} m` : MY_LOC.src === "pin" ? "Exact pin from Google Maps" : "Centre of the area (approximate)";
+  return `<div class="card"><h2>1. Where are you?</h2><div class="crow" style="border:0;padding-top:4px"><span class="ic">${ico("pin")}</span><div class="v"><b>${esc(MY_LOC.label || "Your location")}</b><span class="mono">${(+MY_LOC.lat).toFixed(5)}, ${(+MY_LOC.lng).toFixed(5)}</span><br><span>${how}</span></div><div class="acts">${gpsBtn(MY_LOC.src === "gps" ? "Refresh" : "Use GPS", "sm")}</div></div>
+    <div id="locMsg" class="muted small" style="margin:0 0 8px"></div>${MY_LOC.src === "gps" && MY_LOC.acc > 100 ? `<p class="small" style="color:var(--warn);margin:0 0 8px">This is rough. Turn on Precise location for your browser and phone GPS, then tap Refresh near a window.</p>` : ""}${frameNote}${pick}${pin}</div>`;
+}
+function renderFindForm(){
+  const cities = Object.keys(PRESETS.cities); if (!cities.includes(sel.city)) sel.city = cities[0];
+  const areas = PRESETS.cities[sel.city] || [];
+  if (!sel.areas.size) areas.slice(0,6).forEach(a => sel.areas.add(a));
+  const seg = `<div class="seg" id="findSeg"><span class="ind"></span>${[["near",ico("pin",18)+" Near me"],["city",ico("realty",18)+" City"],["one",ico("find",18)+" One place"]].map(([k,l]) => `<button data-fmode="${k}" class="${FIND_MODE===k?"on":""}">${l}</button>`).join("")}</div>`;
+  let body = "";
+  if (FIND_MODE === "near") body = locCard() + `<div class="card"><h2>2. How far?</h2><div class="chips" style="margin-top:10px">${[1,2,5,10,20].map(k => `<button class="chip ${RADIUS===k?"on":""}" data-radius="${k}">Within ${k} km</button>`).join("")}</div></div>` + tilesHTML(3)
+    + `<div class="card"><div id="estimate" class="muted small" style="text-align:center;margin-bottom:12px">&nbsp;</div><button class="btn brand block big" data-action="near-start" ${MY_LOC?"":"disabled"}>${ico("find",22)} Find businesses near me</button>
+       <p class="muted small" style="text-align:center;margin:10px 0 0">Nearest first. Businesses that already have a website are skipped.</p></div>`;
+  else if (FIND_MODE === "city") body = tilesHTML(1) + `<div class="card"><h2>2. Where?</h2>
+      <select id="city" aria-label="City" style="margin:8px 0 10px">${cities.map(c => `<option ${c===sel.city?"selected":""}>${esc(c)}</option>`).join("")}</select>
+      <label class="switch"><span><b>Whole city</b><br><span class="muted small">All ${areas.length} areas of ${esc(sel.city)}</span></span><input type="checkbox" id="allAreas" ${sel.all?"checked":""}></label>
+      <div id="areaPick" class="${sel.all?"hide":""}" style="margin-top:12px"><div class="chips">${areas.map(a => `<button class="chip ${sel.areas.has(a)?"on":""}" data-area="${esc(a)}">${esc(a)}</button>`).join("")}</div></div></div>
+    <div class="card"><div id="estimate" class="muted small" style="text-align:center;margin-bottom:12px">&nbsp;</div>
+      <button class="btn brand block big" data-action="bulk-start">${ico("find",22)} Find businesses</button>
+      <p class="muted small" style="text-align:center;margin:10px 0 0">Businesses that already have a website are skipped automatically.</p></div>`;
+  else body = `<div class="card"><h2>Search one place</h2><form id="singleForm"><label for="sCat">Business type</label>
+      <input id="sCat" list="catList" placeholder="e.g. dental clinic" required><datalist id="catList">${PRESETS.categories.map(c=>`<option>${esc(c)}</option>`).join("")}</datalist>
+      <label for="sArea">Area</label><input id="sArea" placeholder="e.g. Kukatpally, Hyderabad" required><div style="height:14px"></div><button class="btn brand block big">Search</button></form></div>`;
+  $("#find").innerHTML = seg + `<div class="anim" id="findAnim">${body}
+    ${(ME.demo_mode) ? `<div class="card"><div class="spread"><div><h3>Just exploring?</h3><div class="muted small">Add sample businesses to try everything.</div></div><button class="btn ghost sm" data-action="demo">Try it</button></div></div>` : ""}</div>`;
+  stagger($("#findAnim")); requestAnimationFrame(() => moveSeg($("#findSeg")));
+  if (FIND_MODE !== "one") estimate();
+}
+function setLoc(loc){ MY_LOC = loc; store.set("myloc", loc); if (TAB === "find") renderFindForm(); toast("Location set", "ok", loc.label || "Your location"); }
+let LOC_WATCH = null;
+async function locate(){
+  const msg = (t, warn) => { const m = $("#locMsg"); if (m){ m.textContent = t; m.style.color = warn ? "var(--warn)" : ""; } };
+  if (!("geolocation" in navigator) || !window.isSecureContext) return msg("Location needs the app's https link. Paste a Maps pin or pick your area.", true);
+  try { const st = await navigator.permissions?.query({name:"geolocation"}); if (st && st.state === "denied") return msg(IN_FRAME ? "This preview can't read GPS. Paste a Maps pin or pick your area." : "Location is blocked for this site. Open browser settings → Site settings → Location → Allow, then try again.", true); } catch(e){}
+  if (LOC_WATCH != null) navigator.geolocation.clearWatch(LOC_WATCH);
+  msg("Asking for your location…");
+  let best = null; const t0 = Date.now();
+  const done = () => { if (LOC_WATCH != null){ navigator.geolocation.clearWatch(LOC_WATCH); LOC_WATCH = null; } clearTimeout(stopT);
+    if (best) setLoc({lat:best.latitude, lng:best.longitude, acc:best.accuracy, src:"gps", label:"Your current location", at:Date.now()}); };
+  const stopT = setTimeout(() => { if (best) done(); else { if (LOC_WATCH != null) navigator.geolocation.clearWatch(LOC_WATCH); LOC_WATCH = null; msg("No GPS signal yet. Go near a window or outside and tap again, or paste a Maps pin.", true); } }, 25000);
+  LOC_WATCH = navigator.geolocation.watchPosition(pos => {
+      const c = pos.coords; if (!best || c.accuracy < best.accuracy) best = c;
+      msg(`Getting a precise fix: ±${Math.round(best.accuracy)} m`);
+      if (best.accuracy <= 20 || (Date.now() - t0 > 12000 && best.accuracy <= 60)) done();
+    }, err => { clearTimeout(stopT); if (LOC_WATCH != null) navigator.geolocation.clearWatch(LOC_WATCH); LOC_WATCH = null;
+      msg(err.code === 1 ? (IN_FRAME ? "This preview can't read GPS. Paste a Maps pin or pick your area." : "Location was not allowed. Open browser settings → Site settings → Location → Allow, then tap again.")
+        : err.code === 3 ? "Took too long. Turn on GPS and tap again." : "Couldn't read your location. Turn on GPS and tap again.", true); },
+    {enableHighAccuracy:true, timeout:20000, maximumAge:0});
+}
+function parsePin(t){
+  t = String(t || "").trim(); let m = t.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/) || t.match(/[?&](?:q|query|ll|destination)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/i) || t.match(/(-?\d{1,2}\.\d+)\s*[, ]\s*(-?\d{1,3}\.\d+)/);
+  if (!m) return null; const lat = +m[1], lng = +m[2];
+  return (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) ? {lat, lng} : null;
+}
+const distKm = (a, b) => { const R = 6371, r = x => x * Math.PI / 180, dLat = r(b.lat - a.lat), dLng = r(b.lng - a.lng);
+  const h = Math.sin(dLat/2)**2 + Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLng/2)**2; return 2 * R * Math.asin(Math.sqrt(h)); };
+const fmtKm = d => d < 1 ? `${Math.max(10, Math.round(d*100)*10)} m` : `${d < 10 ? d.toFixed(1) : Math.round(d)} km`;
+const leadDist = l => (MY_LOC && l.lat != null && l.lng != null) ? distKm(MY_LOC, {lat:+l.lat, lng:+l.lng}) : null;
+function chosenAreas(){ return sel.all ? (PRESETS.cities[sel.city] || []) : [...sel.areas]; }
+function saveSel(){ store.set("cats",[...sel.cats]); store.set("city",sel.city); store.set("allAreas",sel.all); store.set("areas",[...sel.areas]); }
+async function estimate(){
+  saveSel();
+  if (FIND_MODE === "near"){
+    const e = await run(() => api("/api/bulk/estimate", {categories:[...sel.cats], near:true, per_search:60}));
+    if (e && $("#estimate")) $("#estimate").innerHTML = !MY_LOC ? "Set your location first" : sel.cats.size ? `<b style="color:var(--ink)">${sel.cats.size} types within ${RADIUS} km</b> · up to ${e.max_results.toLocaleString("en-IN")} businesses · ${e.google_requests} Google searches` : "Pick at least one business type";
+    return;
+  }
+  const e = await run(() => api("/api/bulk/estimate", {categories:[...sel.cats], areas:chosenAreas(), per_search:20}));
+  if (e && $("#estimate")) $("#estimate").innerHTML = e.searches ? `<b style="color:var(--ink)">${sel.cats.size} types × ${chosenAreas().length} areas</b> → up to <b style="color:var(--ink)">${e.max_results.toLocaleString("en-IN")}</b> businesses · ${e.google_requests} Google searches` : "Pick at least one business type and area";
+}
+function renderBulk(b){
+  const pct = b.total ? b.done / b.total : 0, C = 2 * Math.PI * 50;
+  if (!$("#bulkView")){
+    $("#find").innerHTML = `<div id="bulkView" class="anim"><div class="card"><div class="spread"><h2 id="bvTitle"></h2><span id="bvBtn"></span></div><p class="muted small" id="bvNow" style="margin:2px 0 14px"></p>
+      <div class="ringwrap"><div class="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="50"/><circle class="fg" id="bvRing" cx="60" cy="60" r="50" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg><div class="pct" id="bvPct">0%</div></div>
+      <div class="stats"><div><b id="bvNew">0</b><span>new</span></div><div><b id="bvSkip">0</b><span>had website</span></div><div><b id="bvDone">0</b><span>searches</span></div></div></div>
+      <div class="feed" id="bvFeed"></div></div></div>`;
+    stagger($("#bulkView"));
+  }
+  $("#bvTitle").textContent = b.running ? `Searching ${b.city}…` : "Search finished";
+  $("#bvBtn").innerHTML = b.running ? `<button class="btn danger sm" data-action="bulk-cancel">Stop</button>` : `<button class="btn ghost sm" data-action="bulk-new">New search</button>`;
+  $("#bvNow").textContent = b.running ? (b.current ? `Now: ${b.current}` : "Starting…") : `Found ${b.new_leads} new businesses. Their messages are ready.`;
+  $("#bvRing").style.strokeDashoffset = C * (1 - pct);
+  $("#bvPct").textContent = Math.round(pct*100) + "%";
+  $("#bvNew").textContent = b.new_leads; $("#bvSkip").textContent = b.skipped_has_website; $("#bvDone").textContent = `${b.done}/${b.total}`;
+  $("#bvFeed").innerHTML = (b.log||[]).slice(-6).reverse().map(x => `<div>${esc(x.replace(/^\S+\s+/,""))}</div>`).join("");
+  if (!b.running && !$("#bvSend")){ const d = document.createElement("div"); d.id = "bvSend"; d.innerHTML = `<button class="btn brand block big" data-tab="send">Send messages →</button>`; $("#bulkView").appendChild(d); confetti(); }
+  clearTimeout(BULK_POLL);
+  if (b.running && TAB === "find") BULK_POLL = setTimeout(async () => { const n = await run(() => api("/api/bulk/status")); if (n) renderBulk(n); }, MOCK ? 600 : 2500);
+}
+
+/* ================= send ================= */
+let CAMP_POLL = null;
+async function loadSend(){
+  await run(async () => {
+    await loadStats();
+    $$("#sendSeg button").forEach(b => b.classList.toggle("on", b.dataset.mode === SEND_MODE)); moveSeg($("#sendSeg"));
+    if (SEND_MODE === "quick") await renderQuick(true); else if (SEND_MODE === "call") await renderCall(true); else await renderCampaign(true);
+  });
+}
+async function renderQuick(first){
+  const d = await api("/api/quick/next");
+  if (!d.lead){ $("#send").innerHTML = `<div class="card anim"><div class="empty"><span class="e">${ico("check",24)}</span><h2>All caught up</h2><p>No businesses waiting for a message.</p><button class="btn brand" data-tab="find">Find more</button></div></div>`; return; }
+  const l = d.lead, done = STATS.sent_today;
+  $("#send").innerHTML = `<div class="spread" style="margin:0 6px 22px"><span class="counter"><b>${d.remaining}</b> left</span><span class="counter">Today <b>${done}/${STATS.daily_limit}</b></span></div>
+    <div class="stack">${d.remaining > 1 ? `<div class="peek"></div>` : ""}${d.remaining > 2 ? `<div class="peek"></div>` : ""}
+    <div class="card scard ${first ? "" : "in"}" id="scard">
+      <div class="row" style="flex-wrap:nowrap">${avatar(l)}<div style="flex:1"><h3>${esc(l.name)}</h3><div class="muted small">${esc(l.area||"")} · ${esc(l.rating ?? "–")} rating · ${esc(l.reviews ?? 0)} reviews</div></div></div>
+      <div class="msgbox">${esc(l.draft_message)}</div>
+      ${l.phone_type === "mobile" && l.whatsapp_status !== "no" ? `<a class="btn wa block big" ${lnk(l, l.wa_link, "wa")} data-action="wa-opened">${ico("chat")} WhatsApp <span class="mono" style="font-size:13px;opacity:.8">${esc(l.phone_display || fmtPhone(l.phone))}</span></a>` : ""}
+      ${(() => { const o = [];
+        if (l.email) o.push(`<a class="btn sm" ${lnk(l, `mailto:${encodeURIComponent(l.email)}?subject=${encodeURIComponent("A website for " + l.name)}&body=${encodeURIComponent(l.draft_message||"")}`, "mail")}>${ico("mail",16)} Email</a>`);
+        if (l.social_name && l.website) o.push(`<a class="btn sm" ${lnk(l, l.website, "web")}>${ico("link",16)} ${esc(l.social_name)}</a>`);
+        return o.length ? `<div class="row" style="margin-top:8px">${o.join("")}</div>` : ""; })()}
+      <div class="row" style="margin-top:12px;flex-wrap:nowrap"><button class="btn" style="flex:2" data-action="quick-sent" data-id="${+l.id}">${ico("check",16)} Sent, next</button><button class="btn ghost" style="flex:1" data-action="quick-skip" data-id="${+l.id}">Skip</button></div>
+      <div class="spread" style="margin-top:4px"><button class="linkbtn" data-lead="${+l.id}">Edit message</button><button class="linkbtn" style="color:var(--mut)" data-action="quick-nowa" data-id="${+l.id}">No WhatsApp on this number</button></div>
+    </div></div>`;
+}
+async function renderCall(first){
+  const d = await api("/api/calls/next");
+  if (!d.lead){ $("#send").innerHTML = `<div class="card anim"><div class="empty"><span class="e">${ico("phone",24)}</span><h2>No calls waiting</h2><p>Everyone with a phone number has been contacted.</p><button class="btn brand" data-tab="find">Find more</button></div></div>`; return; }
+  const l = d.lead, tries = l.call_attempts || 0;
+  $("#send").innerHTML = `<div class="spread" style="margin:0 6px 22px"><span class="counter"><b>${d.remaining}</b> to call</span><span class="counter">No-WhatsApp numbers first</span></div>
+    <div class="stack">${d.remaining > 1 ? `<div class="peek"></div>` : ""}
+    <div class="card scard ${first ? "" : "in"}" id="scard">
+      <div class="row" style="flex-wrap:nowrap">${avatar(l)}<div style="flex:1"><h3>${esc(l.name)}</h3><div class="muted small">${esc(l.category||"")} · ${esc(l.area||"")}</div></div></div>
+      <div class="bignum">${esc(l.phone_display || fmtPhone(l.phone))}</div>
+      <div style="text-align:center"><span class="ctag">${l.phone_type==="mobile" ? (l.whatsapp_status==="no" ? "Mobile · not on WhatsApp" : "Mobile") : "Landline · call only"}</span>${tries ? ` <span class="ctag">Tried ${tries}×</span>` : ""}</div>
+      <div style="height:16px"></div>
+      <a class="btn brand block big" ${lnk(l, "tel:" + telOf(l.phone), "tel")}>${ico("phone",22)} Call now</a>
+      <details class="muted small" style="margin-top:12px"><summary>What to say</summary><p style="margin:8px 0 0">"Hello, is this ${esc(l.name)}? I'm ${esc((STATS.owner||"").split(" ")[0])}, I make websites for local businesses. I saw you on Google with good reviews but no website. Would you be interested in one? It can bring you more customers."</p></details>
+      <p class="muted small" style="text-align:center;margin:16px 0 8px">After the call, tap what happened:</p>
+      <div class="row" style="flex-wrap:nowrap"><button class="btn hot" style="flex:1" data-action="call-yes" data-id="${+l.id}">Interested</button><button class="btn ghost" style="flex:1" data-action="call-res" data-res="not_interested" data-id="${+l.id}">Not interested</button></div>
+      <div class="row" style="flex-wrap:nowrap;margin-top:8px"><button class="btn ghost" style="flex:1" data-action="call-res" data-res="no_answer" data-id="${+l.id}">No answer</button><button class="btn ghost" style="flex:1" data-action="call-res" data-res="callback" data-id="${+l.id}">Call later</button></div>
+      <form id="callYes" class="hide" data-form="callyes" data-id="${+l.id}" style="margin-top:12px"><label>Their name</label><input name="contact_name"><label>What they want</label><input name="needs" placeholder="e.g. booking page, photos"><label>Budget</label><input name="budget"><label>When to call back</label><input name="best_time"><div style="height:10px"></div><button class="btn hot block">Save as interested </button></form>
+    </div></div>`;
+}
+async function swipe(kind, id, path){
+  const c = $("#scard"); if (c){ c.classList.add(kind); await new Promise(r => setTimeout(r, REDUCED ? 0 : 380)); }
+  const ok = await run(() => api(path, {id}));
+  if (ok && kind === "out") toast("Marked as sent. Next one");
+  await loadStats(); await renderQuick(false);
+}
+async function renderCampaign(first){
+  const c = await api("/api/campaign/status");
+  if (!c.api){
+    $("#send").innerHTML = `<div class="card anim"><div class="empty" style="padding-bottom:6px"><span class="e">${ico("rocket",24)}</span><h2>Let the app send for you</h2></div>
+      <p class="muted">Auto-send uses Meta's official <b>WhatsApp Business API</b>. It sends slowly and safely, and the bot replies for you. Your personal WhatsApp is never used for bulk, because that gets numbers banned.</p>
+      <div class="step"><span class="check">1</span><div class="txt"><h3>Create a WhatsApp Business API account</h3><div class="muted small">developers.facebook.com → add WhatsApp → use a new number</div></div></div>
+      <div class="step"><span class="check">2</span><div class="txt"><h3>Get a message template approved</h3><div class="muted small">Template name <code>website_offer</code> (steps in README)</div></div></div>
+      <div class="step"><span class="check">3</span><div class="txt"><h3>Paste the token in Settings</h3><div class="muted small">About ₹0.86 per message · 250 businesses/day to start</div></div></div>
+      <div style="height:8px"></div><button class="btn brand block" data-tab="settings" data-open="whatsapp">Open Settings</button></div>`;
+    return;
+  }
+  const C = 2 * Math.PI * 50, pct = (c.sent||0) / Math.max(1, c.total||0), room = Math.max(0, c.daily_limit - c.sent_today);
+  const fresh = first || !$("#campView");
+  if (fresh) $("#send").innerHTML = `<div id="campView" class="anim"><div class="card">
+      <div class="ringwrap"><div class="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="50"/><circle class="fg" id="cRing" cx="60" cy="60" r="50" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg><div class="pct" id="cPct">0</div></div>
+      <div class="stats"><div><b id="cReady">0</b><span>ready</span></div><div><b id="cToday">0</b><span>sent today</span></div><div><b id="cStop">0%</b><span>said STOP</span></div></div></div>
+      <div id="cPause"></div><div id="cCtrl"></div><div class="feed" id="cFeed"></div></div>
+      <div class="card"><h3>How auto-send keeps you safe</h3><p class="muted small" style="margin:6px 0 0">One message every ~${STATS.send_interval || 40}s, only 10am–7pm, max ${c.daily_limit}/day. Pauses by itself if many people say STOP. Nobody gets the first message twice.<br><br><b>Not on WhatsApp?</b> WhatsApp tells the app when a number can't receive messages. Those businesses are marked "Not on WhatsApp" and moved to the <b>Call</b> list automatically. Undelivered messages aren't charged.</p></div></div>`;
+  $("#cRing").style.strokeDashoffset = C * (1 - pct);
+  $("#cPct").textContent = c.total ? `${c.sent||0}/${c.total}` : "–";
+  $("#cPct").style.fontSize = c.total ? "18px" : "24px";
+  $("#cReady").textContent = c.eligible; $("#cToday").textContent = `${c.sent_today}/${c.daily_limit}`; $("#cStop").textContent = c.stop_rate + "%";
+  $("#cPause").innerHTML = c.paused_reason ? `<div class="banner" style="margin:14px 0 0">${esc(c.paused_reason)}</div>` : "";
+  if (fresh || !!$("#campLimit") === !!c.running) $("#cCtrl").innerHTML = c.running
+    ? `<div style="height:14px"></div><button class="btn danger block big" data-action="camp-pause">Pause</button>${c.waiting ? `<p class="muted small" style="text-align:center">${esc(c.waiting)}</p>` : ""}`
+    : `<label for="campLimit">Send to how many businesses?</label><input id="campLimit" type="number" min="1" value="${Math.min(c.eligible, room) || 0}"><div style="height:12px"></div>
+       <button class="btn brand block big" data-action="camp-start" ${c.eligible && room ? "" : "disabled"}>Start auto-send</button>${!room ? `<p class="muted small" style="text-align:center">Daily limit reached. Continue tomorrow.</p>` : ""}`;
+  $("#cFeed").innerHTML = (c.log||[]).slice(-6).reverse().map(x => `<div>${esc(x.replace(/^\S+\s+/,""))}</div>`).join("");
+  clearTimeout(CAMP_POLL);
+  if (c.running && TAB === "send" && SEND_MODE === "bulk") CAMP_POLL = setTimeout(() => run(() => renderCampaign(false)), MOCK ? 700 : 3000);
+}
+
+/* ================= clients ================= */
+let SEARCH_T = null, LEAD_CONTACT = "", LEAD_DIST = "", LAST_LIST = [], LEAD_WA = store.get("leadWa", "with");
+async function loadClients(){
+  await run(async () => {
+    await loadStats();
+    const tabs = [["drafted","Ready",STATS.drafted],["contacted","Messaged",STATS.contacted],["replied","Replied",STATS.replied],["interested","Interested",STATS.interested],["","All",STATS.total],["not_interested","Not interested",STATS.not_interested],["do_not_contact","Said STOP",STATS.do_not_contact],["skipped","Skipped",STATS.skipped||0],["won","Won",STATS.won||0]];
+    $("#statusChips").innerHTML = tabs.map(([k,l,n]) => `<button class="chip ${LEAD_STATUS===k?"on":""}" data-status-chip="${k}">${l}<span class="c">${n??0}</span></button>`).join("");
+    $("#leadList").innerHTML = `<div class="skel"></div><div class="skel"></div><div class="skel"></div>`;
+    const q = encodeURIComponent($("#leadSearch").value.trim());
+    const cc = await api(`/api/contact_counts?status=${LEAD_STATUS}`);
+    $("#waSeg").innerHTML = [["with","WhatsApp",cc.with],["without","No WhatsApp",cc.without],["","All",(cc.with||0)+(cc.without||0)]]
+      .map(([k,l,n]) => `<button data-wa-tab="${k}" class="${LEAD_WA===k?"on":""}">${l}<span class="c mono" style="color:var(--ph);font-size:12px">${n??0}</span></button>`).join("");
+    const ctabs = LEAD_WA === "with" ? [["","All"],["whatsapp","Confirmed",cc.whatsapp],["mobile","Not checked yet",cc.mobile]]
+      : LEAD_WA === "without" ? [["","Any contact"],["call",ico("phone",16)+" Phone",cc.call],["email",ico("mail",16)+" Email",cc.email],["social",ico("link",16)+" Social page",cc.social],["nothing",ico("noPhone",16)+" No contact",cc.nothing]]
+      : [["","Any contact"],["whatsapp",ico("chat",16)+" On WhatsApp",cc.whatsapp],["mobile",ico("mobile",16)+" Not checked",cc.mobile],["callonly",ico("phone",16)+" Call only",cc.callonly],["email",ico("mail",16)+" Email",cc.email],["nophone",ico("noPhone",16)+" No phone",cc.nophone]];
+    if (!ctabs.some(([k]) => k === LEAD_CONTACT)) LEAD_CONTACT = "";
+    $("#contactChips").innerHTML = ctabs.map(([k,l,n]) => `<button class="chip ${LEAD_CONTACT===k?"on":""}" data-contact-chip="${k}">${l}${n!==undefined?`<span class="c">${n}</span>`:""}</button>`).join("");
+    const hint = LEAD_WA === "with" ? `Mobile numbers you can WhatsApp. "Not checked yet" becomes Confirmed, or moves to No WhatsApp, after your first message or when you tap Yes / No`
+      : LEAD_WA === "without" ? "Reach these by call, email or their social page, whatever they have" : "";
+    $("#waHint").textContent = hint; $("#waHint").classList.toggle("hide", !hint);
+    let leads = await api(`/api/leads?status=${LEAD_STATUS}&q=${q}&contact=${LEAD_CONTACT}&wa=${LEAD_WA}&limit=1000`);
+    leads.forEach(l => l._d = leadDist(l));
+    if (MY_LOC){
+      const cnt = k => leads.filter(l => l._d != null && l._d <= k).length;
+      $("#distChips").innerHTML = [["",ico("pin",16)+" Any distance"],["2",`< 2 km`,cnt(2)],["5",`< 5 km`,cnt(5)],["10",`< 10 km`,cnt(10)]].map(([k,l,n]) => `<button class="chip ${LEAD_DIST===k?"on":""}" data-dist-chip="${k}">${l}${n!==undefined?`<span class="c">${n}</span>`:""}</button>`).join("");
+      if (LEAD_DIST) leads = leads.filter(l => l._d != null && l._d <= +LEAD_DIST);
+      leads.sort((a, b) => (a._d ?? 1e9) - (b._d ?? 1e9));
+    } else $("#distChips").innerHTML = `<button class="chip" data-tab="find" data-findnear="1">${ico("pin",16)} Set your location to see distances</button>`;
+    leads = leads.slice(0, 300);
+    LAST_LIST = leads;
+    const list = $("#leadList");
+    list.className = "anim";
+    list.innerHTML = (leads.length ? `<div class="spread" style="margin-bottom:6px"><span class="muted small">${leads.length} businesses</span><button class="btn ghost sm" data-action="copy-list">${ico("copy",16)} Copy numbers</button></div>` + leads.map(leadRow).join("") : `<div class="empty"><span class="e"></span>Nobody here yet.</div>`);
+    stagger(list);
+  });
+}
+
+/* ================= lead sheet ================= */
+function contactCard(l, ready){
+  const ph = esc(l.phone_display || fmtPhone(l.phone)), waText = ready && l.draft_message ? `?text=${encodeURIComponent(l.draft_message)}` : "";
+  const waOf = p => `https://wa.me/${telOf(p).slice(1)}${waText}`;
+  const waState = l.phone_type !== "mobile" ? "no" : l.whatsapp_status;
+  const reach = [["WhatsApp", waState === "yes" ? true : waState === "unknown" ? "?" : false], ["Call", !!(l.phone || l.alt_phone)], ["Email", !!l.email], [l.social_name ? l.social_name + " page" : "", !!l.social_name]].filter(([, ok]) => ok);
+  const rows = [];
+  if (l.phone_type === "mobile"){
+    const lbl = {yes:"Mobile · on WhatsApp (confirmed)", no:"Mobile · not on WhatsApp, call only", unknown:"Mobile · WhatsApp not checked yet"}[waState];
+    rows.push(`<div class="crow"><span class="ic">${ico("mobile",38)}</span><div class="v"><b>${ph}</b><span>${lbl}</span></div><div class="acts"><a class="btn sm" ${lnk(l, "tel:" + telOf(l.phone), "tel")}>Call</a>${waState !== "no" ? `<a class="btn wa sm" ${lnk(l, waOf(l.phone), "wa")}>WhatsApp</a>` : ""}</div></div>`);
+    rows.push(`<div class="row small" style="gap:6px;margin:-4px 0 6px 50px"><span class="muted">Is it on WhatsApp?</span><button class="chip ${waState==="yes"?"on":""}" style="min-height:30px;padding:3px 11px;font-size:12.5px" data-action="wa-mark" data-st="yes" data-id="${+l.id}">Yes</button><button class="chip ${waState==="no"?"on":""}" style="min-height:30px;padding:3px 11px;font-size:12.5px" data-action="wa-mark" data-st="no" data-id="${+l.id}">No</button></div>`);
+  }
+  else if (l.phone_type === "landline") rows.push(`<div class="crow"><span class="ic">${ico("phone",38)}</span><div class="v"><b>${ph}</b><span>Landline · call only, no WhatsApp</span></div><div class="acts"><a class="btn sm" ${lnk(l, "tel:" + telOf(l.phone), "tel")}>Call</a></div></div>`);
+
+  if (l.alt_phone) rows.push(`<div class="crow"><span class="ic">${ico("phone",38)}</span><div class="v"><b>${esc(fmtPhone(l.alt_phone))}</b><span>Other number (added by you)</span></div><div class="acts"><a class="btn sm" href="tel:${telOf(l.alt_phone)}">Call</a><a class="btn wa sm" href="${esc(waOf(l.alt_phone))}" target="_blank" rel="noopener noreferrer">WhatsApp</a></div></div>`);
+  if (l.email) rows.push(`<div class="crow"><span class="ic">${ico("mail",38)}</span><div class="v"><b>${esc(l.email)}</b><span>Email</span></div><div class="acts"><a class="btn sm" ${lnk(l, `mailto:${encodeURIComponent(l.email)}?subject=${encodeURIComponent("A website for " + l.name)}&body=${encodeURIComponent(l.draft_message||"")}`, "mail")}>Email</a></div></div>`);
+  if (!l.phone && !l.alt_phone && !l.email && !l.social_name) rows.push(`<p class="muted small" style="margin:8px 0">Google lists no phone, email or page for this business. Visit them, or add details you find below.</p>`);
+  if (l.social_name) rows.push(`<div class="crow"><span class="ic">${ico("link",38)}</span><div class="v"><b>${esc(l.social_name)} page</b><span>They may list an email or number here</span></div><div class="acts"><a class="btn sm" href="${esc(safeUrl(l.website))}" target="_blank" rel="noopener noreferrer">Open</a></div></div>`);
+  const dd = leadDist(l);
+  if (l.maps_url || l.address){ const dirs = MY_LOC && l.lat != null ? `<a class="btn sm" href="https://www.google.com/maps/dir/?api=1&origin=${MY_LOC.lat},${MY_LOC.lng}&destination=${l.lat},${l.lng}" target="_blank" rel="noopener noreferrer">Directions</a>` : "";
+    rows.push(`<div class="crow"><span class="ic">${ico("pin",38)}</span><div class="v"><b style="font-size:14px;font-weight:500">${esc(l.address || l.area || "")}</b><span>${dd != null ? `<span class="dist">${fmtKm(dd)} from you</span> · ` : ""}Address on Google Maps</span></div><div class="acts">${dirs}${l.maps_url ? `<a class="btn sm" href="${esc(safeUrl(l.maps_url))}" target="_blank" rel="noopener noreferrer">Map</a>` : ""}</div></div>`); }
+  return `<div class="card" style="margin-top:14px"><div class="spread"><h3>Contact details</h3></div>
+    ${reach.length ? `<div class="creach">` : ""}${reach.map(([n,ok]) => `<span class="${ok===true?"yes":""}">${ok===true?ico("check"):""} ${n}${ok==="?"?" (not checked)":""}</span>`).join("")}${reach.length ? `</div>` : ""}
+    ${rows.join("")}
+    <details style="margin-top:6px"><summary class="small">${l.email && l.alt_phone ? "Edit contact details" : l.email ? "Add another number" : "Add email or another number"}</summary>
+      <form data-form="contact" data-id="${+l.id}"><label>Email</label><input name="email" type="email" value="${esc(l.email||"")}" placeholder="name@business.com">
+      <label>Other phone number</label><input name="alt_phone" inputmode="tel" value="${esc(l.alt_phone||"")}" placeholder="98480 12345"><div style="height:10px"></div><button class="btn brand block">Save contact details</button></form></details></div>`;
+}
+async function openLead(id){
+  const d = await run(() => api("/api/lead/" + id)); if (!d) return;
+  const l = d.lead, e = d.enquiry, ready = ["new","drafted","skipped"].includes(l.status);
+  const chatLink = `https://wa.me/${encodeURIComponent(l.phone||"")}`;
+  $("#sheetBody").innerHTML = `<div class="anim" id="sheetAnim">
+    <div class="row" style="flex-wrap:nowrap;align-items:flex-start">${avatar(l, 56)}
+      <div style="flex:1"><h2 style="margin:0">${esc(l.name)}</h2><div class="muted small">${esc(l.category||"")} · ${esc(l.area||"")}</div>
+      <div class="row" style="gap:6px;margin-top:6px"><span class="pill ${esc(l.status)}">${STATUS[l.status]||esc(l.status)}</span><span class="pill plain">${esc(l.rating ?? "–")} rating · ${esc(l.reviews ?? 0)}</span><span class="pill plain">${l.website ? "Social page only" : "No website"}</span></div></div>
+      <button class="iconbtn" data-action="close-sheet" aria-label="Close">${ico("x",20)}</button></div>
+    ${contactCard(l, ready)}
+    ${e && (e.needs||e.contact_name) ? `<dl class="enq"><dt>Name</dt><dd>${esc(e.contact_name||"–")}</dd><dt>Wants</dt><dd>${esc(e.needs||"–")}</dd><dt>Budget</dt><dd>${esc(e.budget||"–")}</dd><dt>Call at</dt><dd>${esc(e.best_time||"–")}</dd></dl>` : ""}
+    ${ready ? `<div class="card" style="margin-top:14px"><div class="spread"><h3>Your message</h3><select id="langSel" style="width:auto;min-height:38px;padding:6px 12px"><option value="en" ${l.language!=="te"?"selected":""}>English</option><option value="te" ${l.language==="te"?"selected":""}>తెలుగు</option></select></div>
+      <textarea id="draftTxt" style="margin-top:10px">${esc(l.draft_message)}</textarea>
+      <div class="row" style="margin-top:10px"><button class="btn ghost sm" data-action="save-draft" data-id="${+l.id}">Save</button><button class="btn ghost sm" data-action="rewrite" data-id="${+l.id}">↻ Rewrite</button></div>
+      <div class="row" style="margin-top:12px;flex-wrap:nowrap">${l.wa_link && l.has_whatsapp ? `<a class="btn wa" style="flex:1" ${lnk(l, l.wa_link, "wa")}>Open WhatsApp</a><button class="btn brand" style="flex:1" data-action="mark-sent" data-id="${+l.id}">I sent it</button>` : ""}</div>
+      ${STATS.whatsapp_api && l.has_whatsapp ? `<button class="btn ghost block" style="margin-top:8px" data-action="send-api" data-id="${+l.id}">Send automatically</button>` : ""}</div>` : ""}
+    <details class="card" ${d.messages.length ? "open" : ""}><summary>Chat ${d.messages.length ? `<span class="muted small" style="margin-left:auto">${d.messages.length} messages</span>` : ""}</summary>
+      <div style="height:10px"></div><div class="chat" id="chat">${d.messages.map(m => `<div class="msg ${m.direction}">${esc(m.body)}<small>${m.channel==="bot"?"bot":esc(m.channel)} · ${esc(String(m.created_at).slice(11,16))}</small></div>`).join("") || `<div class="muted small" style="text-align:center;padding:10px">No messages yet.</div>`}</div>
+      <p class="muted small" style="margin:10px 0 6px"><b>Test the bot:</b> pretend you are this business and reply. Nothing is sent.</p>
+      <div class="chips scroll">${["Yes","How much?","Not interested","STOP"].map(q => `<button class="chip" data-action="sim" data-id="${+l.id}" data-text="${esc(q)}">${esc(q)}</button>`).join("")}</div>
+      <form class="row" data-form="sim" data-id="${+l.id}" style="flex-wrap:nowrap;margin-top:8px"><input id="simTxt" placeholder="Type a reply…"><button class="btn brand">Send</button></form></details>
+    <details class="card"><summary>They said yes on your phone?</summary><form data-form="manual" data-id="${+l.id}">
+      <label>Their name</label><input name="contact_name"><label>What they want</label><input name="needs"><label>Budget</label><input name="budget"><label>When to call</label><input name="best_time">
+      <div style="height:12px"></div><button class="btn hot block">Mark as interested </button></form></details>
+    <div class="card"><label for="statusSel" style="margin-top:0">Status</label><select id="statusSel" data-id="${+l.id}">${Object.keys(STATUS).filter(k=>k!=="new").map(s=>`<option value="${s}" ${s===l.status?"selected":""}>${STATUS[s]}</option>`).join("")}</select></div>
+  </div>`;
+  stagger($("#sheetAnim"));
+  $("#sheet").dataset.id = id; $("#sheet").classList.add("open"); $("#scrim").classList.add("open");
+  const c = $("#chat"); if (c) c.scrollTop = c.scrollHeight;
+}
+async function openAlerts(){
+  const al = await run(() => api("/api/alerts?limit=50")); if (!al) return;
+  $("#sheetBody").innerHTML = `<div class="spread"><h2>Activity</h2><button class="iconbtn" data-action="close-sheet" aria-label="Close">${ico("x",20)}</button></div>
+    <div class="card anim" id="alAnim" style="margin-top:12px">${al.length ? al.map(a => `<div class="lead" ${a.lead_id?`data-lead="${+a.lead_id}"`:""}><div class="av3d">${ico({interested:"fire",handoff:"clients","follow-up":"chat",system:"bell"}[a.kind]||"bell", 40)}</div><div class="body"><h3>${esc(a.title.replace(/^\S+\s/,""))}</h3><div class="muted small" style="white-space:pre-wrap">${esc(a.body)}</div><div class="muted small">${esc(a.created_at)}</div></div></div>`).join("") : `<div class="empty"><span class="e">${ico("inbox",24)}</span>Nothing yet.</div>`}</div>`;
+  stagger($("#alAnim"));
+  delete $("#sheet").dataset.id; $("#sheet").classList.add("open"); $("#scrim").classList.add("open");
+}
+function closeSheet(refresh = true){ $("#sheet").classList.remove("open"); $("#scrim").classList.remove("open"); delete $("#sheet").dataset.id; if (refresh) refreshCurrent(); }
+function refreshCurrent(){ if (TAB==="home") loadHome(); else if (TAB==="clients") loadClients(); else if (TAB==="send" && SEND_MODE==="quick") renderQuick(true).catch(()=>{}); else if (TAB==="send" && SEND_MODE==="call") renderCall(true).catch(()=>{}); }
+
+/* ================= settings ================= */
+const SETTINGS_UI = [
+  ["basic","About you","Shown in your messages.",[["OWNER_NAME","Your name"],["OWNER_PORTFOLIO","Your website / portfolio link"],["DEFAULT_LANGUAGE","Message language","select:en=English,te=Telugu"]]],
+  ["notify","Alerts on your phone","Easiest: install the free “ntfy” app, subscribe to a secret word like veera-leads-8k2x, and type the same word here.",[["NTFY_TOPIC","ntfy topic","veera-leads-8k2x"]]],
+  ["google","Google (to find businesses)","Google Cloud → enable “Places API (New)” → create an API key.",[["GOOGLE_PLACES_API_KEY","Google API key","secret"]]],
+  ["whatsapp","WhatsApp API (for auto-send)","Only needed for Auto-send and automatic bot replies.",[["WHATSAPP_TOKEN","Access token","secret"],["WHATSAPP_PHONE_NUMBER_ID","Phone number ID"],["WHATSAPP_TEMPLATE_NAME","Template name"],["WHATSAPP_TEMPLATE_LANG","Template language","en"],["WHATSAPP_TEMPLATE_PARAMS","Template variables (1 or 2)"],["WHATSAPP_VERIFY_TOKEN","Webhook verify token"],["WHATSAPP_APP_SECRET","App secret","secret"]]],
+  ["limits","Safety limits","Keep these low for the first weeks.",[["DAILY_SEND_LIMIT","Max new messages per day"],["SEND_INTERVAL_SECONDS","Seconds between auto-sends"],["SEND_HOURS","Sending hours (24h)","10-19"],["AUTO_PAUSE_STOP_RATE","Pause if STOP % above"],["PRICE_INFO","Starting price the bot may mention (optional)","₹6,000"]]],
+  ["more","More options","Telegram, email, Claude AI, AI calls.",[["TELEGRAM_BOT_TOKEN","Telegram bot token","secret"],["TELEGRAM_CHAT_ID","Telegram chat ID"],["ALERT_EMAIL","Alert email"],["SMTP_HOST","SMTP host","smtp.gmail.com"],["SMTP_PORT","SMTP port"],["SMTP_USER","SMTP user"],["SMTP_PASS","SMTP password","secret"],["OWNER_WHATSAPP","Your WhatsApp (alerts via API)","91XXXXXXXXXX"],["ANTHROPIC_API_KEY","Claude API key","secret"],["ANTHROPIC_MODEL","Claude model"],["VAPI_API_KEY","Vapi API key","secret"],["VAPI_ASSISTANT_ID","Vapi assistant ID"],["VAPI_PHONE_NUMBER_ID","Vapi phone number ID"],["VAPI_WEBHOOK_SECRET","Vapi webhook secret","secret"]]],
+];
+let OPEN_SECTION = "basic";
+const PALETTES = [["night","Dark",["#121315","#f1ede4","#d4af6a"],"#121315"],["day","Light",["#f6f3ec","#201c14","#9c7a2e"],"#f6f3ec"]];
+function setPalette(p){ const x = PALETTES.find(q => q[0] === p) || PALETTES[0]; document.documentElement.dataset.palette = x[0]; store.set("theme", x[0]); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = x[3]; $$(".swatch").forEach(b => b.classList.toggle("on", b.dataset.p === x[0])); }
+async function loadSettings(){
+  const s = await run(() => api("/api/settings")); if (!s) return;
+  const origin = MOCK ? "https://your-app-link" : location.origin;
+  const field = ([key,label,hint]) => {
+    const v = s[key], id = "set_" + key;
+    if (hint && hint.startsWith("select:")) return `<label for="${id}">${esc(label)}</label><select id="${id}" name="${key}">${hint.slice(7).split(",").map(o => o.split("=")).map(([val,t]) => `<option value="${val}" ${v===val?"selected":""}>${t}</option>`).join("")}</select>`;
+    if (hint === "secret") return `<label for="${id}">${esc(label)} ${v && v.set ? "<span style='color:var(--brand-ink)'>● saved</span>" : ""}</label><input id="${id}" name="${key}" type="password" autocomplete="off" placeholder="${v && v.set ? "Saved. Type to replace" : "Paste here"}">`;
+    return `<label for="${id}">${esc(label)}</label><input id="${id}" name="${key}" value="${esc(v)}" placeholder="${esc(hint||"")}">`;
+  };
+  const cur = document.documentElement.dataset.palette;
+  const me = ME.user || {};
+  const admin = me.is_admin ? await api("/api/admin/users").catch(() => null) : null;
+  $("#settingsForm").innerHTML = (MOCK ? "" : `<div class="card"><div class="row" style="flex-wrap:nowrap"><div class="avatar lt" style="--h:250">${esc(initials(me.name || me.email || "?"))}</div><div style="flex:1"><h3>${esc(me.name || "Your account")}</h3><div class="muted small">${esc(me.email || "")}${me.is_admin ? " · Admin" : ""}</div></div><button class="btn ghost sm" type="button" data-action="logout">Log out</button></div>
+      <details style="margin-top:10px"><summary class="small">Change password</summary><div data-pwform><label>Current password</label><input type="password" id="pwOld" autocomplete="current-password"><label>New password</label><input type="password" id="pwNew" minlength="8" autocomplete="new-password" placeholder="At least 8 characters"><div style="height:10px"></div><button class="btn sm" type="button" data-action="change-pw">Update password</button></div></details></div>`)
+    + (admin ? `<div class="card ulist"><h2>Accounts <span class="muted small mono">${admin.users.length}</span></h2><p class="muted small" style="margin:0 0 6px">${admin.allow_signups ? "Anyone with the link can create an account" + (admin.code_required ? " using your invite code." : ".") : "New sign-ups are turned off."} Change this with ALLOW_SIGNUPS / SIGNUP_CODE on the server. Forgot password? Tap Reset link and send it to them.</p>
+      ${admin.users.map(u => `<div class="lead"><div class="avatar lt" style="--h:${(u.id*67)%360}">${esc(initials(u.name || u.email))}</div><div class="body"><h3>${esc(u.name || u.email)}</h3><div class="muted small">${esc(u.email)}${u.is_admin ? " · Admin" : ""} · joined ${esc(String(u.created_at||"").slice(0,10))}</div></div><div style="text-align:right"><span class="pill plain">${u.leads} leads</span><br><button class="linkbtn" type="button" data-action="reset-link" data-uid="${u.id}">Reset link</button></div></div><div id="rl-${u.id}"></div>`).join("")}</div>` : "")
+    + `<div class="card"><h3>Look</h3><p class="muted small" style="margin:4px 0 0">Night or day. It changes right away.</p>
+      <div class="swatches">${PALETTES.map(([k,name,c]) => `<button type="button" class="swatch ${k===cur?"on":""}" data-action="palette" data-p="${k}"><span class="dots">${c.map(x=>`<i style="background:${x}"></i>`).join("")}</span>${name}</button>`).join("")}</div></div>` + SETTINGS_UI.map(([k,t,d,fields]) => `<details class="card" data-sec="${k}" ${k===OPEN_SECTION?"open":""}><summary>${esc(t)}</summary><p class="muted small" style="margin:6px 0 0">${esc(d)}</p>${fields.map(field).join("")}
+      ${k==="notify" ? `<div class="row" style="margin-top:12px"><button class="btn ghost sm" type="button" data-action="test-alert">Send test alert</button>${!MOCK ? `<button class="btn ghost sm" type="button" data-action="enable-notifs">Allow app alerts</button>` : ""}</div>` : ""}
+      ${k==="whatsapp" ? `<p class="muted small">Webhook URL for Meta: <code>${esc(origin)}/webhook</code></p>` : ""}
+      ${k==="more" ? `<p class="muted small">Vapi webhook: <code>${esc(origin)}/voice/webhook</code></p>` : ""}</details>`).join("")
+    + `<button class="btn brand block big" type="submit">Save settings</button><div style="height:20px"></div>`;
+  stagger($("#settingsForm")); OPEN_SECTION = "basic";
+}
+
+/* ================= notifications ================= */
+let LAST_ALERT = store.get("lastAlert", null);
+async function pollAlerts(){
+  if (!LOGGED_IN) return;
+  const list = await api(`/api/alerts?since=${LAST_ALERT ?? 0}&limit=20`).catch(() => null);
+  if (!list) return;
+  if (LAST_ALERT === null){ LAST_ALERT = list.length ? list[0].id : 0; store.set("lastAlert", LAST_ALERT); return; }
+  if (!list.length) return;
+  LAST_ALERT = list[0].id; store.set("lastAlert", LAST_ALERT);
+  let hot = false;
+  [...list].reverse().forEach(a => {
+    if (a.kind === "interested") hot = true;
+    toast(a.title, "info", a.body.split("\n")[0], {label:"Open", fn:() => a.lead_id ? openLead(a.lead_id) : go("home")});
+    if (SWREG && "Notification" in window && Notification.permission === "granted")
+      SWREG.showNotification(a.title, {body:a.body, icon:"icons/icon-192.png", badge:"icons/icon-192.png", tag:"alert-"+a.id, vibrate:[120,60,120], data:{url: a.lead_id ? `/?lead=${+a.lead_id}` : "/"}});
+  });
+  if (hot) confetti();
+  if (TAB === "home") loadHome(); else loadStats().catch(()=>{});
+}
+async function enableNotifs(){
+  if (MOCK || !("Notification" in window)) return toast("Use the ntfy app for phone alerts", "info", "Settings → Alerts");
+  const p = await Notification.requestPermission();
+  toast(p === "granted" ? "Alerts are on" : "Alerts are blocked", p === "granted" ? "ok" : "warn", p === "granted" ? "" : "Allow them in your browser settings");
+  if (TAB === "home") loadHome();
+}
+
+/* ================= events ================= */
+document.addEventListener("click", async ev => {
+  const sl = ev.target.closest("a[data-sample]");
+  if (sl){ ev.preventDefault(); ev.stopPropagation();
+    return toast("Sample business", "info", {wa:"With a real business this opens WhatsApp with your message ready", tel:"With a real business this opens your phone dialer", mail:"With a real business this opens your email app with the message ready", web:"With a real business this opens their page"}[sl.dataset.sample] || ""); }
+  const wt = ev.target.closest("[data-wa-tab]"); if (wt){ LEAD_WA = wt.dataset.waTab; store.set("leadWa", LEAD_WA); LEAD_CONTACT = ""; return loadClients(); }
+  const au = ev.target.closest("[data-auth]"); if (au){ AUTH_MODE = au.dataset.auth; FORGOT_SENT = null; return renderAuth(); }
+  const t = ev.target.closest("[data-tab],[data-goto],[data-lead],[data-action],[data-cat],[data-area],[data-status-chip],[data-contact-chip],[data-dist-chip],[data-mode],[data-fmode],[data-radius]");
+  if (!t) return;
+  const a = t.dataset.action, id = +t.dataset.id;
+  if (a === "wa-opened") return;               // let the link open normally
+  if (t.dataset.tab){ if (t.dataset.open) OPEN_SECTION = t.dataset.open; if (t.dataset.findnear){ FIND_MODE = "near"; store.set("findMode","near"); store.set("showBulkResult", false); } if ($("#sheet").classList.contains("open")) closeSheet(false); return go(t.dataset.tab); }
+  if (t.dataset.goto){ if (t.dataset.status !== undefined) LEAD_STATUS = t.dataset.status; closeSheet(false); return go(t.dataset.goto); }
+  if (t.dataset.lead && !a) return openLead(+t.dataset.lead);
+  if (t.dataset.cat){ sel.cats.has(t.dataset.cat) ? sel.cats.delete(t.dataset.cat) : sel.cats.add(t.dataset.cat); t.classList.toggle("on"); return estimate(); }
+  if (t.dataset.area){ sel.areas.has(t.dataset.area) ? sel.areas.delete(t.dataset.area) : sel.areas.add(t.dataset.area); t.classList.toggle("on"); return estimate(); }
+  if (t.dataset.statusChip !== undefined){ LEAD_STATUS = t.dataset.statusChip; return loadClients(); }
+  if (t.dataset.contactChip !== undefined){ LEAD_CONTACT = t.dataset.contactChip; return loadClients(); }
+  if (t.dataset.mode){ SEND_MODE = t.dataset.mode; return loadSend(); }
+  if (a === "close-sheet") return closeSheet();
+  if (a === "alerts") return openAlerts();
+  if (t.dataset.fmode){ FIND_MODE = t.dataset.fmode; store.set("findMode", FIND_MODE); return renderFindForm(); }
+  if (t.dataset.radius){ RADIUS = +t.dataset.radius; store.set("radius", RADIUS); $$("[data-radius]").forEach(c => c.classList.toggle("on", c === t)); return estimate(); }
+  if (a === "locate") return locate();
+  if (a === "near-start"){
+    if (!MY_LOC) return toast("Set your location first");
+    if (!sel.cats.size) return toast("Pick a business type");
+    const b = await run(() => api("/api/bulk/start", {categories:[...sel.cats], per_search:60, near:{lat:MY_LOC.lat, lng:MY_LOC.lng, radius_km:RADIUS}}));
+    if (b){ store.set("showBulkResult", true); toast("Searching near you", "info"); renderBulk(b); } return;
+  }
+  if (t.dataset.distChip !== undefined){ LEAD_DIST = t.dataset.distChip; return loadClients(); }
+  if (a === "bulk-start"){
+    if (!sel.cats.size || !chosenAreas().length) return toast("Pick a business type and an area");
+    const b = await run(() => api("/api/bulk/start", {city:sel.city, categories:[...sel.cats], areas:chosenAreas(), per_search:20}));
+    if (b){ store.set("showBulkResult", true); toast("Searching", "info", "You can leave this screen. We'll tell you when it's done"); renderBulk(b); } return;
+  }
+  if (a === "bulk-cancel"){ await run(() => api("/api/bulk/cancel", {})); return toast("Stopping", "info"); }
+  if (a === "bulk-new"){ store.set("showBulkResult", false); return renderFindForm(); }
+  if (a === "demo"){ const r = await run(() => api("/api/demo", {})); if (r){ toast(`${r.added} sample businesses added`); LEAD_STATUS = "drafted"; go("clients"); } return; }
+  if (a === "save-draft"){ await run(() => api("/api/save_draft", {id, message:$("#draftTxt").value})); return toast("Saved "); }
+  if (a === "rewrite"){ const r = await run(() => api("/api/draft", {id, ai:true})); if (r){ $("#draftTxt").value = r.message; toast("Rewritten "); } return; }
+  if (a === "mark-sent"){ if (await run(() => api("/api/sent", {id}))){ toast("Marked as sent "); openLead(id); } return; }
+  if (a === "send-api"){ if (await run(() => api("/api/send_api", {id}))){ toast("Sent "); openLead(id); } return; }
+  if (a === "sim") return simulate(id, t.dataset.text);
+  if (a === "quick-sent") return swipe("out", id, "/api/sent");
+  if (a === "quick-nowa"){ const c = $("#scard"); if (c){ c.classList.add("skip"); await new Promise(r => setTimeout(r, REDUCED ? 0 : 380)); }
+    await run(() => api("/api/wa_status", {id, status:"no"})); toast("Moved to the Call list", "ok", "It shows under No WhatsApp now"); return renderQuick(false); }
+  if (a === "wa-mark"){ if (await run(() => api("/api/wa_status", {id, status:t.dataset.st}))){ toast(t.dataset.st === "yes" ? "Marked as on WhatsApp" : "Marked as no WhatsApp", "ok", t.dataset.st === "yes" ? "" : "It's in the Call list now"); openLead(id); } return; }
+  if (a === "call-yes"){ $("#callYes").classList.toggle("hide"); return; }
+  if (a === "call-res"){ const c = $("#scard"); if (c){ c.classList.add(t.dataset.res === "not_interested" ? "out" : "skip"); await new Promise(r => setTimeout(r, REDUCED ? 0 : 380)); }
+    await run(() => api("/api/call_result", {id, result:t.dataset.res})); toast({not_interested:"Noted. Next call ",no_answer:"No answer. It comes back later",callback:"OK, it comes back later"}[t.dataset.res]); return renderCall(false); }
+  if (a === "copy-list"){ const txt = LAST_LIST.map(l => [l.name, l.phone_display || fmtPhone(l.phone) || "-", l.phone_type === "mobile" ? "mobile" : l.phone_type === "landline" ? "landline" : "no phone", l.email || "", l.area || ""].filter((x,i)=>i<3||x).join(" | ")).join("\n");
+    return navigator.clipboard.writeText(txt).then(() => toast(`Copied ${LAST_LIST.length} contacts `), () => toast("Couldn't copy here. Use Export on your own server.")); }
+  if (a === "quick-skip") return swipe("skip", id, "/api/skip");
+  if (a === "camp-start"){ const n = +$("#campLimit").value || 0; if (await run(() => api("/api/campaign/start", {limit:n}))) toast("Auto-send started", "ok", "Messages go out one by one in sending hours"); return renderCampaign(true); }
+  if (a === "camp-pause"){ await run(() => api("/api/campaign/pause", {})); return renderCampaign(true); }
+  if (a === "test-alert"){ const r = await run(() => api("/api/test_alert", {})); if (r){ toast("Test alert sent → " + r.channels.join(", ")); setTimeout(pollAlerts, 400); } return; }
+  if (a === "enable-notifs") return enableNotifs();
+  if (a === "palette"){ setPalette(t.dataset.p); return toast("Look updated "); }
+  if (a === "theme"){ setPalette(document.documentElement.dataset.palette === "day" ? "night" : "day"); return; }
+  if (a === "change-pw"){ const r = await run(() => api("/api/password", {old:$("#pwOld").value, new:$("#pwNew").value})); if (r){ toast("Password changed. Please log in again."); showLogin(await fetchMe()); } return; }
+  if (a === "demo-reset") return openReset("demo-token");
+  if (a === "otp-resend"){ t.disabled = true; try { const r = await api("/api/forgot", {email:FORGOT_SENT}); OTP_LEFT = r.resend_in || 60; otpTimer(); toast("New code sent", "ok", r.demo_code ? "Demo code: " + r.demo_code : "Check your email"); } catch(e){ t.disabled = false; toast(e.message, "error"); } return; }
+  if (a === "reset-link"){ const r = await run(() => api("/api/admin/reset_link", {user_id:+t.dataset.uid})); if (!r) return;
+    const box = $(`#rl-${t.dataset.uid}`); if (box) box.innerHTML = `<div class="msgbox" style="margin:8px 0 4px;font:12px/1.5 var(--mono);overflow-wrap:anywhere">${esc(r.link)}</div>
+      <div class="row"><button class="btn sm" type="button" data-action="copy-text" data-text="${esc(r.link)}">${ico("copy",16)} Copy link</button><span class="muted small">Works once, for ${r.hours} hours. Send it to ${esc(r.email)}.</span></div>`; return; }
+  if (a === "copy-text"){ try { await navigator.clipboard.writeText(t.dataset.text); toast("Copied"); } catch(e){ toast("Long-press the link to copy it"); } return; }
+  if (a === "logout"){ await run(() => api("/api/logout", {})); AUTH_MODE = "login"; return showLogin(await fetchMe()); }
+});
+async function simulate(id, text){ if (!text || !text.trim()) return; await run(() => api("/api/simulate", {id, text})); await openLead(id); setTimeout(pollAlerts, 300); }
+document.addEventListener("submit", async ev => {
+  const f = ev.target; ev.preventDefault();
+  if (f.id === "authForm"){
+    const data = Object.fromEntries(new FormData(f)); const btn = f.querySelector("button.brand"); btn.disabled = true;
+    try { await api(AUTH_MODE === "signup" ? "/api/signup" : "/api/login", data); ME = await fetchMe(); LOGGED_IN = true; toast(AUTH_MODE === "signup" ? "Account created" : "Signed in"); go("home"); }
+    catch(e){ renderAuth(e.message); } finally { btn.disabled = false; }
+    return; }
+  if (f.id === "forgotForm"){ const btn = f.querySelector("button.brand"); btn.disabled = true;
+    try { await sendOtp(String(new FormData(f).get("email")).trim().toLowerCase()); } catch(e){ renderAuth(e.message); } return; }
+  if (f.id === "otpForm"){ const code = [...f.querySelectorAll(".otp-box")].map(x => x.value).join(""); if (code.length !== OTP_DIGITS) return;
+    const go = $("#otpGo"); go.disabled = true; go.classList.add("busy");
+    try { const r = await api("/api/forgot/verify", {email:FORGOT_SENT, code});
+      $("#otpErr").textContent = ""; await otpLock();
+      clearInterval(OTP_T); RESET_TOKEN = r.token; RESET_EMAIL = FORGOT_SENT; FORGOT_SENT = null; AUTH_MODE = "reset"; renderAuth(); }
+    catch(e){ go.classList.remove("busy"); const c = $("#otpCard"); c.classList.remove("bad"); void c.offsetWidth; c.classList.add("bad");
+      $("#otpErr").textContent = e.message; f.querySelectorAll(".otp-box").forEach(x => { x.value = ""; x.classList.remove("filled"); }); f.querySelector(".otp-box").focus(); } return; }
+  if (f.id === "resetForm"){ const d = Object.fromEntries(new FormData(f)); if (d.password !== d.password2) return renderAuth("The two passwords don't match");
+    const btn = f.querySelector("button.brand"); btn.disabled = true;
+    try { await api("/api/reset", {token:RESET_TOKEN, password:d.password}); RESET_TOKEN = ""; try { history.replaceState(null, "", location.pathname); } catch(e){}
+      ME = await fetchMe(); LOGGED_IN = true; AUTH_MODE = "login"; toast("Password changed. You're logged in"); go("home"); }
+    catch(e){ btn.disabled = false; renderAuth(e.message); } return; }
+  if (f.id === "singleForm"){ const btn = f.querySelector("button"); btn.disabled = true; btn.textContent = "Searching…";
+    const r = await run(() => api("/api/search", {category:$("#sCat").value, area:$("#sArea").value, max:60}));
+    btn.disabled = false; btn.textContent = "Search";
+    if (r){ toast(`${r.new_leads} new businesses found`); LEAD_STATUS = "drafted"; go("clients"); } return; }
+  if (f.id === "settingsForm"){ const data = Object.fromEntries(new FormData(f)); if (await run(() => api("/api/settings", data))){ toast("Saved "); OPEN_SECTION = ""; loadSettings(); loadStats().catch(()=>{}); } return; }
+  if (f.dataset.form === "sim") return simulate(+f.dataset.id, $("#simTxt").value);
+  if (f.dataset.form === "pin"){ const p = parsePin(new FormData(f).get("pin")); if (!p) return toast("Couldn't read that pin", "error", "Paste numbers like 17.44861, 78.39083"); return setLoc({...p, src:"pin", label:"Pinned location", at:Date.now()}); }
+  if (f.dataset.form === "contact"){ const data = Object.fromEntries(new FormData(f)); data.id = +f.dataset.id; if (await run(() => api("/api/contact", data))){ toast("Contact saved "); openLead(data.id); } return; }
+  if (f.dataset.form === "callyes"){ const data = Object.fromEntries(new FormData(f)); data.id = +f.dataset.id; data.result = "interested"; if (await run(() => api("/api/call_result", data))){ toast("Saved as interested "); confetti(); renderCall(false); } return; }
+  if (f.dataset.form === "manual"){ const data = Object.fromEntries(new FormData(f)); data.id = +f.dataset.id; if (await run(() => api("/api/manual_interest", data))){ toast("Marked interested "); confetti(); closeSheet(); } }
+});
+document.addEventListener("change", async ev => {
+  const t = ev.target;
+  if (t.id === "locPick" && t.value){ const c = (PRESETS.coords||{})[t.value]; if (c) setLoc({lat:c[0], lng:c[1], src:"area", label:`${t.value}, Hyderabad`}); return; }
+  if (t.id === "city"){ sel.city = t.value; sel.areas.clear(); renderFindForm(); }
+  if (t.id === "allAreas"){ sel.all = t.checked; $("#areaPick").classList.toggle("hide", sel.all); estimate(); }
+  if (t.id === "langSel"){ const r = await run(() => api("/api/language", {id:+$("#sheet").dataset.id, language:t.value})); if (r) $("#draftTxt").value = r.message; }
+  if (t.id === "statusSel"){ await run(() => api("/api/status", {id:+t.dataset.id, status:t.value})); toast("Status updated "); if (t.value === "won") confetti(); }
+});
+$("#leadSearch").addEventListener("input", () => { clearTimeout(SEARCH_T); SEARCH_T = setTimeout(loadClients, 250); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#sheet").classList.contains("open")) closeSheet(); });
+addEventListener("resize", () => moveSeg($("#sendSeg")));
+
+/* ================= start ================= */
+async function fetchMe(){
+  if (MOCK) return MOCK("/api/me");
+  return fetch("/api/me", {credentials:"same-origin"}).then(r => r.json()).catch(() => ({ok:false}));
+}
+function navIcons(){ $$("#sendSeg button[data-ic]").forEach(b => { if (!b.dataset.done){ b.innerHTML = ico(b.dataset.ic,18) + " " + b.textContent; b.dataset.done = 1; } }); $$("#tabs button").forEach(b => { const i = b.querySelector("i"); if (i) i.innerHTML = ico(b.dataset.tab, 20); }); }
+async function boot(){
+  iconDefs(); navIcons();
+  setPalette(store.get("theme","night"));
+  guilloche($("#pageBand svg.gl"));
+  if (MOCK && MOCK.banner){ const b = $("#demoBanner"); b.innerHTML = MOCK.banner; b.classList.remove("hide"); }
+  if (!MOCK && "serviceWorker" in navigator){
+    navigator.serviceWorker.register("/sw.js").then(r => SWREG = r).catch(() => {});
+    navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.open) handleUrl(new URL(e.data.open, location.href)); });
+  }
+  ME = await fetchMe();
+  const rt = new URL(location.href).searchParams.get("reset");
+  if (rt) return openReset(rt);
+  if (!ME.ok) return showLogin(ME);
+  handleUrl(new URL(location.href));
+  setInterval(() => { if (document.visibilityState === "visible") pollAlerts(); }, MOCK ? 3000 : 15000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") pollAlerts(); });
+  pollAlerts();
+}
+function handleUrl(u){
+  let tab = u.searchParams.get("tab"); const st = u.searchParams.get("status"), lead = u.searchParams.get("lead");
+  if (tab === "leads") tab = "clients";
+  if (st !== null) LEAD_STATUS = st;
+  go(tab || (lead ? "clients" : "home"));
+  if (lead) openLead(+lead);
+}
+boot();
+}
+</script>
+</body>
+</html>
