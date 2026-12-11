@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#141415">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://places.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<title>Lead Agent Live Demo</title>
+<title>Lead Agent</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* Lead Agent, unslopped (method: unslop by Damir Sokolovsky, @heydamir, CC BY 4.0)
    PRODUCT    Finds Hyderabad businesses with no website, contacts them, tracks who says yes
@@ -323,6 +323,67 @@ code{font:12px var(--mono);background:var(--tile-2);padding:2px 6px;border-radiu
 .num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
 @media(max-width:370px){nav.tabs button i{width:40px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ===== 2026 refresh: soft-gold glass, 3D app icons ===== */
+html{--sans:"Plus Jakarta Sans",Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--r:20px}
+:root:not([data-palette=day]){--deep:#0b0b0c;--bg:#0e0e10;--tile:#17171a;--tile-2:#212125;--tile-3:#2b2b30;--c:#e2bd76;--c-txt:#e8c785;
+  --glass:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.012));--glow:0 20px 50px -24px rgba(226,189,118,.45);--shadow:0 1px 0 rgba(255,255,255,.04) inset,0 18px 40px -28px rgba(0,0,0,.9)}
+:root[data-palette=day]{--bg:#f6f5f2;--deep:#eeece7;--tile:#ffffff;--c:#9a7322;--c-txt:#8a6516;
+  --glass:linear-gradient(180deg,#fff,#fbfaf7);--glow:0 18px 40px -22px rgba(154,115,34,.45);--shadow:0 1px 2px rgba(20,16,8,.05),0 14px 34px -24px rgba(20,16,8,.25)}
+body{background:radial-gradient(1200px 520px at 85% -120px,color-mix(in srgb,var(--c) 13%,transparent),transparent 65%),radial-gradient(800px 420px at -10% 10%,rgba(120,140,255,.06),transparent 60%),var(--bg);background-attachment:fixed;letter-spacing:-.005em}
+header.top{background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:saturate(160%) blur(18px);-webkit-backdrop-filter:saturate(160%) blur(18px)}
+.logo b{font:800 18px/1 var(--sans);letter-spacing:-.02em}
+.logo .mark{width:26px;height:26px;padding:4px;border-radius:9px;color:#1a1407;background:linear-gradient(145deg,#f6dc9f,#c99a45);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 14px -6px rgba(226,189,118,.7)}
+.band h1{font:800 32px/1.08 var(--sans);letter-spacing:-.035em}
+h2{font-weight:700;letter-spacing:-.02em}h3{font-weight:600}
+.card,.hero{border-radius:var(--r);background:var(--glass),var(--tile);box-shadow:var(--shadow);border-color:var(--line)}
+.hero{padding:22px;overflow:hidden;isolation:isolate}
+.hero::after{content:"";position:absolute;z-index:-1;right:-60px;top:-80px;width:240px;height:240px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 30%,transparent),transparent);pointer-events:none}
+.hero.hotbg::after{background:radial-gradient(closest-side,color-mix(in srgb,var(--hot) 32%,transparent),transparent)}
+.hero h2{font:700 25px/1.18 var(--sans);letter-spacing:-.03em}
+.stat{border-radius:18px;min-height:120px;background:var(--glass),var(--tile)}
+.stat .big{font:700 34px/1 var(--sans);letter-spacing:-.04em}
+.stat .lab i{width:8px;height:8px;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 0%,transparent)}
+.stat.lime .lab i{box-shadow:0 0 12px var(--c)}.stat.sky .lab i{box-shadow:0 0 12px var(--info)}.stat.hot .lab i{box-shadow:0 0 12px var(--hot)}
+.btn{border-radius:14px;font-weight:600;transition:background-color .15s var(--ease),transform .15s var(--ease),box-shadow .2s var(--ease)}
+.btn.brand,.hero .btn{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 82%,#fff),var(--c));color:var(--accent-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),var(--glow);border-color:transparent}
+.btn.brand:hover,.hero .btn:hover{transform:translateY(-1px);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 70%,#fff),var(--c))}
+.btn.wa{background:linear-gradient(180deg,#3ee07e,#1fbf5b);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 14px 30px -18px #25d366}
+.btn.sm{border-radius:11px}
+input,select,textarea{border-radius:14px;background:color-mix(in srgb,var(--tile-2) 80%,transparent)}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 18%,transparent)}
+.seg,.chip{border-radius:14px}.seg button{border-radius:11px}.chip{border-radius:999px}
+.seg button.on,.chip.on{background:var(--tile-3)}
+.meter{height:6px;border-radius:6px}.meter i{background:linear-gradient(90deg,#c99a45,#f6dc9f)}
+.check.done{background:linear-gradient(145deg,#6be3a5,#2fae6c);border-color:transparent;box-shadow:0 6px 14px -6px #4cc38a}
+#demoBanner{border-radius:16px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 14%,var(--tile)),var(--tile));border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+/* floating bottom bar */
+nav.tabs{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;border-radius:24px;border:1px solid var(--line-2);
+  background:color-mix(in srgb,var(--nav) 72%,transparent);backdrop-filter:saturate(170%) blur(20px);-webkit-backdrop-filter:saturate(170%) blur(20px);box-shadow:0 20px 40px -18px rgba(0,0,0,.6);padding-bottom:0!important}
+nav.tabs button i{width:48px;height:28px;border-radius:12px}
+nav.tabs button.on i{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 26%,transparent),color-mix(in srgb,var(--c) 12%,transparent));color:var(--c-txt)}
+#toast{border-radius:18px;bottom:calc(92px + env(safe-area-inset-bottom))}
+.sheet{border-radius:28px 28px 0 0}
+/* colourful 3D app icons */
+:where(.av3d,.tile .em){--g1:#f6dc9f;--g2:#c08a2e}
+.av3d,.tile .em{background:radial-gradient(120% 90% at 30% 15%,rgba(255,255,255,.55),transparent 45%),linear-gradient(150deg,var(--g1),var(--g2))!important;
+  color:#fff!important;border:0!important;box-shadow:inset 0 -3px 6px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.55),0 8px 16px -8px var(--g2)!important}
+.av3d{width:44px;height:44px;border-radius:14px}
+.av3d .lic,.tile .em .lic{filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+[data-k=clinic],[data-k=hospital],[data-k=diag]{--g1:#7fd3ff;--g2:#2563eb}
+[data-k=dental],[data-k=physio]{--g1:#6ef0d4;--g2:#0e9f8a}
+[data-k=skin],[data-k=salon],[data-k=boutique]{--g1:#ffa6d2;--g2:#d9408c}
+[data-k=food],[data-k=bakery]{--g1:#ffc078;--g2:#e8590c}
+[data-k=cafe]{--g1:#e3b48a;--g2:#8a4f24}
+[data-k=hotel]{--g1:#c4b5fd;--g2:#7c3aed}
+[data-k=gym]{--g1:#a3f07a;--g2:#2f9e44}
+[data-k=school],[data-k=coaching]{--g1:#ffe066;--g2:#e0a100}
+[data-k=interior],[data-k=realty]{--g1:#a5b4fc;--g2:#4f46e5}
+[data-k=car]{--g1:#ff9a9a;--g2:#d6336c}
+.av3d .flame{border-color:var(--tile)}
+.lead{border-radius:14px}
+@media (prefers-reduced-motion:reduce){.btn,.hero .btn{transition:none}}
+.tile .em{width:46px;height:46px;border-radius:15px;display:grid;place-items:center}.tile{border-radius:18px;background:var(--glass),var(--tile)}.tile.on{border-color:color-mix(in srgb,var(--c) 55%,transparent);color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 14%,transparent)}
 </style>
 <script>try{document.documentElement.dataset.palette=JSON.parse(localStorage.getItem("la_theme"))||"night"}catch(e){document.documentElement.dataset.palette="night"}</script>
 </head>
@@ -379,15 +440,15 @@ code{font:12px var(--mono);background:var(--tile-2);padding:2px 6px;border-radiu
 </nav>
 
 <script>
-/* In-browser sample backend for the live demo. Same logic as the Python server, fake data, nothing is sent. */
+/* In-browser backend: real businesses from Google Places (your own API key), saved in this browser. No sample data. */
 window.LEAD_AGENT_MOCK = (() => {
 const PRESETS = {"cities": {"Hyderabad": ["Ameerpet", "Banjara Hills", "Jubilee Hills", "Madhapur", "Gachibowli", "Kondapur", "Kukatpally", "KPHB Colony", "Miyapur", "Chandanagar", "Lingampally", "Nizampet", "Bachupally", "Manikonda", "Tolichowki", "Mehdipatnam", "Attapur", "Rajendranagar", "Himayatnagar", "Narayanaguda", "Abids", "Koti", "Nampally", "Charminar", "Secunderabad", "Begumpet", "Somajiguda", "Panjagutta", "SR Nagar", "Erragadda", "Sanath Nagar", "Moosapet", "Dilsukhnagar", "LB Nagar", "Kothapet", "Vanasthalipuram", "Hayathnagar", "Uppal", "Habsiguda", "Tarnaka", "Malkajgiri", "ECIL", "AS Rao Nagar", "Kompally", "Alwal", "Bowenpally", "Shamshabad", "Masab Tank"], "Vijayawada": ["Benz Circle", "Governorpet", "Patamata", "Moghalrajpuram", "Labbipet", "Gunadala", "Bhavanipuram", "Auto Nagar", "Poranki", "Kanuru"], "Visakhapatnam": ["MVP Colony", "Dwaraka Nagar", "Gajuwaka", "Madhurawada", "Seethammadhara", "Rushikonda", "Asilmetta", "Maddilapalem", "Pendurthi", "NAD Junction"], "Warangal": ["Hanamkonda", "Kazipet", "Subedari", "Nakkalagutta", "Hunter Road"]}, "categories": ["clinics", "dental clinic", "skin clinic", "physiotherapy", "diagnostic centre", "hospital", "hotels", "restaurants", "cafe", "bakery", "gym", "beauty salon", "play school", "coaching centre", "interior designer", "real estate agent", "car service", "boutique"], "coords": {"Ameerpet": [17.4375, 78.4483], "Banjara Hills": [17.4156, 78.4347], "Jubilee Hills": [17.4325, 78.4073], "Madhapur": [17.4483, 78.3915], "Gachibowli": [17.4401, 78.3489], "Kondapur": [17.461, 78.363], "Kukatpally": [17.4849, 78.4138], "KPHB Colony": [17.4933, 78.3996], "Miyapur": [17.4968, 78.3614], "Chandanagar": [17.493, 78.327], "Lingampally": [17.4931, 78.3175], "Nizampet": [17.517, 78.387], "Bachupally": [17.544, 78.363], "Manikonda": [17.4045, 78.387], "Tolichowki": [17.399, 78.415], "Mehdipatnam": [17.395, 78.441], "Attapur": [17.371, 78.43], "Rajendranagar": [17.32, 78.4], "Himayatnagar": [17.401, 78.487], "Narayanaguda": [17.396, 78.488], "Abids": [17.392, 78.476], "Koti": [17.385, 78.486], "Nampally": [17.39, 78.468], "Charminar": [17.3616, 78.4747], "Secunderabad": [17.4399, 78.4983], "Begumpet": [17.444, 78.467], "Somajiguda": [17.424, 78.458], "Panjagutta": [17.426, 78.451], "SR Nagar": [17.441, 78.439], "Erragadda": [17.457, 78.432], "Sanath Nagar": [17.456, 78.443], "Moosapet": [17.47, 78.425], "Dilsukhnagar": [17.3687, 78.5247], "LB Nagar": [17.3457, 78.5522], "Kothapet": [17.368, 78.545], "Vanasthalipuram": [17.327, 78.565], "Hayathnagar": [17.327, 78.604], "Uppal": [17.405, 78.559], "Habsiguda": [17.418, 78.542], "Tarnaka": [17.428, 78.538], "Malkajgiri": [17.452, 78.526], "ECIL": [17.47, 78.57], "AS Rao Nagar": [17.479, 78.553], "Kompally": [17.536, 78.487], "Alwal": [17.504, 78.51], "Bowenpally": [17.477, 78.485], "Shamshabad": [17.254, 78.429], "Masab Tank": [17.401, 78.453]}};
-const KEY = "la_demo_v8";
+const KEY = "la_live_v1"; try { localStorage.removeItem("la_demo_v8"); } catch(e){}
 const now = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; };
 const fresh = () => ({leads:[], msgs:{}, chat:{}, enq:{}, alerts:[], nextId:1, nextAlert:1, sentToday:0,
   settings:{OWNER_NAME:"Veera", OWNER_PORTFOLIO:"https://veerasankar.com", OWNER_WHATSAPP:"", DEFAULT_LANGUAGE:"en", PRICE_INFO:"",
-    NTFY_TOPIC:"", TELEGRAM_CHAT_ID:"", ALERT_EMAIL:"", SMTP_HOST:"", SMTP_PORT:587, SMTP_USER:"", WHATSAPP_PHONE_NUMBER_ID:"demo",
-    WHATSAPP_TEMPLATE_NAME:"website_offer", WHATSAPP_TEMPLATE_LANG:"en", WHATSAPP_TEMPLATE_PARAMS:2, WHATSAPP_VERIFY_TOKEN:"demo",
+    NTFY_TOPIC:"", TELEGRAM_CHAT_ID:"", ALERT_EMAIL:"", SMTP_HOST:"", SMTP_PORT:587, SMTP_USER:"", WHATSAPP_PHONE_NUMBER_ID:"",
+    WHATSAPP_TEMPLATE_NAME:"website_offer", WHATSAPP_TEMPLATE_LANG:"en", WHATSAPP_TEMPLATE_PARAMS:2, WHATSAPP_VERIFY_TOKEN:"",
     DAILY_SEND_LIMIT:50, SEND_INTERVAL_SECONDS:40, SEND_HOURS:"10-19", AUTO_PAUSE_STOP_RATE:8, ANTHROPIC_MODEL:"claude-haiku-4-5",
     VAPI_ASSISTANT_ID:"", VAPI_PHONE_NUMBER_ID:""}});
 let S; try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch(e){ S = fresh(); }
@@ -399,31 +460,55 @@ let bulk = {running:false}, camp = {running:false, paused_reason:""}, bulkTimer 
 const KW = {clinic:["clinic","hospital","dental","doctor","physio","diagnostic","skin","eye","ortho","pediatric"],
   hotel:["hotel","lodge","resort","inn","stay","residency","guest"], restaurant:["restaurant","cafe","bakery","biryani","mess","food","tiffin"]};
 const kindOf = l => { const t = `${l.category} ${l.name}`.toLowerCase(); for (const k in KW) if (KW[k].some(w => t.includes(w))) return k; return "default"; };
-const mobile = p => /^91[6-9]\d{9}$/.test(p) || /^demo/.test(p);
+const mobile = p => /^91[6-9]\d{9}$/.test(p);
 function score(l){ let s = !l.website ? 50 : 35; if (l.rating >= 4) s += 15; s += l.reviews >= 50 ? 15 : l.reviews >= 15 ? 8 : 0; s += l.mob ? 20 : 5; return s; }
-const PREFIX = ["Sri Sai","Lakshmi","Sunrise","Green Park","City","Royal","Vijaya","Sri Venkateswara","Annapurna","Star","Prime","Om","Balaji","Sai Krishna","Durga","Gayatri","Sree Ram","Siri","Pragathi","Hanuman","Vasavi","Kaveri","Nandini","Surya"];
-const title = s => s.replace(/\b\w/g, c => c.toUpperCase());
-let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
-function nearestArea(lat, lng){ let best = "Hyderabad", bd = 1e9; for (const [a, c] of Object.entries(PRESETS.coords || {})){ const d = (c[0]-lat)**2 + (c[1]-lng)**2; if (d < bd){ bd = d; best = a; } } return best; }
-function addLead(category, area, i, pos){
-  const name = `${PREFIX[Math.floor(rnd()*PREFIX.length)]} ${title(category.replace(/s$/,""))}`;
-  if (S.leads.some(l => l.name === name && l.area === area)) return 0;
-  let lat, lng;
-  if (pos){ const r = Math.sqrt(rnd()) * pos.radius_km, th = rnd() * 2 * Math.PI; lat = pos.lat + (r * Math.cos(th)) / 110.574; lng = pos.lng + (r * Math.sin(th)) / (111.32 * Math.cos(pos.lat * Math.PI / 180)); area = nearestArea(lat, lng); }
-  else { const c = (PRESETS.coords || {})[area] || [17.4375, 78.4483]; lat = c[0] + (rnd() - .5) * 0.02; lng = c[1] + (rnd() - .5) * 0.02; }
-  if (S.leads.some(l => l.name.startsWith(name) && l.area === area)) return 0;
-  const site = [null, null, null, "https://facebook.com/page", "https://instagram.com/page", "https://realsite.in", "https://realsite.in"][Math.floor(rnd()*7)];
-  if (site === "https://realsite.in") return -1;
-  const l = {id:S.nextId++, place_id:`demo-${S.nextId}`, name, category, area, address:`${10+Math.floor(rnd()*80)}-${Math.floor(rnd()*9)}-${100+Math.floor(rnd()*800)}, ${area}`,
-    phone:`demo${String(S.nextId).padStart(6,"0")}`, phone_display:`00000 ${String(10000+S.nextId).slice(-5)}`,
-    rating:Math.round((3.4 + rnd()*1.5)*10)/10, reviews:Math.floor(rnd()*400), website:site, maps_url:"https://maps.google.com",
-    lat, lng, mob:rnd() > .22, whatsapp_status:"unknown", wa_truth:rnd() > .15, status:"drafted", email:null, alt_phone:null, call_attempts:0, language:cfg("DEFAULT_LANGUAGE"), created_at:now()};
-  if (!l.mob && rnd() < .5) l.email = `hello@${name.toLowerCase().replace(/[^a-z]+/g, "")}.example`;
-  if (!l.mob){ if (rnd() < .3){ l.phone = ""; l.phone_display = ""; } else { l.phone = `demo4${String(S.nextId).padStart(5,"0")}`; l.phone_display = `040 0000 ${String(1000+S.nextId).slice(-4)}`; } }
+const SOCIAL_HOSTS = ["facebook.com","instagram.com","justdial.com","practo.com","zomato.com","swiggy.com","sulekha.com","indiamart.com","linktr.ee","wa.me","whatsapp.com","google.com","business.site","g.page"];
+function nearestArea(lat, lng){ let best = "", bd = 1e9; for (const [a, c] of Object.entries(PRESETS.coords || {})){ const d = (c[0]-lat)**2 + (c[1]-lng)**2; if (d < bd){ bd = d; best = a; } } return bd < 0.0009 ? best : ""; }
+const digits = x => String(x || "").replace(/\D/g, "");
+function normPhone(intl, nat){ let d = digits(intl); if (!d){ d = digits(nat).replace(/^0/, ""); if (d) d = "91" + d; } return d; }
+/* one Places (New) Text Search, up to `max` results (pages of 20) */
+async function placesSearch(query, max, near){
+  const key = cfg("GOOGLE_PLACES_API_KEY");
+  if (!key) throw new Error("Add your Google API key in Settings first. Without it the app can't find real businesses.");
+  const FIELDS = "places.id,places.displayName,places.formattedAddress,places.nationalPhoneNumber,places.internationalPhoneNumber,places.websiteUri,places.rating,places.userRatingCount,places.location,places.googleMapsUri,places.businessStatus,nextPageToken";
+  const out = []; let token = "";
+  for (let page = 0; page < 3 && out.length < max; page++){
+    const body = {textQuery:query, pageSize:Math.min(20, max - out.length), languageCode:"en", regionCode:"IN"};
+    if (near) body.locationBias = {circle:{center:{latitude:near.lat, longitude:near.lng}, radius:Math.min(50000, near.radius_km * 1000)}};
+    if (token) body.pageToken = token;
+    let r;
+    try { r = await fetch("https://places.googleapis.com/v1/places:searchText", {method:"POST", headers:{"Content-Type":"application/json", "X-Goog-Api-Key":key, "X-Goog-FieldMask":FIELDS}, body:JSON.stringify(body)}); }
+    catch(e){ throw new Error("Couldn't reach Google. Check your internet connection."); }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok){ const m = (j.error && j.error.message) || `Google error ${r.status}`; throw new Error(/API key|PERMISSION|referer|not authorized|billing/i.test(m) ? `Google refused the key: ${m}. In Google Cloud, enable "Places API (New)", turn on billing, and allow this site's address for the key.` : m); }
+    out.push(...(j.places || [])); token = j.nextPageToken || ""; if (!token) break;
+    await new Promise(res => setTimeout(res, 1200));
+  }
+  return out;
+}
+/* save one real place as a lead: 1 = new, 0 = already saved / closed, -1 = has its own website */
+function addPlace(pl, category, area){
+  if (!pl || !pl.id) return 0;
+  if (pl.businessStatus && pl.businessStatus !== "OPERATIONAL") return 0;
+  if (S.leads.some(l => l.place_id === pl.id)) return 0;
+  const site = pl.websiteUri || null, host = (site || "").toLowerCase();
+  if (site && !SOCIAL_HOSTS.some(h => host.includes(h))) return -1;
+  const lat = pl.location ? pl.location.latitude : null, lng = pl.location ? pl.location.longitude : null;
+  const phone = normPhone(pl.internationalPhoneNumber, pl.nationalPhoneNumber);
+  const l = {id:S.nextId++, place_id:pl.id, name:(pl.displayName && pl.displayName.text) || "Business", category,
+    area:area || (lat != null ? nearestArea(lat, lng) : "") || "", address:pl.formattedAddress || "",
+    phone, phone_display:pl.nationalPhoneNumber || pl.internationalPhoneNumber || "",
+    rating:pl.rating || 0, reviews:pl.userRatingCount || 0, website:site, maps_url:pl.googleMapsUri || `https://www.google.com/maps/place/?q=place_id:${pl.id}`,
+    lat, lng, mob:mobile(phone), whatsapp_status:"unknown", status:"drafted", email:null, alt_phone:null, call_attempts:0, language:cfg("DEFAULT_LANGUAGE"), created_at:now()};
   l.score = score(l); l.draft_message = draft(l);
   S.leads.push(l); return 1;
 }
-
+async function searchOne(category, area, city, max, near){
+  const q = near ? `${category}` : `${category} in ${area}${city && !area.includes(city) ? ", " + city : ""}`;
+  const places = await placesSearch(q, max, near);
+  let n = 0, s = 0; places.forEach(pl => { const r = addPlace(pl, category, near ? "" : area); if (r > 0) n++; if (r < 0) s++; });
+  save(); return {found:places.length, new_leads:n, skipped_has_website:s, drafted:n};
+}
 /* ---------- drafter ---------- */
 const BEN = {clinic:["ఆన్‌లైన్ అపాయింట్‌మెంట్ బుకింగ్, డాక్టర్ ప్రొఫైల్, టైమింగ్స్, Google లో ఇంకా ఎక్కువ మందికి కనిపించడం","online appointment booking, doctor profiles, timings, and showing up for more patients on Google"],
   hotel:["రూమ్ ఫోటోలు, డైరెక్ట్ బుకింగ్ (OYO/MakeMyTrip కమిషన్ లేకుండా), WhatsApp బుకింగ్ బటన్","room photos, direct bookings without OTA commission, and a WhatsApp booking button"],
@@ -492,7 +577,7 @@ function ci(l){
     contact_group: mobile && wa === "yes" ? "whatsapp" : mobile && wa === "unknown" ? "mobile" : l.phone ? "callonly" : "nophone",
     wa_side: mobile && wa !== "no" ? "with" : "without",
     reach: [["call", !!(l.phone || l.alt_phone)], ["email", !!l.email], ["social", !!sn]].filter(x => x[1]).map(x => x[0]).concat(l.phone || l.alt_phone || l.email || sn ? [] : ["nothing"]),
-    is_sample: true, contact_type: mobile ? "mobile" : landline ? "landline" : l.email ? "email" : sn ? "social" : "none"};
+    is_sample: false, contact_type: mobile ? "mobile" : landline ? "landline" : l.email ? "email" : sn ? "social" : "none"};
 }
 /* ---------- helpers ---------- */
 const get = id => { const l = S.leads.find(x => x.id === +id); if (!l) throw new Error("lead not found"); return l; };
@@ -504,7 +589,7 @@ const eligible = (cat, min) => sorted(S.leads.filter(l => l.status === "drafted"
 function stats(){
   const st = ["new","drafted","contacted","replied","interested","not_interested","do_not_contact","won","skipped"], o = {};
   st.forEach(s => o[s] = S.leads.filter(l => l.status === s).length);
-  return {...o, total:S.leads.length, sent_today:S.sentToday, daily_limit:+cfg("DAILY_SEND_LIMIT"), whatsapp_api:true, voice:false, places:true, ai:false,
+  return {...o, total:S.leads.length, sent_today:S.sentToday, daily_limit:+cfg("DAILY_SEND_LIMIT"), whatsapp_api:false, voice:false, places:!!cfg("GOOGLE_PLACES_API_KEY"), ai:false,
     owner:cfg("OWNER_NAME"), notify:["app", ...(cfg("NTFY_TOPIC") ? ["ntfy"] : [])], send_interval:cfg("SEND_INTERVAL_SECONDS"), bulk_running:!!bulk.running, campaign_running:!!camp.running};
 }
 function canContact(l){
@@ -515,27 +600,21 @@ function canContact(l){
 const quality = () => { const c = S.leads.filter(l => l.contacted_at).length, s = S.leads.filter(l => l.contacted_at && l.status === "do_not_contact").length; return {contacted:c, stopped:s, stop_rate:c ? Math.round(1000*s/c)/10 : 0}; };
 const t = () => new Date().toLocaleTimeString("en-IN", {hour:"2-digit", minute:"2-digit", second:"2-digit", hour12:false});
 
-/* simulated replies after bulk send, so you can watch alerts arrive */
-const SCRIPTS = [["Yes, send details","Ravi","Photos, booking and a WhatsApp button","5-15k","Tomorrow 11am"],["How much?","Srinivas","Menu and online orders","Not sure","Monday evening"],["STOP"],["Not interested"],["Who is this?"]];
-function fakeReply(l){
-  if (rnd() > 0.45) return;
-  const script = SCRIPTS[Math.floor(rnd()*SCRIPTS.length)];
-  script.forEach((msg, i) => setTimeout(() => { handle(l, msg, "whatsapp"); save(); }, 1500 + i * 1200));
-}
+const fakeReply = () => {};
 
 /* ---------- API ---------- */
 async function api(path, body){
   await new Promise(r => setTimeout(r, 60));
   const [p, qs] = path.split("?"); const q = Object.fromEntries(new URLSearchParams(qs || "")); const b = body || {};
-  const out = route(p, q, b, body !== undefined); save(); return JSON.parse(JSON.stringify(out));
+  const out = await route(p, q, b, body !== undefined); save(); return JSON.parse(JSON.stringify(out));
 }
-function route(p, q, b, post){
-  if (p === "/api/me") return {ok:!!S.user, user:S.user || null, needs_setup:false, signup_open:true, code_required:false, demo_mode:true};
+async function route(p, q, b, post){
+  if (p === "/api/me") return {ok:!!S.user, user:S.user || null, needs_setup:false, signup_open:true, code_required:false, demo_mode:false};
   if (p === "/api/login" || p === "/api/signup"){ if (!b.email || !b.password) throw new Error("Enter your email and password"); if (p === "/api/signup" && b.password.length < 8) throw new Error("Password must be at least 8 characters");
     S.user = {id:1, email:b.email, name:b.name || b.email.split("@")[0], is_admin:1}; if (b.name) S.settings.OWNER_NAME = b.name; return {ok:true, user:S.user}; }
   if (p === "/api/logout"){ S.user = null; return {ok:true}; }
   if (p === "/api/password") return {ok:true};
-  if (p === "/api/forgot"){ const code = String(Math.floor(Math.random() * 1e6)).padStart(6, "0"); OTP = {email:b.email, code, tries:0, at:Date.now()}; return {ok:true, sent:true, resend_in:60, digits:6, demo_code:code}; }
+  if (p === "/api/forgot"){ const code = String(Math.floor(Math.random() * 1e6)).padStart(6, "0"); OTP = {email:b.email, code, tries:0, at:Date.now()}; return {ok:true, sent:true, resend_in:60, digits:6, demo_code:code, note:"Without a server, emails can't be sent. This code is shown here only."}; }
   if (p === "/api/forgot/verify"){ if (!OTP || OTP.email !== b.email) throw new Error("This code has expired. Tap Resend for a new one");
     if (OTP.tries >= 5) throw new Error("Too many wrong tries. Tap Resend for a new code");
     if (b.code !== OTP.code){ OTP.tries++; const left = 5 - OTP.tries; throw new Error(left ? `That code isn't right. ${left} ${left === 1 ? "try" : "tries"} left` : "Too many wrong tries. Tap Resend for a new code"); }
@@ -570,7 +649,7 @@ function route(p, q, b, post){
   if (p === "/api/presets") return {...PRESETS, lead_categories:[...new Set(S.leads.map(l => l.category))]};
   if (p === "/api/settings"){
     if (post){ Object.entries(b).forEach(([k, v]) => { if (v !== "" || !/KEY|TOKEN|SECRET|PASS/.test(k)) S.settings[k] = v; }); }
-    const s = {...S.settings}; ["GOOGLE_PLACES_API_KEY","WHATSAPP_TOKEN","WHATSAPP_APP_SECRET","ANTHROPIC_API_KEY","VAPI_API_KEY","VAPI_WEBHOOK_SECRET","TELEGRAM_BOT_TOKEN","SMTP_PASS"].forEach(k => s[k] = {set:k === "GOOGLE_PLACES_API_KEY" || k === "WHATSAPP_TOKEN"}); return s;
+    const s = {...S.settings}; ["GOOGLE_PLACES_API_KEY","WHATSAPP_TOKEN","WHATSAPP_APP_SECRET","ANTHROPIC_API_KEY","VAPI_API_KEY","VAPI_WEBHOOK_SECRET","TELEGRAM_BOT_TOKEN","SMTP_PASS"].forEach(k => s[k] = {set:!!S.settings[k]}); return s;
   }
   if (p === "/api/bulk/estimate"){ const n = (b.categories || []).length * (b.near ? 1 : (b.areas || []).length); return {searches:n, google_requests:n * Math.ceil((b.per_search || 20) / 20), max_results:n * (b.per_search || 20)}; }
   if (p === "/api/bulk/status") return {...bulk, log:(bulk.log || []).slice(-12)};
@@ -581,40 +660,29 @@ function route(p, q, b, post){
     if (bulk.running) throw new Error("A bulk search is already running.");
     const combos = b.areas.flatMap(a => b.categories.map(c => [c, a]));
     bulk = {running:true, city:b.city, total:combos.length, done:0, found:0, new_leads:0, skipped_has_website:0, errors:0, current:"", log:[], finished_at:null};
-    let i = 0;
-    bulkTimer = setInterval(() => {
-      if (!bulk.running || i >= combos.length){ clearInterval(bulkTimer); if (bulk.running){ bulk.running = false; bulk.current = ""; bulk.finished_at = now(); bulk.log.push(`${t()}  Finished. Messages written for ${bulk.new_leads} new leads.`);
-        S.alerts.unshift({id:S.nextAlert++, kind:"system", title:"✅ Bulk search finished", body:`${bulk.new_leads} new leads in ${bulk.city} (${bulk.skipped_has_website} skipped: already have a website)`, lead_id:null, created_at:now()}); save(); } return; }
-      const [c, a] = combos[i++]; bulk.current = near ? `${c} near you` : `${c} in ${a}, ${bulk.city}`;
-      let added = 0, n = near ? 4 + Math.floor(rnd()*5) : 1 + Math.floor(rnd()*4);
-      for (let k = 0; k < n; k++){ const r = addLead(c, a, k, near); bulk.found++; if (r > 0) added++; if (r < 0) bulk.skipped_has_website++; }
-      bulk.new_leads += added; bulk.done++; if (added) bulk.log.push(`${t()}  ${c} · ${a}: +${added} new`); save();
-    }, 220);
+    if (!cfg("GOOGLE_PLACES_API_KEY")){ bulk.running = false; throw new Error("Add your Google API key in Settings first. Without it the app can't find real businesses."); }
+    const per = Math.max(1, Math.min(60, +b.per_search || 20));
+    (async () => {
+      for (const [c, a] of combos){
+        if (!bulk.running) break;
+        bulk.current = near ? `${c} near you` : `${c} in ${a}, ${bulk.city}`;
+        try { const r = await searchOne(c, a, bulk.city, per, near); bulk.found += r.found; bulk.new_leads += r.new_leads; bulk.skipped_has_website += r.skipped_has_website; if (r.new_leads) bulk.log.push(`${t()}  ${c} · ${a}: +${r.new_leads} new`); }
+        catch(e){ bulk.errors++; bulk.log.push(`${t()}  ${c} · ${a}: ${e.message}`); if (/key|refused/i.test(e.message)){ bulk.running = false; break; } }
+        bulk.done++; save();
+      }
+      if (bulk.running || bulk.done >= bulk.total){ bulk.running = false; bulk.current = ""; bulk.finished_at = now(); bulk.log.push(`${t()}  Finished. Messages written for ${bulk.new_leads} new leads.`);
+        S.alerts.unshift({id:S.nextAlert++, kind:"system", title:"✅ Bulk search finished", body:`${bulk.new_leads} new leads in ${bulk.city} (${bulk.skipped_has_website} skipped: already have a website)`, lead_id:null, created_at:now()}); }
+      save();
+    })();
     return {...bulk};
   }
   if (p === "/api/bulk/cancel"){ if (bulk.running){ bulk.running = false; bulk.finished_at = now(); bulk.log.push(`${t()}  Stopped by you.`); } return {ok:true}; }
   if (p === "/api/campaign/status") return {...camp, log:(camp.log || []).slice(-12), remaining:(camp.queue || []).length, sent_today:S.sentToday, daily_limit:+cfg("DAILY_SEND_LIMIT"), ...quality(), eligible:eligible(q.category, +q.min_score || 0).length, api:true};
-  if (p === "/api/campaign/start"){
-    const leads = eligible(b.category, +b.min_score || 0).slice(0, +b.limit || undefined);
-    if (!leads.length) throw new Error("No leads ready to send (status 'To send' with a mobile number).");
-    camp = {running:true, paused_reason:"", total:leads.length, sent:0, failed:0, skipped:0, waiting:"", log:[], queue:leads.map(l => l.id)};
-    campTimer = setInterval(() => {
-      if (!camp.running){ clearInterval(campTimer); return; }
-      if (!camp.queue.length){ camp.running = false; camp.log.push(`${t()}  Campaign finished.`); clearInterval(campTimer);
-        S.alerts.unshift({id:S.nextAlert++, kind:"system", title:"✅ Campaign finished", body:`Sent ${camp.sent} messages.`, lead_id:null, created_at:now()}); save(); return; }
-      if (S.sentToday >= +cfg("DAILY_SEND_LIMIT")){ camp.running = false; camp.paused_reason = `Daily limit of ${cfg("DAILY_SEND_LIMIT")} reached. Press Resume tomorrow.`; return; }
-      const l = get(camp.queue.shift());
-      if (l.status !== "drafted"){ camp.skipped++; return; }
-      if (!l.wa_truth){ l.whatsapp_status = "no"; log(l.id, "in", "whatsapp", "Not on WhatsApp — moved to the Call list"); camp.log.push(`${t()}  Not on WhatsApp → ${l.name} (moved to Call list)`); save(); return; }
-      log(l.id, "out", "whatsapp", `[template website_offer] ${l.draft_message}`); l.status = "contacted"; l.contacted_at = now(); l.whatsapp_status = "yes"; S.sentToday++; camp.sent++;
-      camp.log.push(`${t()}  Sent → ${l.name} ✓ delivered`); fakeReply(l); save();
-    }, 900);
-    return {...camp, remaining:camp.queue.length};
-  }
+  if (p === "/api/campaign/start") throw new Error("Automatic sending needs the WhatsApp Business API on a server. For now use Quick send: it opens WhatsApp with the message ready, one business at a time.");
   if (p === "/api/campaign/pause"){ camp.running = false; camp.paused_reason = "Paused by you."; return route("/api/campaign/status", {}, {}, false); }
   if (p === "/api/quick/next"){ const e = eligible(q.category, +q.min_score || 0); return e.length ? {lead:{...e[0], ...ci(e[0]), wa_link:waLink(e[0])}, remaining:e.length} : {lead:null, remaining:0}; }
-  if (p === "/api/sent"){ const l = get(b.id); canContact(l); log(l.id, "out", "manual", l.draft_message); l.status = "contacted"; l.whatsapp_status = "yes"; l.contacted_at = now(); S.sentToday++; fakeReply(l); return {ok:true}; }
-  if (p === "/api/send_api"){ const l = get(b.id); canContact(l); if (!l.wa_truth){ l.whatsapp_status = "no"; save(); throw new Error("This number is not on WhatsApp. Moved to the Call list."); } log(l.id, "out", "whatsapp", `[template website_offer] ${l.draft_message}`); l.status = "contacted"; l.contacted_at = now(); S.sentToday++; fakeReply(l); return {ok:true}; }
+  if (p === "/api/sent"){ const l = get(b.id); canContact(l); log(l.id, "out", "manual", l.draft_message); l.status = "contacted"; l.whatsapp_status = "yes"; l.contacted_at = now(); S.sentToday++; return {ok:true}; }
+  if (p === "/api/send_api") throw new Error("Automatic sending needs the WhatsApp Business API on a server. Tap \"Open WhatsApp\" to send it yourself.");
   if (p === "/api/skip"){ get(b.id).status = "skipped"; return {ok:true}; }
   if (p === "/api/draft"){ if (b.all) return {drafted:0}; const l = get(b.id); l.draft_message = draft(l); return {message:l.draft_message}; }
   if (p === "/api/save_draft"){ get(b.id).draft_message = b.message; return {ok:true}; }
@@ -622,14 +690,13 @@ function route(p, q, b, post){
   if (p === "/api/status"){ get(b.id).status = b.status; return {ok:true}; }
   if (p === "/api/manual_interest"){ const l = get(b.id); S.enq[l.id] = {contact_name:b.contact_name, needs:b.needs, budget:b.budget, best_time:b.best_time}; l.status = "interested"; alert("interested", l, S.enq[l.id]); return {ok:true}; }
   if (p === "/api/simulate"){ const l = get(b.id); return {reply:handle(l, b.text, "simulator"), status:l.status}; }
-  if (p === "/api/demo"){ let n = 0; ["clinics","hotels","restaurants","dental clinic"].forEach(c => ["Kukatpally","Madhapur"].forEach(a => { if (addLead(c, a) > 0) n++; })); return {added:n}; }
+  if (p === "/api/demo") throw new Error("Sample data is turned off. Search real businesses instead.");
   if (p === "/api/test_alert"){ S.alerts.unshift({id:S.nextAlert++, kind:"system", title:"ℹ️ Lead Agent", body:"Test notification: alerts are working", lead_id:null, created_at:now()}); return {channels:["app"]}; }
-  if (p === "/api/call") throw new Error("AI calls need your Vapi keys (not available in the demo).");
-  if (p === "/api/search"){ let n = 0, f = 0, s = 0; for (let k = 0; k < 8; k++){ const r = addLead(b.category, b.area, k); f++; if (r > 0) n++; if (r < 0) s++; } return {found:f, new_leads:n, skipped_has_website:s, drafted:n}; }
-  throw new Error("Not available in the demo");
+  if (p === "/api/call") throw new Error("AI calls need the Lead Agent server with your Vapi keys.");
+  if (p === "/api/search") return searchOne(b.category, b.area, b.city || "", Math.max(1, Math.min(60, +b.per_search || 20)));
+  throw new Error("This needs the Lead Agent server.");
 }
-api.banner = `<span><b>Demo</b> with sample businesses. Nothing is really sent.</span><button class="btn sm ghost" onclick="try{localStorage.removeItem('la_demo_v8');localStorage.removeItem('la_lastAlert');localStorage.removeItem('la_prevStats');localStorage.removeItem('la_myloc');localStorage.removeItem('la_showBulkResult')}catch(e){};location.reload()">Reset</button>`;
-if (!S.leads.length){ ["clinics","hotels","restaurants","dental clinic"].forEach(c => ["Kukatpally","Madhapur","Ameerpet"].forEach(a => addLead(c, a))); save(); }
+Object.defineProperty(api, "banner", {get:() => cfg("GOOGLE_PLACES_API_KEY") ? "" : `<span><b>Connect Google</b> to find real businesses near you. Add your API key in Settings.</span><button class="btn sm ghost" data-tab="settings" data-open="google">Open Settings</button>`});
 return api;
 })();
 
@@ -954,13 +1021,13 @@ function alertRow(a){
 }
 const fmtPhone = p => { p = String(p||"").replace(/\D/g,""); if (p.length === 12 && p.startsWith("91")) p = p.slice(2); return p.length === 10 ? p.slice(0,5) + " " + p.slice(5) : p; };
 const telOf = p => { p = String(p||"").replace(/\D/g,""); if (p.length === 10) p = "91" + p; return "+" + p; };
-const isSample = l => !!(MOCK || l.is_sample);
+const isSample = l => !!l.is_sample;
 // Sample businesses have fake numbers: their buttons carry NO real link, so nothing can open WhatsApp or the dialer.
 const safeUrl = u => { u = String(u || "").trim(); return /^(https?:\/\/|tel:\+?[\d]+$|mailto:)/i.test(u) ? u : "#"; };
 const lnk = (l, url, kind) => isSample(l) ? `href="#" role="button" data-sample="${kind}"` : ((kind === "wa" || kind === "web") ? `href="${esc(safeUrl(url))}" target="_blank" rel="noopener noreferrer"` : `href="${esc(safeUrl(url))}"`);
 const HUE = {clinic:205, hotel:32, restaurant:12, default:160};
 function avatar(l){
-  return `<div class="av3d">${ico(CAT_KEY(l.category || l.name))}${l.status === "interested" ? `<i class="flame"></i>` : ""}</div>`;
+  return `<div class="av3d" data-k="${CAT_KEY(l.category || l.name)}">${ico(CAT_KEY(l.category || l.name))}${l.status === "interested" ? `<i class="flame"></i>` : ""}</div>`;
 }
 function contactLine(l){
   const ph = esc(l.phone_display || fmtPhone(l.phone));
@@ -1008,7 +1075,7 @@ async function loadFind(){
 }
 let FIND_MODE = store.get("findMode", "near"), MY_LOC = store.get("myloc", null), RADIUS = store.get("radius", 5);
 const tilesHTML = n => `<div class="card"><h2>${n}. What kind of business?</h2><p class="muted small" style="margin:0 0 12px">Tap all that you want.</p>
-  <div class="tiles">${PRESETS.categories.map(c => `<button class="tile ${sel.cats.has(c)?"on":""}" data-cat="${esc(c)}"><span class="em">${ico(CAT_KEY(c), 44)}</span><span>${esc(c[0].toUpperCase()+c.slice(1))}</span></button>`).join("")}</div></div>`;
+  <div class="tiles">${PRESETS.categories.map(c => `<button class="tile ${sel.cats.has(c)?"on":""}" data-cat="${esc(c)}"><span class="em" data-k="${CAT_KEY(c)}">${ico(CAT_KEY(c), 44)}</span><span>${esc(c[0].toUpperCase()+c.slice(1))}</span></button>`).join("")}</div></div>`;
 const IN_FRAME = (() => { try { return window.self !== window.top; } catch(e){ return true; } })();
 function locCard(){
   const coords = PRESETS.coords || {};
@@ -1458,7 +1525,7 @@ document.addEventListener("submit", async ev => {
     const r = await run(() => api("/api/search", {category:$("#sCat").value, area:$("#sArea").value, max:60}));
     btn.disabled = false; btn.textContent = "Search";
     if (r){ toast(`${r.new_leads} new businesses found`); LEAD_STATUS = "drafted"; go("clients"); } return; }
-  if (f.id === "settingsForm"){ const data = Object.fromEntries(new FormData(f)); if (await run(() => api("/api/settings", data))){ toast("Saved "); OPEN_SECTION = ""; loadSettings(); loadStats().catch(()=>{}); } return; }
+  if (f.id === "settingsForm"){ const data = Object.fromEntries(new FormData(f)); if (await run(() => api("/api/settings", data))){ toast("Saved "); OPEN_SECTION = ""; loadSettings(); if (MOCK){ const bn = $("#demoBanner"); bn.innerHTML = MOCK.banner; bn.classList.toggle("hide", !MOCK.banner); } loadStats().catch(()=>{}); } return; }
   if (f.dataset.form === "sim") return simulate(+f.dataset.id, $("#simTxt").value);
   if (f.dataset.form === "pin"){ const p = parsePin(new FormData(f).get("pin")); if (!p) return toast("Couldn't read that pin", "error", "Paste numbers like 17.44861, 78.39083"); return setLoc({...p, src:"pin", label:"Pinned location", at:Date.now()}); }
   if (f.dataset.form === "contact"){ const data = Object.fromEntries(new FormData(f)); data.id = +f.dataset.id; if (await run(() => api("/api/contact", data))){ toast("Contact saved "); openLead(data.id); } return; }
