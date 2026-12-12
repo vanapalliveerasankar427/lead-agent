@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>Lead Agent</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* Lead Agent, unslopped (method: unslop by Damir Sokolovsky, @heydamir, CC BY 4.0)
    PRODUCT    Finds Hyderabad businesses with no website, contacts them, tracks who says yes
@@ -384,6 +384,55 @@ nav.tabs button.on i{background:linear-gradient(180deg,color-mix(in srgb,var(--c
 .lead{border-radius:14px}
 @media (prefers-reduced-motion:reduce){.btn,.hero .btn{transition:none}}
 .tile .em{width:46px;height:46px;border-radius:15px;display:grid;place-items:center}.tile{border-radius:18px;background:var(--glass),var(--tile)}.tile.on{border-color:color-mix(in srgb,var(--c) 55%,transparent);color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 14%,transparent)}
+
+/* ===== Intro page: "night radar" — Lead Agent's own look ===== */
+html[data-sec=intro] #demoBanner{display:none!important}
+.ix{--gold:#e2bd76;padding:8px 0 40px;position:relative;width:min(1120px,calc(100vw - 32px));left:50%;transform:translateX(-50%)}
+.ix-flow{padding:0}
+@media(min-width:900px){.ix h1{font-size:clamp(56px,6vw,86px)}}
+.ix-hero{display:grid;gap:26px;align-items:center;padding-top:12px}
+@media(min-width:900px){.ix-hero{grid-template-columns:1.05fr .95fr;padding-top:40px}}
+.ix-kick{display:inline-block;font:500 12px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--c-txt);border-top:1px solid var(--c);padding-top:10px}
+.ix h1{font:400 clamp(44px,10vw,82px)/.95 "Instrument Serif",Georgia,serif;letter-spacing:-.02em;margin:18px 0 18px}
+.ix h1 i{color:var(--c-txt);font-style:italic}
+.ix h1 span{font:800 .62em/1 var(--sans);letter-spacing:-.04em;background:linear-gradient(90deg,#f6dc9f,#c99a45);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ix-copy p{color:var(--mut);font-size:17px;line-height:1.6;max-width:32em}
+.ix-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.ix-btn{min-height:54px;padding:0 24px;border-radius:999px;font:700 16px var(--sans);border:1px solid var(--line-2);background:transparent;color:var(--ink);cursor:pointer;transition:transform .15s,box-shadow .2s}
+.ix-btn.gold{background:linear-gradient(180deg,#f6dc9f,#c99a45);color:#1a1407;border:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 18px 40px -16px rgba(226,189,118,.7)}
+.ix-btn:hover{transform:translateY(-2px)}
+/* radar */
+.ix-radar{position:relative;aspect-ratio:1;width:min(100%,460px);justify-self:center;border-radius:50%;overflow:hidden;isolation:isolate;
+  background:radial-gradient(circle,rgba(226,189,118,.08),transparent 70%),radial-gradient(circle at 1px 1px,rgba(226,189,118,.22) 1px,transparent 0) 0 0/16px 16px,#121214;
+  box-shadow:inset 0 0 0 1px rgba(226,189,118,.25),inset 0 0 80px rgba(0,0,0,.7),0 40px 80px -40px rgba(226,189,118,.35)}
+[data-palette=day] .ix-radar{background:radial-gradient(circle at 1px 1px,rgba(154,115,34,.25) 1px,transparent 0) 0 0/16px 16px,#fbf7ee;box-shadow:inset 0 0 0 1px rgba(154,115,34,.3),0 30px 60px -30px rgba(154,115,34,.4)}
+.ix-roads{position:absolute;inset:0;width:100%;height:100%}
+.ix-roads path{fill:none;stroke:rgba(226,189,118,.18);stroke-width:1.4;vector-effect:non-scaling-stroke}
+.ix-rings{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 22%,rgba(226,189,118,.16) 22% calc(22% + 1px))}
+.ix-sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(226,189,118,.38),rgba(226,189,118,.06) 50deg,transparent 70deg);animation:ix-spin 5.4s linear infinite}
+@keyframes ix-spin{to{transform:rotate(360deg)}}
+.ix-you{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:#f6dc9f;box-shadow:0 0 0 6px rgba(246,220,159,.2),0 0 24px #f6dc9f}
+.ix-pin{position:absolute;transform:translate(-50%,-50%)}
+.ix-pin i{display:block;width:12px;height:12px;border-radius:50%;background:#ff7a59;box-shadow:0 0 0 0 rgba(255,122,89,.6);animation:ix-pop 5.4s var(--d) infinite}
+.ix-pin em{position:absolute;left:16px;top:-10px;white-space:nowrap;font:700 12px/1.1 var(--sans);font-style:normal;color:var(--ink);background:color-mix(in srgb,var(--tile) 88%,transparent);border:1px solid var(--line-2);border-radius:10px;padding:5px 8px;backdrop-filter:blur(6px);opacity:0;animation:ix-tag 5.4s var(--d) infinite}
+.ix-pin em small{display:block;font:500 10px "IBM Plex Mono",monospace;color:#ff9b7f;letter-spacing:.03em}
+@keyframes ix-pop{0%,4%{transform:scale(0)}8%{transform:scale(1.4);box-shadow:0 0 0 0 rgba(255,122,89,.6)}14%{transform:scale(1);box-shadow:0 0 0 12px rgba(255,122,89,0)}80%{transform:scale(1)}92%,100%{transform:scale(0)}}
+@keyframes ix-tag{0%,8%{opacity:0;translate:0 6px}14%,78%{opacity:1;translate:0 0}90%,100%{opacity:0}}
+/* flow */
+.ix-flow{list-style:none;counter-reset:f;display:grid;gap:12px;margin:46px 0 0;position:relative}
+@media(min-width:800px){.ix-flow{grid-template-columns:repeat(4,1fr)}}
+.ix-flow li{counter-increment:f;padding:18px;border-radius:20px;background:var(--glass),var(--tile);border:1px solid var(--line)}
+.ix-flow li:before{content:"0" counter(f);display:block;font:500 12px "IBM Plex Mono",monospace;color:var(--c-txt);margin-bottom:22px}
+.ix-flow b{display:block;font:400 30px/1 "Instrument Serif",serif;font-style:italic}
+.ix-flow span{display:block;color:var(--mut);font-size:14px;margin-top:8px}
+.ix-grid{display:grid;gap:12px;margin-top:12px}
+@media(min-width:800px){.ix-grid{grid-template-columns:1.4fr 1fr 1fr}}
+.ix-card{padding:22px;border-radius:20px;border:1px solid var(--line);background:var(--tile)}
+.ix-card.big{background:linear-gradient(140deg,rgba(226,189,118,.16),transparent 60%),var(--tile);border-color:rgba(226,189,118,.3)}
+.ix-card small{font:500 11px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--c-txt)}
+.ix-card h3{font:400 26px/1.15 "Instrument Serif",serif;margin-top:16px}.ix-card h3 i{color:var(--c-txt)}
+.ix-fine{color:var(--mut);font-size:13px;margin-top:22px}
+@media(prefers-reduced-motion:reduce){.ix-sweep,.ix-pin i,.ix-pin em{animation:none;opacity:1}}
 </style>
 <script>try{document.documentElement.dataset.palette=JSON.parse(localStorage.getItem("la_theme"))||"night"}catch(e){document.documentElement.dataset.palette="night"}</script>
 </head>
@@ -400,6 +449,34 @@ nav.tabs button.on i{background:linear-gradient(180deg,color-mix(in srgb,var(--c
 <div class="wrap">
   <div class="band" id="pageBand"><svg class="gl" aria-hidden="true"></svg><span class="seal" id="seal">LA</span><h1 id="title">Lead Agent</h1><div class="sub" id="subtitle"></div></div>
   <div id="demoBanner" class="banner hide"></div>
+
+  <section data-view="intro"><div class="ix">
+    <div class="ix-hero">
+      <div class="ix-copy">
+        <span class="ix-kick">For people who build websites</span>
+        <h1>Find shops <i>without</i> a website.<br><span>Message them.</span> Get the reply.</h1>
+        <p>Lead Agent searches Google for clinics, hotels, gyms and shops near you that have no website, writes a friendly WhatsApp message for each one, and tells you the moment someone is interested.</p>
+        <div class="ix-cta"><button class="ix-btn gold" id="ixStart">Get started free</button><button class="ix-btn ghost" id="ixLogin">I have an account</button></div>
+      </div>
+      <div class="ix-radar" aria-hidden="true">
+        <svg class="ix-roads" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 38 C30 34 55 48 100 30M12 0 C20 40 30 70 26 100M0 78 C40 70 70 86 100 72M70 0 C62 30 80 60 74 100M40 0 C48 30 44 60 52 100"/></svg>
+        <div class="ix-sweep"></div><div class="ix-rings"></div><div class="ix-you"></div>
+        <span class="ix-pin" style="left:28%;top:30%;--d:0.0s"><i></i><em>Clinic<small>no website</small></em></span><span class="ix-pin" style="left:64%;top:22%;--d:0.9s"><i></i><em>Hotel<small>no website</small></em></span><span class="ix-pin" style="left:76%;top:58%;--d:1.8s"><i></i><em>Bakery<small>no website</small></em></span><span class="ix-pin" style="left:38%;top:66%;--d:2.7s"><i></i><em>Gym<small>no website</small></em></span><span class="ix-pin" style="left:56%;top:44%;--d:3.6s"><i></i><em>Salon<small>no website</small></em></span><span class="ix-pin" style="left:18%;top:54%;--d:4.5s"><i></i><em>Dental<small>no website</small></em></span>
+      </div>
+    </div>
+    <ol class="ix-flow">
+      <li><b>Search</b><span>Pick a business type and area. Only real places from Google.</span></li>
+      <li><b>Write</b><span>A short message in Telugu or English is ready for each one.</span></li>
+      <li><b>Send</b><span>One tap opens WhatsApp with the message filled in.</span></li>
+      <li><b>Close</b><span>Replies and hot leads land in your list with an alert.</span></li>
+    </ol>
+    <div class="ix-grid">
+      <div class="ix-card big"><small>Who it finds</small><h3>Businesses Google lists with <i>no</i> website, or only a Facebook or Justdial page.</h3></div>
+      <div class="ix-card"><small>Your numbers</small><h3>Real phone numbers from Google. No made-up lists.</h3></div>
+      <div class="ix-card"><small>Your voice</small><h3>Edit every message before it goes.</h3></div>
+    </div>
+    <p class="ix-fine">You need your own Google API key to search. Lead Agent never sends a message without your tap.</p>
+  </div></section>
 
   <section data-view="login"><div class="auth" id="auth"></div></section>
 
@@ -843,16 +920,19 @@ function go(tab){
   const idx = ["home","find","send","clients"].indexOf(tab);
   $$("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
   document.documentElement.dataset.sec = tab;
-  $("#tabs").classList.toggle("hide", tab === "login");
+  $("#tabs").classList.toggle("hide", tab === "login" || tab === "intro");
   if (window.liquidLogin) liquidLogin(tab === "login", $("#auth"));
-  $("#pageBand").classList.toggle("hide", tab === "login");
-  $$("#topbar .iconbtn:not([data-action=theme])").forEach(b => b.classList.toggle("hide", tab === "login"));
+  $("#pageBand").classList.toggle("hide", tab === "login" || tab === "intro");
+  $$("#topbar .iconbtn:not([data-action=theme])").forEach(b => b.classList.toggle("hide", tab === "login" || tab === "intro"));
   window.scrollTo({top:0, behavior: REDUCED ? "auto" : "smooth"});
   setHeader();
   ({home:loadHome, find:loadFind, send:loadSend, clients:loadClients, settings:loadSettings})[tab]?.();
 }
 let ME = {};
 let AUTH_MODE = "login";
+function showIntro(me){ LOGGED_IN = false; if (me) ME = me; go("intro");
+  const pick = mode => { store.set("introSeen", true); AUTH_MODE = mode; showLogin(); };
+  $("#ixStart").onclick = () => pick("signup"); $("#ixLogin").onclick = () => pick("login"); }
 function showLogin(me){ LOGGED_IN = false; if (me) ME = me; AUTH_MODE = ME.needs_setup ? "signup" : AUTH_MODE; go("login"); renderAuth(); }
 let RESET_TOKEN = "", RESET_EMAIL = "", FORGOT_SENT = null;
 function renderAuth(err){
@@ -1563,7 +1643,7 @@ async function boot(){
   ME = await fetchMe();
   const rt = new URL(location.href).searchParams.get("reset");
   if (rt) return openReset(rt);
-  if (!ME.ok) return showLogin(ME);
+  if (!ME.ok) return (store.get("introSeen", false)) ? showLogin(ME) : showIntro(ME);
   handleUrl(new URL(location.href));
   setInterval(() => { if (document.visibilityState === "visible") pollAlerts(); }, MOCK ? 3000 : 15000);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") pollAlerts(); });
