@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#141415">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://places.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://places.googleapis.com https://abepvnyunreausmanvum.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icons/icon-192.png">
@@ -521,6 +521,31 @@ html[data-sec=intro] #demoBanner{display:none!important}
 window.LEAD_AGENT_MOCK = (() => {
 const PRESETS = {"cities": {"Hyderabad": ["Ameerpet", "Banjara Hills", "Jubilee Hills", "Madhapur", "Gachibowli", "Kondapur", "Kukatpally", "KPHB Colony", "Miyapur", "Chandanagar", "Lingampally", "Nizampet", "Bachupally", "Manikonda", "Tolichowki", "Mehdipatnam", "Attapur", "Rajendranagar", "Himayatnagar", "Narayanaguda", "Abids", "Koti", "Nampally", "Charminar", "Secunderabad", "Begumpet", "Somajiguda", "Panjagutta", "SR Nagar", "Erragadda", "Sanath Nagar", "Moosapet", "Dilsukhnagar", "LB Nagar", "Kothapet", "Vanasthalipuram", "Hayathnagar", "Uppal", "Habsiguda", "Tarnaka", "Malkajgiri", "ECIL", "AS Rao Nagar", "Kompally", "Alwal", "Bowenpally", "Shamshabad", "Masab Tank"], "Vijayawada": ["Benz Circle", "Governorpet", "Patamata", "Moghalrajpuram", "Labbipet", "Gunadala", "Bhavanipuram", "Auto Nagar", "Poranki", "Kanuru"], "Visakhapatnam": ["MVP Colony", "Dwaraka Nagar", "Gajuwaka", "Madhurawada", "Seethammadhara", "Rushikonda", "Asilmetta", "Maddilapalem", "Pendurthi", "NAD Junction"], "Warangal": ["Hanamkonda", "Kazipet", "Subedari", "Nakkalagutta", "Hunter Road"]}, "categories": ["clinics", "dental clinic", "skin clinic", "physiotherapy", "diagnostic centre", "hospital", "hotels", "restaurants", "cafe", "bakery", "gym", "beauty salon", "play school", "coaching centre", "interior designer", "real estate agent", "car service", "boutique"], "coords": {"Ameerpet": [17.4375, 78.4483], "Banjara Hills": [17.4156, 78.4347], "Jubilee Hills": [17.4325, 78.4073], "Madhapur": [17.4483, 78.3915], "Gachibowli": [17.4401, 78.3489], "Kondapur": [17.461, 78.363], "Kukatpally": [17.4849, 78.4138], "KPHB Colony": [17.4933, 78.3996], "Miyapur": [17.4968, 78.3614], "Chandanagar": [17.493, 78.327], "Lingampally": [17.4931, 78.3175], "Nizampet": [17.517, 78.387], "Bachupally": [17.544, 78.363], "Manikonda": [17.4045, 78.387], "Tolichowki": [17.399, 78.415], "Mehdipatnam": [17.395, 78.441], "Attapur": [17.371, 78.43], "Rajendranagar": [17.32, 78.4], "Himayatnagar": [17.401, 78.487], "Narayanaguda": [17.396, 78.488], "Abids": [17.392, 78.476], "Koti": [17.385, 78.486], "Nampally": [17.39, 78.468], "Charminar": [17.3616, 78.4747], "Secunderabad": [17.4399, 78.4983], "Begumpet": [17.444, 78.467], "Somajiguda": [17.424, 78.458], "Panjagutta": [17.426, 78.451], "SR Nagar": [17.441, 78.439], "Erragadda": [17.457, 78.432], "Sanath Nagar": [17.456, 78.443], "Moosapet": [17.47, 78.425], "Dilsukhnagar": [17.3687, 78.5247], "LB Nagar": [17.3457, 78.5522], "Kothapet": [17.368, 78.545], "Vanasthalipuram": [17.327, 78.565], "Hayathnagar": [17.327, 78.604], "Uppal": [17.405, 78.559], "Habsiguda": [17.418, 78.542], "Tarnaka": [17.428, 78.538], "Malkajgiri": [17.452, 78.526], "ECIL": [17.47, 78.57], "AS Rao Nagar": [17.479, 78.553], "Kompally": [17.536, 78.487], "Alwal": [17.504, 78.51], "Bowenpally": [17.477, 78.485], "Shamshabad": [17.254, 78.429], "Masab Tank": [17.401, 78.453]}};
 const KEY = "la_live_v1"; try { localStorage.removeItem("la_demo_v8"); } catch(e){}
+/* ---------- Accounts and data: Supabase Auth + one private row per user in leadagent_data (RLS) ---------- */
+const SB_URL = "https://abepvnyunreausmanvum.supabase.co", SB_KEY = "sb_publishable_bZ2ym_CembVZ_B2tY7K8ig_jyEqvK9I";
+const ls = {get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}, del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const SB = {sess: ls.get("la-sb", null),
+  hdr(tok){ return {"apikey":SB_KEY, "Content-Type":"application/json", "Authorization":"Bearer " + (tok || SB_KEY)}; },
+  async call(path, opt = {}){ const r = await fetch(SB_URL + path, opt); let j = null; try { j = await r.json(); } catch(e){}
+    if (!r.ok){ const m = (j && (j.msg || j.error_description || j.message || j.error)) || ("Error " + r.status); const e = new Error(m); e.status = r.status; e.code = j && (j.error_code || j.code); throw e; } return j; },
+  keep(j){ if (!j || !j.access_token) return null; this.sess = {access_token:j.access_token, refresh_token:j.refresh_token, expires_at:j.expires_at || Math.floor(Date.now()/1000) + (j.expires_in || 3600), user:j.user}; ls.set("la-sb", this.sess); return this.sess; },
+  clear(){ this.sess = null; ls.del("la-sb"); },
+  async token(){ const s = this.sess; if (!s) return null; if (s.expires_at - 60 > Date.now()/1000) return s.access_token;
+    try { this.keep(await this.call("/auth/v1/token?grant_type=refresh_token", {method:"POST", headers:this.hdr(), body:JSON.stringify({refresh_token:s.refresh_token})})); return this.sess.access_token; }
+    catch(e){ if (e.status >= 400 && e.status < 500) this.clear(); return null; } },
+  back(){ return location.origin + location.pathname; },
+  signUp(email, password, name){ return this.call("/auth/v1/signup?redirect_to=" + encodeURIComponent(this.back()), {method:"POST", headers:this.hdr(), body:JSON.stringify({email, password, data:{name}})}); },
+  async signIn(email, password){ return this.keep(await this.call("/auth/v1/token?grant_type=password", {method:"POST", headers:this.hdr(), body:JSON.stringify({email, password})})); },
+  recover(email){ return this.call("/auth/v1/recover?redirect_to=" + encodeURIComponent(this.back()), {method:"POST", headers:this.hdr(), body:JSON.stringify({email})}); },
+  async verifyRecovery(email, token){ return this.keep(await this.call("/auth/v1/verify", {method:"POST", headers:this.hdr(), body:JSON.stringify({type:"recovery", email, token})})); },
+  async setPassword(password){ const tk = await this.token(); return this.call("/auth/v1/user", {method:"PUT", headers:this.hdr(tk), body:JSON.stringify({password})}); },
+  async signOut(){ const tk = this.sess && this.sess.access_token; this.clear(); if (tk) try { await fetch(SB_URL + "/auth/v1/logout", {method:"POST", headers:this.hdr(tk)}); } catch(e){} },
+  async pull(){ const tk = await this.token(); if (!tk) return undefined; const j = await this.call("/rest/v1/leadagent_data?select=data&user_id=eq." + this.sess.user.id, {headers:this.hdr(tk)}); return j && j[0] ? j[0].data : null; },
+  async push(data){ const tk = await this.token(); if (!tk) return; await this.call("/rest/v1/leadagent_data?on_conflict=user_id", {method:"POST", headers:{...this.hdr(tk), "Prefer":"resolution=merge-duplicates,return=minimal"}, body:JSON.stringify({user_id:this.sess.user.id, data})}); }};
+window.LA_SB = SB;
+const uid = () => SB.sess && SB.sess.user && SB.sess.user.id;
+const userOf = () => { const u = SB.sess && SB.sess.user; return u ? {id:u.id, email:u.email, name:(u.user_metadata && u.user_metadata.name) || u.email.split("@")[0], is_admin:0} : null; };
+
 const now = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; };
 const fresh = () => ({leads:[], msgs:{}, chat:{}, enq:{}, alerts:[], nextId:1, nextAlert:1, sentToday:0,
   settings:{OWNER_NAME:"Veera", OWNER_PORTFOLIO:"https://veerasankar.com", OWNER_WHATSAPP:"", DEFAULT_LANGUAGE:"en", PRICE_INFO:"",
@@ -528,8 +553,15 @@ const fresh = () => ({leads:[], msgs:{}, chat:{}, enq:{}, alerts:[], nextId:1, n
     WHATSAPP_TEMPLATE_NAME:"website_offer", WHATSAPP_TEMPLATE_LANG:"en", WHATSAPP_TEMPLATE_PARAMS:2, WHATSAPP_VERIFY_TOKEN:"",
     DAILY_SEND_LIMIT:50, SEND_INTERVAL_SECONDS:40, SEND_HOURS:"10-19", AUTO_PAUSE_STOP_RATE:8, ANTHROPIC_MODEL:"claude-haiku-4-5",
     VAPI_ASSISTANT_ID:"", VAPI_PHONE_NUMBER_ID:""}});
-let S; try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch(e){ S = fresh(); }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
+const keyU = () => KEY + ":" + (uid() || "none");
+let S = (uid() && ls.get(keyU(), null)) || fresh(), FORGOT_EMAIL = "", LOADED = false;
+let pushT = null, pushing = false, pushAgain = false;
+async function pushNow(){ if (!uid()) return; if (pushing){ pushAgain = true; return; } pushing = true;
+  try { await SB.push(S); } catch(e){ console.warn("sync failed", e.message); } finally { pushing = false; if (pushAgain){ pushAgain = false; pushNow(); } } }
+const save = () => { if (!uid()) return; S.savedAt = Date.now(); ls.set(keyU(), S); clearTimeout(pushT); pushT = setTimeout(pushNow, 1500); };
+async function loadUser(){ S = ls.get(keyU(), null) || fresh();
+  try { const remote = await SB.pull(); if (remote && remote.settings && (!S.savedAt || (remote.savedAt || 0) >= S.savedAt)){ S = remote; ls.set(keyU(), S); } else if (S.savedAt) pushNow(); } catch(e){ console.warn("load failed", e.message); }
+  const u = userOf(); if (u && !S.settings.OWNER_NAME) S.settings.OWNER_NAME = u.name; LOADED = true; }
 const cfg = k => S.settings[k];
 let bulk = {running:false}, camp = {running:false, paused_reason:""}, bulkTimer = null, campTimer = null;
 
@@ -686,20 +718,24 @@ async function api(path, body){
   const out = await route(p, q, b, body !== undefined); save(); return JSON.parse(JSON.stringify(out));
 }
 async function route(p, q, b, post){
-  if (p === "/api/me") return {ok:!!S.user, user:S.user || null, needs_setup:false, signup_open:true, code_required:false, demo_mode:false};
-  if (p === "/api/login" || p === "/api/signup"){ if (!b.email || !b.password) throw new Error("Enter your email and password"); if (p === "/api/signup" && b.password.length < 8) throw new Error("Password must be at least 8 characters");
-    S.user = {id:1, email:b.email, name:b.name || b.email.split("@")[0], is_admin:1}; if (b.name) S.settings.OWNER_NAME = b.name; return {ok:true, user:S.user}; }
-  if (p === "/api/logout"){ S.user = null; return {ok:true}; }
-  if (p === "/api/password") return {ok:true};
-  if (p === "/api/forgot"){ const code = String(Math.floor(Math.random() * 1e6)).padStart(6, "0"); OTP = {email:b.email, code, tries:0, at:Date.now()}; return {ok:true, sent:true, resend_in:60, digits:6, demo_code:code, note:"Without a server, emails can't be sent. This code is shown here only."}; }
-  if (p === "/api/forgot/verify"){ if (!OTP || OTP.email !== b.email) throw new Error("This code has expired. Tap Resend for a new one");
-    if (OTP.tries >= 5) throw new Error("Too many wrong tries. Tap Resend for a new code");
-    if (b.code !== OTP.code){ OTP.tries++; const left = 5 - OTP.tries; throw new Error(left ? `That code isn't right. ${left} ${left === 1 ? "try" : "tries"} left` : "Too many wrong tries. Tap Resend for a new code"); }
-    OTP = null; return {ok:true, token:"demo-token"}; }
-  if (p === "/api/reset/check") return {ok:true, email:S.user?.email || "you@example.com"};
-  if (p === "/api/reset"){ if (!b.password || b.password.length < 8) throw new Error("Password must be at least 8 characters"); S.user = S.user || {id:1, email:"you@example.com", name:"You", is_admin:1}; save(); return {ok:true, user:S.user}; }
-  if (p === "/api/admin/reset_link") return {ok:true, email:S.user?.email || "you@example.com", hours:24, link:"https://your-app-link/?reset=demo-only-link"};
-  if (p === "/api/admin/users") return {users:[{id:1, email:S.user?.email || "you@example.com", name:S.user?.name, is_admin:1, created_at:now(), leads:S.leads.length}], allow_signups:true, code_required:false};
+  if (p === "/api/me"){ if (uid()) await SB.token(); if (uid() && !LOADED) await loadUser(); const u = userOf(); return {ok:!!u, user:u, needs_setup:false, signup_open:true, code_required:false, demo_mode:false}; }
+  if (p === "/api/login" || p === "/api/signup"){ const email = (b.email || "").trim().toLowerCase(); if (!email || !b.password) throw new Error("Enter your email and password");
+    if (p === "/api/signup"){ if (b.password.length < 8) throw new Error("Password must be at least 8 characters");
+      let j; try { j = await SB.signUp(email, b.password, (b.name || "").trim()); } catch(e){ throw new Error(/already|registered/i.test(e.message) ? "An account with this email already exists. Log in instead." : e.message); }
+      if (j && j.identities && !j.identities.length) throw new Error("An account with this email already exists. Log in instead.");
+      if (!SB.keep(j)) throw new Error(`Check your email (${email}) and tap the link to confirm your account, then log in.`); }
+    else { try { await SB.signIn(email, b.password); } catch(e){ throw new Error(/confirm/i.test(e.message) || e.code === "email_not_confirmed" ? "Please confirm your email first. Check your inbox for the link." : /invalid/i.test(e.message) ? "Email or password is wrong" : e.message); } }
+    await loadUser(); if (b.name) S.settings.OWNER_NAME = b.name; return {ok:true, user:userOf()}; }
+  if (p === "/api/logout"){ clearTimeout(pushT); await pushNow(); await SB.signOut(); S = fresh(); return {ok:true}; }
+  if (p === "/api/password"){ const u = userOf(); if (!u) throw new Error("Please log in again");
+    if (!b.new || b.new.length < 8) throw new Error("New password must be at least 8 characters");
+    try { await SB.signIn(u.email, b.old || ""); } catch(e){ throw new Error("Current password is wrong"); }
+    await SB.setPassword(b.new); await SB.signOut(); S = fresh(); return {ok:true}; }
+  if (p === "/api/forgot"){ const email = (b.email || "").trim().toLowerCase(); await SB.recover(email); FORGOT_EMAIL = email; return {ok:true, sent:true, resend_in:60, digits:6}; }
+  if (p === "/api/forgot/verify"){ try { await SB.verifyRecovery(FORGOT_EMAIL || b.email, (b.code || "").trim()); } catch(e){ throw new Error("That code isn't right or has expired. Tap Resend for a new one"); } return {ok:true, token:"sb-session"}; }
+  if (p === "/api/reset/check"){ const u = userOf(); return u ? {ok:true, email:u.email} : {ok:false}; }
+  if (p === "/api/reset"){ if (!b.password || b.password.length < 8) throw new Error("Password must be at least 8 characters"); await SB.setPassword(b.password); await loadUser(); return {ok:true, user:userOf()}; }
+  if (p.startsWith("/api/admin/")) throw new Error("Not available");
   if (p === "/api/stats") return stats();
   if (p === "/api/leads"){
     let L = S.leads.filter(l => (!q.status || l.status === q.status) && (!q.q || `${l.name} ${l.area} ${l.category}`.toLowerCase().includes(q.q.toLowerCase())))
@@ -976,7 +1012,7 @@ function renderOtp(err){
         <p class="otp-err" id="otpErr" role="alert">${err ? esc(err) : ""}</p>
         <p class="otp-resend">Didn't get it? <button type="button" class="linkbtn" data-action="otp-resend" id="otpResend"></button></p>
         <button class="btn brand block big otp-go" id="otpGo" disabled>Verify and continue ${ico("arrow",16)}</button></form>
-      <p class="otp-alt">${MOCK ? "Demo: the code shows in a notification, nothing is emailed" : "Or tap the link in the same email. Check Spam too"}</p>
+      <p class="otp-alt">Or tap the link in the same email. Check Spam too</p>
       <button type="button" class="linkbtn otp-back" data-auth="login">Use a different email</button>
     </div></div>`;
   const ins = [...document.querySelectorAll(".otp-box")];
@@ -1472,7 +1508,7 @@ async function loadSettings(){
   const cur = document.documentElement.dataset.palette;
   const me = ME.user || {};
   const admin = me.is_admin ? await api("/api/admin/users").catch(() => null) : null;
-  $("#settingsForm").innerHTML = (MOCK ? "" : `<div class="card"><div class="row" style="flex-wrap:nowrap"><div class="avatar lt" style="--h:250">${esc(initials(me.name || me.email || "?"))}</div><div style="flex:1"><h3>${esc(me.name || "Your account")}</h3><div class="muted small">${esc(me.email || "")}${me.is_admin ? " · Admin" : ""}</div></div><button class="btn ghost sm" type="button" data-action="logout">Log out</button></div>
+  $("#settingsForm").innerHTML = (false ? "" : `<div class="card"><div class="row" style="flex-wrap:nowrap"><div class="avatar lt" style="--h:250">${esc(initials(me.name || me.email || "?"))}</div><div style="flex:1"><h3>${esc(me.name || "Your account")}</h3><div class="muted small">${esc(me.email || "")}${me.is_admin ? " · Admin" : ""}</div></div><button class="btn ghost sm" type="button" data-action="logout">Log out</button></div>
       <details style="margin-top:10px"><summary class="small">Change password</summary><div data-pwform><label>Current password</label><input type="password" id="pwOld" autocomplete="current-password"><label>New password</label><input type="password" id="pwNew" minlength="8" autocomplete="new-password" placeholder="At least 8 characters"><div style="height:10px"></div><button class="btn sm" type="button" data-action="change-pw">Update password</button></div></details></div>`)
     + (admin ? `<div class="card ulist"><h2>Accounts <span class="muted small mono">${admin.users.length}</span></h2><p class="muted small" style="margin:0 0 6px">${admin.allow_signups ? "Anyone with the link can create an account" + (admin.code_required ? " using your invite code." : ".") : "New sign-ups are turned off."} Change this with ALLOW_SIGNUPS / SIGNUP_CODE on the server. Forgot password? Tap Reset link and send it to them.</p>
       ${admin.users.map(u => `<div class="lead"><div class="avatar lt" style="--h:${(u.id*67)%360}">${esc(initials(u.name || u.email))}</div><div class="body"><h3>${esc(u.name || u.email)}</h3><div class="muted small">${esc(u.email)}${u.is_admin ? " · Admin" : ""} · joined ${esc(String(u.created_at||"").slice(0,10))}</div></div><div style="text-align:right"><span class="pill plain">${u.leads} leads</span><br><button class="linkbtn" type="button" data-action="reset-link" data-uid="${u.id}">Reset link</button></div></div><div id="rl-${u.id}"></div>`).join("")}</div>` : "")
@@ -1640,7 +1676,12 @@ async function boot(){
     navigator.serviceWorker.register("/sw.js").then(r => SWREG = r).catch(() => {});
     navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.open) handleUrl(new URL(e.data.open, location.href)); });
   }
+  /* Back from an email link (confirm sign-up or reset password): Supabase puts the session in the URL hash */
+  const hp = new URLSearchParams(location.hash.slice(1)); let recovery = false;
+  if (hp.get("access_token") && window.LA_SB){ try { const u = await window.LA_SB.call("/auth/v1/user", {headers:window.LA_SB.hdr(hp.get("access_token"))}); window.LA_SB.keep({access_token:hp.get("access_token"), refresh_token:hp.get("refresh_token"), expires_in:+hp.get("expires_in") || 3600, user:u}); recovery = hp.get("type") === "recovery"; } catch(e){} history.replaceState(null, "", location.pathname); }
+  else if (hp.get("error_description")){ toast(hp.get("error_description"), "error"); history.replaceState(null, "", location.pathname); }
   ME = await fetchMe();
+  if (recovery) return openReset("sb-session");
   const rt = new URL(location.href).searchParams.get("reset");
   if (rt) return openReset(rt);
   if (!ME.ok) return (store.get("introSeen", false)) ? showLogin(ME) : showIntro(ME);
