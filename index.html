@@ -8,7 +8,10 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Lead Agent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Lead Agent</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -507,6 +510,11 @@ input.inv,textarea.inv,.pwm-field.inv{border-color:color-mix(in srgb,var(--bad) 
 .locseg{margin:0 0 12px}.locseg button{flex:1 1 0;padding:9px 6px;font-size:13.5px;gap:6px}
 .locpanel>label:first-child{margin-top:0}
 .locsteps{margin:0 0 12px;padding-left:20px;color:var(--mut);font-size:13.5px;line-height:1.6}.locsteps b{color:var(--ink);font-weight:600}
+
+body.sheet-open{overflow:hidden}
+.card.install{border-color:color-mix(in srgb,var(--c) 30%,transparent)}
+.card.install .lico{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;color:#1a1407;background:linear-gradient(145deg,#f6dc9f,#c99a45);margin-right:4px}
+.card.install .iconbtn{width:32px;height:32px;margin:-4px -6px 0 0}
 </style>
 <script>try{document.documentElement.dataset.palette=JSON.parse(localStorage.getItem("la_theme"))||"night"}catch(e){document.documentElement.dataset.palette="night"}</script>
 </head>
@@ -812,7 +820,9 @@ async function api(path, body){
   const [p, qs] = path.split("?"); const q = Object.fromEntries(new URLSearchParams(qs || "")); const b = body || {};
   const out = await route(p, q, b, body !== undefined); save(); return JSON.parse(JSON.stringify(out));
 }
+const dayKey = () => now().slice(0, 10);
 async function route(p, q, b, post){
+  if (S.sentDay !== dayKey()){ S.sentDay = dayKey(); S.sentToday = 0; }
   if (p === "/api/me"){ if (uid()) await SB.token(); if (uid() && !LOADED) await loadUser(); const u = userOf(); return {ok:!!u, user:u, needs_setup:false, signup_open:true, code_required:false, demo_mode:false}; }
   if (p === "/api/login" || p === "/api/signup"){ const email = (b.email || "").trim().toLowerCase(); if (!email || !b.password) throw new Error("Enter your email and password");
     if (p === "/api/signup"){ if (b.password.length < 8) throw new Error("Password must be at least 8 characters");
@@ -856,7 +866,10 @@ async function route(p, q, b, post){
   if (p === "/api/alerts") return S.alerts.filter(a => a.id > (+q.since || 0)).slice(0, +q.limit || 50);
   if (p === "/api/presets") return {...PRESETS, lead_categories:[...new Set(S.leads.map(l => l.category))]};
   if (p === "/api/settings"){
-    if (post){ Object.entries(b).forEach(([k, v]) => { if (v !== "" || !/KEY|TOKEN|SECRET|PASS/.test(k)) S.settings[k] = v; }); }
+    if (post){ const before = [cfg("OWNER_NAME"), cfg("OWNER_PORTFOLIO")].join("|");
+      Object.entries(b).forEach(([k, v]) => { if (typeof v === "string") v = v.trim(); if (v !== "" || !/KEY|TOKEN|SECRET|PASS/.test(k)) S.settings[k] = v; });
+      const pf = String(S.settings.OWNER_PORTFOLIO || ""); if (pf && !/^https?:\/\//i.test(pf)) S.settings.OWNER_PORTFOLIO = "https://" + pf;
+      if ([cfg("OWNER_NAME"), cfg("OWNER_PORTFOLIO")].join("|") !== before) S.leads.forEach(l => { if (["drafted","new","skipped"].includes(l.status) && !l.edited) l.draft_message = draft(l); }); }
     const s = {...S.settings}; ["GOOGLE_PLACES_API_KEY","WHATSAPP_TOKEN","WHATSAPP_APP_SECRET","ANTHROPIC_API_KEY","VAPI_API_KEY","VAPI_WEBHOOK_SECRET","TELEGRAM_BOT_TOKEN","SMTP_PASS"].forEach(k => s[k] = {set:!!S.settings[k]}); return s;
   }
   if (p === "/api/bulk/estimate"){ const n = (b.categories || []).length * (b.near ? 1 : (b.areas || []).length); return {searches:n, google_requests:n * Math.ceil((b.per_search || 20) / 20), max_results:n * (b.per_search || 20)}; }
@@ -892,8 +905,8 @@ async function route(p, q, b, post){
   if (p === "/api/sent"){ const l = get(b.id); canContact(l); log(l.id, "out", "manual", l.draft_message); l.status = "contacted"; l.whatsapp_status = "yes"; l.contacted_at = now(); S.sentToday++; return {ok:true}; }
   if (p === "/api/send_api") throw new Error("Automatic sending needs the WhatsApp Business API on a server. Tap \"Open WhatsApp\" to send it yourself.");
   if (p === "/api/skip"){ get(b.id).status = "skipped"; return {ok:true}; }
-  if (p === "/api/draft"){ if (b.all) return {drafted:0}; const l = get(b.id); l.draft_message = draft(l); return {message:l.draft_message}; }
-  if (p === "/api/save_draft"){ get(b.id).draft_message = b.message; return {ok:true}; }
+  if (p === "/api/draft"){ if (b.all) return {drafted:0}; const l = get(b.id); l.draft_message = draft(l); l.edited = false; return {message:l.draft_message}; }
+  if (p === "/api/save_draft"){ const l = get(b.id); l.draft_message = b.message; l.edited = b.message !== draft(l); return {ok:true}; }
   if (p === "/api/language"){ const l = get(b.id); l.language = b.language; l.draft_message = draft(l); return {message:l.draft_message}; }
   if (p === "/api/status"){ get(b.id).status = b.status; return {ok:true}; }
   if (p === "/api/manual_interest"){ const l = get(b.id); S.enq[l.id] = {contact_name:b.contact_name, needs:b.needs, budget:b.budget, best_time:b.best_time}; l.status = "interested"; alert("interested", l, S.enq[l.id]); return {ok:true}; }
@@ -1045,7 +1058,11 @@ function setHeader(){
   if (TAB === "home"){ $("#title").textContent = "Today"; $("#subtitle").textContent = new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"}); }
   else { const [t,s] = HEAD[TAB] || ["Lead Agent",""]; $("#title").textContent = t; $("#subtitle").textContent = s; }
 }
-function go(tab){
+let BACK_PENDING = false, GO_AFTER_BACK = null;
+function go(tab, fromPop){
+  if (BACK_PENDING && !fromPop){ GO_AFTER_BACK = tab; return; }
+  if (!fromPop && !["login","intro"].includes(tab)){ try { const url = location.pathname + (tab === "home" ? "" : "?tab=" + tab);
+    if (history.state && history.state.tab && history.state.tab !== tab) history.pushState({tab}, "", url); else history.replaceState({tab}, "", url); } catch(e){} }
   TAB = tab;
   $$("section[data-view]").forEach(s => s.classList.toggle("on", s.dataset.view === tab));
   const idx = ["home","find","send","clients"].indexOf(tab);
@@ -1199,7 +1216,7 @@ async function loadHome(){
     else if (s.total) hero = `<div class="hero"><svg class="gl" aria-hidden="true"></svg><div class="k">All sent</div><h2>Waiting for replies. Find more businesses meanwhile?</h2><button class="btn" data-tab="find">Find more →</button></div>`;
     else hero = `<div class="hero"><svg class="gl" aria-hidden="true"></svg><div class="k">Step 1</div><h2>Find businesses with <em>no website</em> near you</h2><button class="btn" data-tab="find">Find businesses →</button></div>`;
     const job = (s.bulk_running || s.campaign_running) ? `<div class="card"><div class="spread"><h3>${s.bulk_running ? "Finding businesses…" : "Sending messages…"}</h3><button class="btn ghost sm" data-tab="${s.bulk_running ? "find" : "send"}">Open</button></div><div class="bar"><i id="jobBar" style="width:5%"></i></div></div>` : "";
-    $("#home").innerHTML = hero + job + `
+    $("#home").innerHTML = hero + job + installCard("home") + `
       ${done < 3 ? `<div class="card"><div class="spread"><h2>Finish setup</h2><span class="muted small">${done}/3</span></div><div class="meter"><i style="width:${done/3*100}%"></i></div>
         ${steps.map(([ok,t,d,act,sec]) => `<div class="step"><span class="check ${ok?"done":""}">${ico("check")}</span><div class="txt"><h3>${t}</h3><div class="muted small">${d}</div></div>${ok ? "" : act === "notify" ? `<button class="btn ghost sm" data-action="enable-notifs">Turn on</button>` : `<button class="btn ghost sm" data-tab="settings" data-open="${sec}">Set up</button>`}</div>`).join("")}</div>` : ""}
       <div class="bento">
@@ -1588,7 +1605,7 @@ async function openLead(id){
     <div class="card"><label for="statusSel" style="margin-top:0">Status</label><select id="statusSel" data-id="${+l.id}">${Object.keys(STATUS).filter(k=>k!=="new").map(s=>`<option value="${s}" ${s===l.status?"selected":""}>${STATUS[s]}</option>`).join("")}</select></div>
   </div>`;
   stagger($("#sheetAnim"));
-  $("#sheet").dataset.id = id; $("#sheet").classList.add("open"); $("#scrim").classList.add("open");
+  $("#sheet").dataset.id = id; $("#sheet").classList.add("open"); $("#scrim").classList.add("open"); sheetShown();
   const c = $("#chat"); if (c) c.scrollTop = c.scrollHeight;
 }
 async function openAlerts(){
@@ -1596,9 +1613,19 @@ async function openAlerts(){
   $("#sheetBody").innerHTML = `<div class="spread"><h2>Activity</h2><button class="iconbtn" data-action="close-sheet" aria-label="Close">${ico("x",20)}</button></div>
     <div class="card anim" id="alAnim" style="margin-top:12px">${al.length ? al.map(a => `<div class="lead" ${a.lead_id?`data-lead="${+a.lead_id}"`:""}><div class="av3d">${ico({interested:"fire",handoff:"clients","follow-up":"chat",system:"bell"}[a.kind]||"bell", 40)}</div><div class="body"><h3>${esc(a.title.replace(/^[^\p{L}\p{N}]+/u,""))}</h3><div class="muted small" style="white-space:pre-wrap">${esc(a.body)}</div><div class="muted small">${esc(a.created_at)}</div></div></div>`).join("") : `<div class="empty"><span class="e">${ico("inbox",24)}</span>Nothing yet.</div>`}</div>`;
   stagger($("#alAnim"));
-  delete $("#sheet").dataset.id; $("#sheet").classList.add("open"); $("#scrim").classList.add("open");
+  delete $("#sheet").dataset.id; $("#sheet").classList.add("open"); $("#scrim").classList.add("open"); sheetShown();
 }
-function closeSheet(refresh = true){ $("#sheet").classList.remove("open"); $("#scrim").classList.remove("open"); delete $("#sheet").dataset.id; if (refresh) refreshCurrent(); }
+function sheetShown(){ document.body.classList.add("sheet-open"); try { if (!(history.state && history.state.sheet)) history.pushState({...(history.state || {tab:TAB}), sheet:1}, ""); } catch(e){} }
+function closeSheet(refresh = true, fromPop = false){
+  const was = $("#sheet").classList.contains("open");
+  $("#sheet").classList.remove("open"); $("#scrim").classList.remove("open"); delete $("#sheet").dataset.id; document.body.classList.remove("sheet-open");
+  if (was && !fromPop && history.state && history.state.sheet){ BACK_PENDING = true; history.back(); setTimeout(() => { if (BACK_PENDING){ BACK_PENDING = false; if (GO_AFTER_BACK){ const t = GO_AFTER_BACK; GO_AFTER_BACK = null; go(t); } } }, 400); }
+  if (refresh) refreshCurrent(); }
+addEventListener("popstate", e => {
+  if (BACK_PENDING){ BACK_PENDING = false; if (GO_AFTER_BACK){ const t = GO_AFTER_BACK; GO_AFTER_BACK = null; go(t); } return; }
+  if ($("#sheet").classList.contains("open")) return closeSheet(true, true);
+  const st = e.state || {}; if (LOGGED_IN && st.tab && st.tab !== TAB) go(st.tab, true);
+});
 function refreshCurrent(){ if (TAB==="home") loadHome(); else if (TAB==="clients") loadClients(); else if (TAB==="send" && SEND_MODE==="quick") renderQuick(true).catch(()=>{}); else if (TAB==="send" && SEND_MODE==="call") renderCall(true).catch(()=>{}); }
 
 /* ================= settings ================= */
@@ -1629,7 +1656,7 @@ async function loadSettings(){
       <details style="margin-top:10px"><summary class="small">Change password</summary><div data-pwform><label>Current password</label><input type="password" id="pwOld" autocomplete="current-password"><label>New password</label><input type="password" id="pwNew" minlength="8" autocomplete="new-password" placeholder="At least 8 characters"><div style="height:10px"></div><button class="btn sm" type="button" data-action="change-pw">Update password</button></div></details></div>`)
     + (admin ? `<div class="card ulist"><h2>Accounts <span class="muted small mono">${admin.users.length}</span></h2><p class="muted small" style="margin:0 0 6px">${admin.allow_signups ? "Anyone with the link can create an account" + (admin.code_required ? " using your invite code." : ".") : "New sign-ups are turned off."} Change this with ALLOW_SIGNUPS / SIGNUP_CODE on the server. Forgot password? Tap Reset link and send it to them.</p>
       ${admin.users.map(u => `<div class="lead"><div class="avatar lt" style="--h:${(u.id*67)%360}">${esc(initials(u.name || u.email))}</div><div class="body"><h3>${esc(u.name || u.email)}</h3><div class="muted small">${esc(u.email)}${u.is_admin ? " · Admin" : ""} · joined ${esc(String(u.created_at||"").slice(0,10))}</div></div><div style="text-align:right"><span class="pill plain">${u.leads} leads</span><br><button class="linkbtn" type="button" data-action="reset-link" data-uid="${u.id}">Reset link</button></div></div><div id="rl-${u.id}"></div>`).join("")}</div>` : "")
-    + `<div class="card"><h3>Look</h3><p class="muted small" style="margin:4px 0 0">Night or day. It changes right away.</p>
+    + installCard("settings") + `<div class="card"><h3>Look</h3><p class="muted small" style="margin:4px 0 0">Night or day. It changes right away.</p>
       <div class="swatches">${PALETTES.map(([k,name,c]) => `<button type="button" class="swatch ${k===cur?"on":""}" data-action="palette" data-p="${k}"><span class="dots">${c.map(x=>`<i style="background:${x}"></i>`).join("")}</span>${name}</button>`).join("")}</div></div>` + SETTINGS_UI.filter(([k]) => !MOCK || !["whatsapp","more"].includes(k)).map(([k,t,d,fields]) => `<details class="card" data-sec="${k}" ${k===OPEN_SECTION?"open":""}><summary>${esc(t)}</summary><p class="muted small" style="margin:6px 0 0">${esc(d)}</p>${fields.map(field).join("")}
       ${k==="notify" ? `<div class="row" style="margin-top:12px"><button class="btn ghost sm" type="button" data-action="test-alert">Send test alert</button>${!MOCK ? `<button class="btn ghost sm" type="button" data-action="enable-notifs">Allow app alerts</button>` : ""}</div>` : ""}
       ${k==="whatsapp" ? `<p class="muted small">Webhook URL for Meta: <code>${esc(origin)}/webhook</code></p>` : ""}
@@ -1638,6 +1665,24 @@ async function loadSettings(){
     + `<button class="btn brand block big" type="submit">Save settings</button><div style="height:20px"></div>`;
   stagger($("#settingsForm")); OPEN_SECTION = "basic";
 }
+
+/* ================= install as an app ================= */
+let INSTALL_EVT = null;
+const STANDALONE = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const IS_IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); INSTALL_EVT = e; if (TAB === "home") loadHome(); });
+addEventListener("appinstalled", () => { INSTALL_EVT = null; store.set("installHide", true); toast("Lead Agent is installed", "ok", "Open it from your home screen"); if (TAB === "home") loadHome(); });
+function installCard(where){
+  if (STANDALONE()) return "";
+  if (where === "home" && (store.get("installHide", false) || (!INSTALL_EVT && !IS_IOS))) return "";
+  const how = INSTALL_EVT ? `<button class="btn brand sm" type="button" data-action="install">${ico("plus",16)} Install</button>`
+    : "";
+  const steps = INSTALL_EVT ? "One tap. It opens full screen, like WhatsApp, with its own icon."
+    : IS_IOS ? "In Safari tap the Share button, then <b>Add to Home Screen</b>."
+    : "In Chrome tap the <b>⋮</b> menu, then <b>Install app</b> or <b>Add to Home screen</b>.";
+  return `<div class="card install"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><span class="lico">${ico("mobile",20)}</span><div style="flex:1"><h3>Install Lead Agent on your phone</h3><p class="muted small" style="margin:4px 0 0">${steps}</p></div>${how}${where === "home" ? `<button class="iconbtn" type="button" data-action="install-hide" aria-label="Hide">${ico("x",18)}</button>` : ""}</div></div>`;
+}
+async function doInstall(){ if (!INSTALL_EVT) return; INSTALL_EVT.prompt(); const r = await INSTALL_EVT.userChoice.catch(() => null); INSTALL_EVT = null; if (r && r.outcome === "accepted") store.set("installHide", true); refreshCurrent(); if (TAB === "settings") loadSettings(); }
 
 /* ================= notifications ================= */
 let LAST_ALERT = store.get("lastAlert", null);
@@ -1724,6 +1769,8 @@ document.addEventListener("click", async ev => {
   if (a === "camp-pause"){ await run(() => api("/api/campaign/pause", {})); return renderCampaign(true); }
   if (a === "test-alert"){ const r = await run(() => api("/api/test_alert", {})); if (r){ toast("Test alert sent → " + r.channels.join(", ")); setTimeout(pollAlerts, 400); } return; }
   if (a === "enable-notifs") return enableNotifs();
+  if (a === "install") return doInstall();
+  if (a === "install-hide"){ store.set("installHide", true); return loadHome(); }
   if (a === "palette"){ setPalette(t.dataset.p); return toast("Look updated "); }
   if (a === "theme"){ setPalette(document.documentElement.dataset.palette === "day" ? "night" : "day"); return; }
   if (a === "change-pw"){ const r = await run(() => api("/api/password", {old:$("#pwOld").value, new:$("#pwNew").value})); if (r){ toast("Password changed. Please log in again."); showLogin(await fetchMe()); } return; }
@@ -1733,7 +1780,7 @@ document.addEventListener("click", async ev => {
     const box = $(`#rl-${t.dataset.uid}`); if (box) box.innerHTML = `<div class="msgbox" style="margin:8px 0 4px;font:12px/1.5 var(--mono);overflow-wrap:anywhere">${esc(r.link)}</div>
       <div class="row"><button class="btn sm" type="button" data-action="copy-text" data-text="${esc(r.link)}">${ico("copy",16)} Copy link</button><span class="muted small">Works once, for ${r.hours} hours. Send it to ${esc(r.email)}.</span></div>`; return; }
   if (a === "copy-text"){ try { await navigator.clipboard.writeText(t.dataset.text); toast("Copied"); } catch(e){ toast("Long-press the link to copy it"); } return; }
-  if (a === "logout"){ await run(() => api("/api/logout", {})); AUTH_MODE = "login"; return showLogin(await fetchMe()); }
+  if (a === "logout"){ await run(() => api("/api/logout", {})); AUTH_MODE = "login"; LAST_ALERT = null; store.set("lastAlert", null); return showLogin(await fetchMe()); }
 });
 async function simulate(id, text){ if (!text || !text.trim()) return; await run(() => api("/api/simulate", {id, text})); await openLead(id); setTimeout(pollAlerts, 300); }
 document.addEventListener("submit", async ev => {
