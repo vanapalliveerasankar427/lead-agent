@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#141415">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://places.googleapis.com https://abepvnyunreausmanvum.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://places.googleapis.com https://abepvnyunreausmanvum.supabase.co https://ntfy.sh; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Lead Agent</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -386,7 +387,7 @@ nav.tabs button.on i{background:linear-gradient(180deg,color-mix(in srgb,var(--c
 .tile .em{width:46px;height:46px;border-radius:15px;display:grid;place-items:center}.tile{border-radius:18px;background:var(--glass),var(--tile)}.tile.on{border-color:color-mix(in srgb,var(--c) 55%,transparent);color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 14%,transparent)}
 
 /* ===== Intro page: "night radar" — Lead Agent's own look ===== */
-html[data-sec=intro] #demoBanner{display:none!important}
+html[data-sec=intro] #demoBanner,html[data-sec=login] #demoBanner{display:none!important}
 .ix{--gold:#e2bd76;padding:8px 0 40px;position:relative;width:min(1120px,calc(100vw - 32px));left:50%;transform:translateX(-50%)}
 .ix-flow{padding:0}
 @media(min-width:900px){.ix h1{font-size:clamp(56px,6vw,86px)}}
@@ -433,6 +434,64 @@ html[data-sec=intro] #demoBanner{display:none!important}
 .ix-card h3{font:400 26px/1.15 "Instrument Serif",serif;margin-top:16px}.ix-card h3 i{color:var(--c-txt)}
 .ix-fine{color:var(--mut);font-size:13px;margin-top:22px}
 @media(prefers-reduced-motion:reduce){.ix-sweep,.ix-pin i,.ix-pin em{animation:none;opacity:1}}
+
+/* ===== own controls: dropdowns, suggestions, search, errors (no browser defaults) ===== */
+@media(min-width:700px){.bento{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.crow .v{flex:1 1 128px}
+*{scrollbar-width:thin;scrollbar-color:var(--tile-3) transparent}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--tile-3);border-radius:10px;border:3px solid transparent;background-clip:padding-box}::-webkit-scrollbar-thumb:hover{background-color:var(--line-2)}
+input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus{-webkit-text-fill-color:var(--ink);caret-color:var(--ink);-webkit-box-shadow:0 0 0 60px var(--tile-2) inset;transition:background-color 9999s}
+input[type=number]{-moz-appearance:textfield}input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
+.sbox{position:relative}
+.sbox>.lic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--ph);pointer-events:none}
+.sbox input{padding-left:42px;padding-right:44px}
+.sbox .sx{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;border-radius:9px;background:var(--tile-3);color:var(--mut);display:grid;place-items:center;cursor:pointer}
+.sbox .sx:hover{color:var(--ink)}.sbox .sx .lic{width:15px;height:15px;stroke-width:2}
+.dd{position:relative;width:100%}
+.dd-native{position:absolute!important;left:0;bottom:0;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;opacity:0;pointer-events:none}
+.dd-btn{font:500 15px/1.3 var(--sans);width:100%;min-height:46px;padding:8px 8px 8px 14px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--tile-2) 80%,transparent);color:var(--ink);display:flex;align-items:center;gap:10px;cursor:pointer;text-align:left;
+  transition:border-color .15s var(--ease),box-shadow .15s var(--ease),background-color .15s var(--ease)}
+.dd-btn:hover{border-color:var(--line-2);background:var(--tile-2)}
+.dd-btn:focus-visible,.dd-btn[aria-expanded=true]{border-color:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 18%,transparent);outline:none}
+.dd-val{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dd-btn.ph .dd-val{color:var(--mut)}
+.dd-ic{width:28px;height:28px;flex:none;border-radius:9px;display:grid;place-items:center;background:var(--tile-3);color:var(--mut);transition:transform .2s var(--ease),color .15s,background-color .15s}
+.dd-ic svg{width:14px;height:14px}
+.dd-btn[aria-expanded=true] .dd-ic{transform:rotate(180deg);color:var(--c-txt);background:var(--accent-soft)}
+.dd.inline{width:auto;flex:none}.dd.inline .dd-btn{min-height:36px;padding:4px 4px 4px 12px;font-size:14px;border-radius:11px;gap:8px}.dd.inline .dd-ic{width:26px;height:26px;border-radius:8px}
+.dd-pop{position:fixed;z-index:130;display:flex;flex-direction:column;min-width:200px;max-height:340px;padding:6px;border-radius:16px;background:var(--sheet);border:1px solid var(--line-2);
+  box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 24px 60px -18px rgba(0,0,0,.65);opacity:0;visibility:hidden;transform:translateY(-6px) scale(.98);transform-origin:50% 0;
+  transition:opacity .14s var(--ease),transform .16s var(--ease),visibility .16s}
+[data-palette=day] .dd-pop{box-shadow:0 24px 60px -24px rgba(20,16,8,.35),0 2px 8px rgba(20,16,8,.06)}
+.dd-pop.up{transform-origin:50% 100%;transform:translateY(6px) scale(.98)}
+.dd-pop.open{opacity:1;visibility:visible;transform:none}
+.dd-head{display:none}
+.dd-search{position:relative;margin:0 0 6px}
+.dd-search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--ph);pointer-events:none}
+.dd-search input{min-height:40px;padding:8px 12px 8px 36px;font-size:15px;border-radius:11px;background:var(--tile-2)}
+.dd-list{list-style:none;margin:0;padding:0;overflow:auto;overscroll-behavior:contain;flex:1}
+.dd-opt{display:flex;align-items:center;gap:10px;min-height:42px;padding:9px 12px;border-radius:10px;font-size:14.5px;color:var(--ink);cursor:pointer;scroll-margin:6px}
+.dd-opt mark{background:none;color:var(--c-txt);font-weight:700}
+.dd-opt.act{background:var(--tile-2)}
+.dd-opt[aria-selected=true]{color:var(--c-txt);font-weight:600}
+.dd-opt .ck{margin-left:auto;width:16px;height:16px;flex:none;opacity:0;color:var(--c-txt)}
+.dd-opt[aria-selected=true] .ck{opacity:1}
+.dd-none{padding:16px 12px;text-align:center;color:var(--mut);font-size:13px}
+.dd-scrim{position:fixed;inset:0;z-index:129;background:rgba(0,0,0,.55);opacity:0;visibility:hidden;transition:opacity .2s var(--ease),visibility .2s}
+.dd-scrim.open{opacity:1;visibility:visible}
+@media(max-width:600px){
+  .dd-pop.sheet{left:8px!important;right:8px!important;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;width:auto!important;max-height:72vh!important;padding:8px 8px 10px;border-radius:24px;transform:translateY(24px);transform-origin:50% 100%;transition:opacity .2s var(--ease),transform .3s var(--ease),visibility .3s}
+  .dd-pop.sheet.open{transform:none}
+  .dd-pop.sheet .dd-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 10px 10px}
+  .dd-pop.sheet .dd-head b{font:700 16px var(--sans);letter-spacing:-.01em}
+  .dd-pop.sheet .dd-opt{min-height:50px;font-size:15.5px;padding:12px 14px}
+}
+.dd-x{width:34px;height:34px;border:0;border-radius:10px;background:var(--tile-2);color:var(--mut);display:grid;place-items:center;cursor:pointer}.dd-x svg{width:16px;height:16px}
+.ferr{display:flex;align-items:center;gap:6px;margin:6px 2px 0;font-size:12.5px;font-weight:500;color:var(--bad);animation:rise .2s var(--ease)}
+.ferr svg{width:14px;height:14px;flex:none}
+input.inv,textarea.inv,.pwm-field.inv{border-color:color-mix(in srgb,var(--bad) 70%,transparent)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--bad) 14%,transparent)!important}
 </style>
 <script>try{document.documentElement.dataset.palette=JSON.parse(localStorage.getItem("la_theme"))||"night"}catch(e){document.documentElement.dataset.palette="night"}</script>
 </head>
@@ -491,7 +550,7 @@ html[data-sec=intro] #demoBanner{display:none!important}
 
   <section data-view="clients">
     <div class="card" style="padding:12px 12px 6px">
-      <input id="leadSearch" type="search" placeholder="Search" aria-label="Search">
+      <div class="sbox"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="leadSearch" type="search" placeholder="Search name, area or type" aria-label="Search clients" autocomplete="off"><button type="button" class="sx hide" id="leadSearchX" aria-label="Clear search"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
       <div class="seg" id="waSeg" style="margin:12px 0 8px;overflow:visible"></div>
       <div class="chips scroll" id="statusChips"></div>
       <div class="chips scroll" id="contactChips" style="margin-top:4px"></div>
@@ -548,7 +607,7 @@ const userOf = () => { const u = SB.sess && SB.sess.user; return u ? {id:u.id, e
 
 const now = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; };
 const fresh = () => ({leads:[], msgs:{}, chat:{}, enq:{}, alerts:[], nextId:1, nextAlert:1, sentToday:0,
-  settings:{OWNER_NAME:"Veera", OWNER_PORTFOLIO:"https://veerasankar.com", OWNER_WHATSAPP:"", DEFAULT_LANGUAGE:"en", PRICE_INFO:"",
+  settings:{OWNER_NAME:"", OWNER_PORTFOLIO:"", OWNER_WHATSAPP:"", DEFAULT_LANGUAGE:"en", PRICE_INFO:"",
     NTFY_TOPIC:"", TELEGRAM_CHAT_ID:"", ALERT_EMAIL:"", SMTP_HOST:"", SMTP_PORT:587, SMTP_USER:"", WHATSAPP_PHONE_NUMBER_ID:"",
     WHATSAPP_TEMPLATE_NAME:"website_offer", WHATSAPP_TEMPLATE_LANG:"en", WHATSAPP_TEMPLATE_PARAMS:2, WHATSAPP_VERIFY_TOKEN:"",
     DAILY_SEND_LIMIT:50, SEND_INTERVAL_SECONDS:40, SEND_HOURS:"10-19", AUTO_PAUSE_STOP_RATE:8, ANTHROPIC_MODEL:"claude-haiku-4-5",
@@ -561,7 +620,10 @@ async function pushNow(){ if (!uid()) return; if (pushing){ pushAgain = true; re
 const save = () => { if (!uid()) return; S.savedAt = Date.now(); ls.set(keyU(), S); clearTimeout(pushT); pushT = setTimeout(pushNow, 1500); };
 async function loadUser(){ S = ls.get(keyU(), null) || fresh();
   try { const remote = await SB.pull(); if (remote && remote.settings && (!S.savedAt || (remote.savedAt || 0) >= S.savedAt)){ S = remote; ls.set(keyU(), S); } else if (S.savedAt) pushNow(); } catch(e){ console.warn("load failed", e.message); }
-  const u = userOf(); if (u && !S.settings.OWNER_NAME) S.settings.OWNER_NAME = u.name; LOADED = true; }
+  const u = userOf();
+  /* old builds gave every new account Veera's name and portfolio: give other people their own */
+  if (u && S.settings.OWNER_NAME === "Veera" && !/veera/i.test(u.name + " " + u.email)){ S.settings.OWNER_NAME = u.name; if (S.settings.OWNER_PORTFOLIO === "https://veerasankar.com") S.settings.OWNER_PORTFOLIO = ""; S.leads.forEach(l => { if (l.status === "drafted") l.draft_message = draft(l); }); }
+  if (u && !S.settings.OWNER_NAME) S.settings.OWNER_NAME = u.name; LOADED = true; }
 const cfg = k => S.settings[k];
 let bulk = {running:false}, camp = {running:false, paused_reason:""}, bulkTimer = null, campTimer = null;
 
@@ -624,13 +686,13 @@ const BEN = {clinic:["ఆన్‌లైన్ అపాయింట్‌మె
   restaurant:["మెనూ, ఫోటోలు, టేబుల్ బుకింగ్, డైరెక్ట్ ఆర్డర్లు (Swiggy/Zomato కమిషన్ లేకుండా)","menu, photos, table booking and direct orders without Swiggy/Zomato commission"],
   default:["మీ సర్వీసులు, ఫోటోలు, లొకేషన్, WhatsApp కాంటాక్ట్ బటన్ ఉన్న ప్రొఫెషనల్ వెబ్‌సైట్","a professional site with your services, photos, location and a WhatsApp contact button"]};
 function draft(l){
-  const te = l.language === "te", b = BEN[kindOf(l)][te?0:1], good = l.rating >= 4 && l.reviews >= 10, me = cfg("OWNER_NAME"), pf = cfg("OWNER_PORTFOLIO");
+  const te = l.language === "te", b = BEN[kindOf(l)][te?0:1], good = l.rating >= 4 && l.reviews >= 10, me = cfg("OWNER_NAME") || "", pf = (cfg("OWNER_PORTFOLIO") || "").trim();
   const comp = good ? (te ? `Google లో మీకు ${l.rating}★ రేటింగ్, ${l.reviews} రివ్యూలు ఉన్నాయి, చాలా బాగుంది! కానీ ` : `You have a great ${l.rating}★ rating with ${l.reviews} reviews on Google, but `) : "";
   const gap = l.website ? (te ? "మీకు సొంత వెబ్‌సైట్ కనిపించలేదు, సోషల్ పేజ్ మాత్రమే ఉంది." : "I noticed you only have a social/listing page, not your own website.")
                         : (te ? "మీకు వెబ్‌సైట్ లేదు అని గమనించాను." : "I noticed you don't have a website yet.");
   return te
-    ? `నమస్తే ${l.name} టీమ్ 🙏\nనా పేరు ${me}, నేను వెబ్‌సైట్లు డిజైన్ చేస్తాను. ${comp}${gap}\n\nమీ కోసం ఒక వెబ్‌సైట్ చేసి ఇవ్వగలను: ${b}.\nనా వర్క్: ${pf}\n\nఆసక్తి ఉంటే "YES" అని రిప్లై ఇవ్వండి, డీటెయిల్స్ పంపుతాను. వద్దు అనుకుంటే "STOP" అని పంపండి, మళ్ళీ మెసేజ్ చేయను.`
-    : `Hello ${l.name} team 🙏\nI'm ${me}, I design websites for local businesses. ${comp}${gap}\n\nI can build one for you with ${b}.\nMy work: ${pf}\n\nReply "YES" if interested and I'll share details. Reply "STOP" and I won't message again.`;
+    ? `నమస్తే ${l.name} టీమ్ 🙏\n${me ? `నా పేరు ${me}, ` : ""}నేను వెబ్‌సైట్లు డిజైన్ చేస్తాను. ${comp}${gap}\n\nమీ కోసం ఒక వెబ్‌సైట్ చేసి ఇవ్వగలను: ${b}.\n${pf ? `నా వర్క్: ${pf}\n` : ""}\nఆసక్తి ఉంటే "YES" అని రిప్లై ఇవ్వండి, డీటెయిల్స్ పంపుతాను. వద్దు అనుకుంటే "STOP" అని పంపండి, మళ్ళీ మెసేజ్ చేయను.`
+    : `Hello ${l.name} team 🙏\n${me ? `I'm ${me}, I` : "I"} design websites for local businesses. ${comp}${gap}\n\nI can build one for you with ${b}.\n${pf ? `My work: ${pf}\n` : ""}\nReply "YES" if interested and I'll share details. Reply "STOP" and I won't message again.`;
 }
 
 /* ---------- reply bot (port of agent.py) ---------- */
@@ -645,10 +707,14 @@ const EN = ["yes","send","details","please","interested","price","how","what","t
 const langOf = (t, fb) => { if (TE.test(t)) return "te"; const w = t.toLowerCase().match(/[a-z]+/g) || []; return (w.some(x => EN.includes(x)) && !w.some(x => ["avunu","sare","kavali","entha","vaddu"].includes(x))) ? "en" : fb; };
 const NEEDS = {clinic:["అపాయింట్‌మెంట్ బుకింగ్, డాక్టర్ వివరాలు, ట్రీట్మెంట్లు, గ్యాలరీ","appointment booking, doctor details, treatments, gallery"],hotel:["రూమ్ ఫోటోలు, ధరలు, ఆన్‌లైన్ బుకింగ్","room photos, tariffs, online booking, location map"],restaurant:["మెనూ, ఫోటోలు, ఆన్‌లైన్ ఆర్డర్","menu, photos, online ordering, table booking"],default:["సర్వీసులు, ఫోటోలు, WhatsApp బటన్","services, photos, contact form, WhatsApp button"]};
 const log = (id, direction, channel, body) => (S.msgs[id] = S.msgs[id] || []).push({direction, channel, body, created_at:now()});
+/* phone alerts: the free ntfy app (ntfy.sh), topic set in Settings → Alerts */
+function ntfy(title, body){ const tp = String(cfg("NTFY_TOPIC") || "").trim().replace(/[^\w-]/g, ""); if (!tp) return false;
+  fetch(`https://ntfy.sh/${tp}?title=${encodeURIComponent(title)}&tags=bell`, {method:"POST", body:String(body || "")}).catch(() => {}); return true; }
 function alert(kind, l, e){
-  const T = {interested:"New interested lead", handoff:"A lead needs your reply", "follow-up":"New message from a lead", system:"ℹLead Agent"}[kind];
+  const T = {interested:"New interested lead", handoff:"A lead needs your reply", "follow-up":"New message from a lead", system:"Lead Agent"}[kind];
   const body = l ? [`${l.name} (${l.category})`, `${l.phone_display}`, ...[["Contact","contact_name"],["Needs","needs"],["Budget","budget"],["Call at","best_time"]].filter(([,k]) => e[k]).map(([lab,k]) => `${lab}: ${e[k]}`)].join("\n") : e.needs;
   S.alerts.unshift({id:S.nextAlert++, kind, title:T, body, lead_id:l ? l.id : null, created_at:now()});
+  if (kind !== "follow-up") ntfy(T, body);
 }
 function handle(l, text, channel){
   log(l.id, "in", channel, text);
@@ -669,7 +735,7 @@ function handle(l, text, channel){
   else if (c.step === "ask_needs"){ d.needs = text.slice(0,300); c.step = "ask_budget"; r = T("సుమారు బడ్జెట్ ఎంత? (5,000 లోపు / 5,000–15,000 / 15,000 పైన / ఇంకా తెలియదు)", "Roughly what budget do you have in mind? (e.g. under ₹5,000 / ₹5,000–15,000 / above ₹15,000 / not sure)"); }
   else if (c.step === "ask_budget"){ d.budget = text.slice(0,100); c.step = "ask_time"; r = T(`${me} గారు మీతో మాట్లాడటానికి ఏ టైమ్ బాగుంటుంది?`, `When is a good time for ${me} to call you? (e.g. tomorrow after 5pm)`); }
   else if (c.step === "ask_time"){ d.best_time = text.slice(0,100); c.step = "done"; l.status = "interested"; S.enq[l.id] = {...d}; alert("interested", l, d);
-    r = T(`సూపర్! మీ డీటెయిల్స్ అందాయి ✅ ${me} గారు ${d.best_time} కి కాల్ చేస్తారు.`, `Perfect, got your details ✅ ${me} will call you ${d.best_time}. Meanwhile, see our work: ${cfg("OWNER_PORTFOLIO")}`); }
+    r = T(`సూపర్! మీ డీటెయిల్స్ అందాయి ✅ ${me} గారు ${d.best_time} కి కాల్ చేస్తారు.`, `Perfect, got your details ✅ ${me} will call you ${d.best_time}. ${cfg("OWNER_PORTFOLIO") ? `Meanwhile, see our work: ${cfg("OWNER_PORTFOLIO")}` : ""}`); }
   else { alert("follow-up", l, {needs:`New message from lead: ${text}`}); if (!d.acked){ d.acked = true; r = T(`మెసేజ్ అందింది 🙏`, `Got it, ${me} will get back to you shortly 🙏`); } }
   if (r) log(l.id, "out", "bot", r);
   return r;
@@ -699,7 +765,7 @@ function stats(){
   const st = ["new","drafted","contacted","replied","interested","not_interested","do_not_contact","won","skipped"], o = {};
   st.forEach(s => o[s] = S.leads.filter(l => l.status === s).length);
   return {...o, total:S.leads.length, sent_today:S.sentToday, daily_limit:+cfg("DAILY_SEND_LIMIT"), whatsapp_api:false, voice:false, places:!!cfg("GOOGLE_PLACES_API_KEY"), ai:false,
-    owner:cfg("OWNER_NAME"), notify:["app", ...(cfg("NTFY_TOPIC") ? ["ntfy"] : [])], send_interval:cfg("SEND_INTERVAL_SECONDS"), bulk_running:!!bulk.running, campaign_running:!!camp.running};
+    owner:cfg("OWNER_NAME"), portfolio:cfg("OWNER_PORTFOLIO"), notify:["app", ...(cfg("NTFY_TOPIC") ? ["ntfy"] : [])], send_interval:cfg("SEND_INTERVAL_SECONDS"), bulk_running:!!bulk.running, campaign_running:!!camp.running};
 }
 function canContact(l){
   if (["do_not_contact","not_interested"].includes(l.status)) throw new Error("This business said no / STOP. Don't contact them again.");
@@ -784,13 +850,13 @@ async function route(p, q, b, post){
         bulk.done++; save();
       }
       if (bulk.running || bulk.done >= bulk.total){ bulk.running = false; bulk.current = ""; bulk.finished_at = now(); bulk.log.push(`${t()}  Finished. Messages written for ${bulk.new_leads} new leads.`);
-        S.alerts.unshift({id:S.nextAlert++, kind:"system", title:"✅ Bulk search finished", body:`${bulk.new_leads} new leads in ${bulk.city} (${bulk.skipped_has_website} skipped: already have a website)`, lead_id:null, created_at:now()}); }
+        S.alerts.unshift({id:S.nextAlert++, kind:"system", title:"Search finished", body:`${bulk.new_leads} new leads in ${bulk.city} (${bulk.skipped_has_website} skipped: already have a website)`, lead_id:null, created_at:now()}); ntfy("Search finished", S.alerts[0].body); }
       save();
     })();
     return {...bulk};
   }
   if (p === "/api/bulk/cancel"){ if (bulk.running){ bulk.running = false; bulk.finished_at = now(); bulk.log.push(`${t()}  Stopped by you.`); } return {ok:true}; }
-  if (p === "/api/campaign/status") return {...camp, log:(camp.log || []).slice(-12), remaining:(camp.queue || []).length, sent_today:S.sentToday, daily_limit:+cfg("DAILY_SEND_LIMIT"), ...quality(), eligible:eligible(q.category, +q.min_score || 0).length, api:true};
+  if (p === "/api/campaign/status") return {...camp, log:(camp.log || []).slice(-12), remaining:(camp.queue || []).length, sent_today:S.sentToday, daily_limit:+cfg("DAILY_SEND_LIMIT"), ...quality(), eligible:eligible(q.category, +q.min_score || 0).length, api:false};
   if (p === "/api/campaign/start") throw new Error("Automatic sending needs the WhatsApp Business API on a server. For now use Quick send: it opens WhatsApp with the message ready, one business at a time.");
   if (p === "/api/campaign/pause"){ camp.running = false; camp.paused_reason = "Paused by you."; return route("/api/campaign/status", {}, {}, false); }
   if (p === "/api/quick/next"){ const e = eligible(q.category, +q.min_score || 0); return e.length ? {lead:{...e[0], ...ci(e[0]), wa_link:waLink(e[0])}, remaining:e.length} : {lead:null, remaining:0}; }
@@ -804,7 +870,7 @@ async function route(p, q, b, post){
   if (p === "/api/manual_interest"){ const l = get(b.id); S.enq[l.id] = {contact_name:b.contact_name, needs:b.needs, budget:b.budget, best_time:b.best_time}; l.status = "interested"; alert("interested", l, S.enq[l.id]); return {ok:true}; }
   if (p === "/api/simulate"){ const l = get(b.id); return {reply:handle(l, b.text, "simulator"), status:l.status}; }
   if (p === "/api/demo") throw new Error("Sample data is turned off. Search real businesses instead.");
-  if (p === "/api/test_alert"){ S.alerts.unshift({id:S.nextAlert++, kind:"system", title:"ℹ️ Lead Agent", body:"Test notification: alerts are working", lead_id:null, created_at:now()}); return {channels:["app"]}; }
+  if (p === "/api/test_alert"){ S.alerts.unshift({id:S.nextAlert++, kind:"system", title:"Lead Agent", body:"Test notification: alerts are working", lead_id:null, created_at:now()}); return {channels:["app", ...(ntfy("Lead Agent", "Test notification: alerts are working") ? ["your phone (ntfy)"] : [])]}; }
   if (p === "/api/call") throw new Error("AI calls need the Lead Agent server with your Vapi keys.");
   if (p === "/api/search") return searchOne(b.category, b.area, b.city || "", Math.max(1, Math.min(60, +b.per_search || 20)));
   throw new Error("This needs the Lead Agent server.");
@@ -981,7 +1047,7 @@ function renderAuth(err){
   $("#auth").innerHTML = `<div class="band"><h1>${head[0]}</h1><div class="sub">${head[1]}</div></div>
     <div class="card">${!setup && canSign ? `<div class="seg"><button type="button" data-auth="login" class="${AUTH_MODE==="login"?"on":""}">Log in</button><button type="button" data-auth="signup" class="${AUTH_MODE==="signup"?"on":""}">Create account</button></div>` : ""}
       <form id="authForm">
-        ${AUTH_MODE === "signup" ? `<label for="aName">Your name</label><input id="aName" name="name" autocomplete="name" placeholder="Veera" value="${esc(keep.name)}">` : ""}
+        ${AUTH_MODE === "signup" ? `<label for="aName">Your name</label><input id="aName" name="name" autocomplete="name" placeholder="e.g. Ravi Kumar" value="${esc(keep.name)}">` : ""}
         <label for="aEmail">Email</label><input id="aEmail" name="email" type="email" autocomplete="email" required value="${esc(keep.email)}" placeholder="${setup && ME.admin_email_required ? "The admin email set on the server" : "you@example.com"}">
         <div class="spread"><label for="aPw">Password</label>${AUTH_MODE === "login" && !setup ? `<button type="button" class="linkbtn" data-auth="forgot">Forgot password?</button>` : ""}</div>
         <input id="aPw" name="password" type="password" minlength="${AUTH_MODE==="signup"?8:1}" autocomplete="${AUTH_MODE==="signup"?"new-password":"current-password"}" required placeholder="${AUTH_MODE==="signup"?"At least 8 characters":""}">
@@ -1094,7 +1160,7 @@ async function loadHome(){
     const s = STATS, messaged = s.contacted + s.replied + s.interested + s.not_interested + s.do_not_contact + (s.won||0);
     const replied = s.replied + s.interested + s.not_interested + s.do_not_contact + (s.won||0);
     const notifOK = (s.notify||[]).length > 1 || (!MOCK && "Notification" in window && Notification.permission === "granted");
-    const steps = [[s.places, "Connect Google", "So the app can find businesses", "settings", "google"], [notifOK, "Turn on alerts", "Get notified when someone is interested", "notify"], [s.whatsapp_api, "Auto-send (optional)", "Connect WhatsApp API for bulk", "settings", "whatsapp"]];
+    const steps = [[s.places, "Connect Google", "So the app can find businesses", "settings", "google"], [!!(s.owner && s.portfolio), "Add your name and work link", "They go into every message you send", "settings", "basic"], [notifOK, "Turn on phone alerts", "Free ntfy app: a buzz when someone is interested", "settings", "notify"]];
     const done = steps.filter(x => x[0]).length;
     const hot = await api("/api/leads?status=interested&limit=5");
     const al = await api("/api/alerts?limit=6");
@@ -1105,7 +1171,7 @@ async function loadHome(){
     else hero = `<div class="hero"><svg class="gl" aria-hidden="true"></svg><div class="k">Step 1</div><h2>Find businesses with <em>no website</em> near you</h2><button class="btn" data-tab="find">Find businesses →</button></div>`;
     const job = (s.bulk_running || s.campaign_running) ? `<div class="card"><div class="spread"><h3>${s.bulk_running ? "Finding businesses…" : "Sending messages…"}</h3><button class="btn ghost sm" data-tab="${s.bulk_running ? "find" : "send"}">Open</button></div><div class="bar"><i id="jobBar" style="width:5%"></i></div></div>` : "";
     $("#home").innerHTML = hero + job + `
-      ${done < 2 ? `<div class="card"><div class="spread"><h2>Finish setup</h2><span class="muted small">${done}/3</span></div><div class="meter"><i style="width:${done/3*100}%"></i></div>
+      ${done < 3 ? `<div class="card"><div class="spread"><h2>Finish setup</h2><span class="muted small">${done}/3</span></div><div class="meter"><i style="width:${done/3*100}%"></i></div>
         ${steps.map(([ok,t,d,act,sec]) => `<div class="step"><span class="check ${ok?"done":""}">${ico("check")}</span><div class="txt"><h3>${t}</h3><div class="muted small">${d}</div></div>${ok ? "" : act === "notify" ? `<button class="btn ghost sm" data-action="enable-notifs">Turn on</button>` : `<button class="btn ghost sm" data-tab="settings" data-open="${sec}">Set up</button>`}</div>`).join("")}</div>` : ""}
       <div class="bento">
         <div class="card stat lime"><div class="lab"><i></i>Found</div><div class="big" data-count="${s.total}" data-from="${PREV.total||0}">0</div><div class="foot">with no website</div></div>
@@ -1133,7 +1199,7 @@ function alertRow(a){
   const ic = ico({interested:"fire",handoff:"clients","follow-up":"chat",system:"bell"}[a.kind] || "bell", 40);
   const time = String(a.created_at||"").slice(11,16);
   return `<div class="lead" ${a.lead_id ? `data-lead="${+a.lead_id}"` : ""} style="cursor:${a.lead_id?"pointer":"default"}"><div class="av3d">${ic}</div>
-    <div class="body"><h3>${esc(a.title.replace(/^\S+\s/,""))}</h3><div class="muted small">${esc(a.body.split("\n")[0])}</div></div><span class="muted small">${esc(time)}</span></div>`;
+    <div class="body"><h3>${esc(a.title.replace(/^[^\p{L}\p{N}]+/u,""))}</h3><div class="muted small">${esc(a.body.split("\n")[0])}</div></div><span class="muted small">${esc(time)}</span></div>`;
 }
 const fmtPhone = p => { p = String(p||"").replace(/\D/g,""); if (p.length === 12 && p.startsWith("91")) p = p.slice(2); return p.length === 10 ? p.slice(0,5) + " " + p.slice(5) : p; };
 const telOf = p => { p = String(p||"").replace(/\D/g,""); if (p.length === 10) p = "91" + p; return "+" + p; };
@@ -1224,8 +1290,8 @@ function renderFindForm(){
       <button class="btn brand block big" data-action="bulk-start">${ico("find",22)} Find businesses</button>
       <p class="muted small" style="text-align:center;margin:10px 0 0">Businesses that already have a website are skipped automatically.</p></div>`;
   else body = `<div class="card"><h2>Search one place</h2><form id="singleForm"><label for="sCat">Business type</label>
-      <input id="sCat" list="catList" placeholder="e.g. dental clinic" required><datalist id="catList">${PRESETS.categories.map(c=>`<option>${esc(c)}</option>`).join("")}</datalist>
-      <label for="sArea">Area</label><input id="sArea" placeholder="e.g. Kukatpally, Hyderabad" required><div style="height:14px"></div><button class="btn brand block big">Search</button></form></div>`;
+      <input id="sCat" placeholder="e.g. dental clinic" required autocomplete="off" data-suggest="${esc(JSON.stringify(PRESETS.categories))}">
+      <label for="sArea">Area</label><input id="sArea" placeholder="e.g. Kukatpally, Hyderabad" required autocomplete="off" data-suggest="${esc(JSON.stringify(Object.entries(PRESETS.cities).flatMap(([c, as]) => as.map(a => `${a}, ${c}`))))}"><div style="height:14px"></div><button class="btn brand block big">Search</button></form></div>`;
   $("#find").innerHTML = seg + `<div class="anim" id="findAnim">${body}
     ${(ME.demo_mode) ? `<div class="card"><div class="spread"><div><h3>Just exploring?</h3><div class="muted small">Add sample businesses to try everything.</div></div><button class="btn ghost sm" data-action="demo">Try it</button></div></div>` : ""}</div>`;
   stagger($("#findAnim")); requestAnimationFrame(() => moveSeg($("#findSeg")));
@@ -1349,12 +1415,12 @@ async function swipe(kind, id, path){
 async function renderCampaign(first){
   const c = await api("/api/campaign/status");
   if (!c.api){
-    $("#send").innerHTML = `<div class="card anim"><div class="empty" style="padding-bottom:6px"><span class="e">${ico("rocket",24)}</span><h2>Let the app send for you</h2></div>
-      <p class="muted">Auto-send uses Meta's official <b>WhatsApp Business API</b>. It sends slowly and safely, and the bot replies for you. Your personal WhatsApp is never used for bulk, because that gets numbers banned.</p>
-      <div class="step"><span class="check">1</span><div class="txt"><h3>Create a WhatsApp Business API account</h3><div class="muted small">developers.facebook.com → add WhatsApp → use a new number</div></div></div>
-      <div class="step"><span class="check">2</span><div class="txt"><h3>Get a message template approved</h3><div class="muted small">Template name <code>website_offer</code> (steps in README)</div></div></div>
-      <div class="step"><span class="check">3</span><div class="txt"><h3>Paste the token in Settings</h3><div class="muted small">About ₹0.86 per message · 250 businesses/day to start</div></div></div>
-      <div style="height:8px"></div><button class="btn brand block" data-tab="settings" data-open="whatsapp">Open Settings</button></div>`;
+    $("#send").innerHTML = `<div class="card anim"><div class="empty" style="padding-bottom:6px"><span class="e">${ico("rocket",24)}</span><h2>Auto-send is coming</h2><span class="pill plain" style="margin-top:6px">Server version</span></div>
+      <p class="muted">Sending hundreds of messages by itself needs Meta's official <b>WhatsApp Business API</b> and a small server that runs all day. Your personal WhatsApp is never used for bulk, because that gets numbers banned.</p>
+      <div class="step"><span class="check done">${ico("check")}</span><div class="txt"><h3>Quick send works today</h3><div class="muted small">One tap opens WhatsApp with the message ready, then tap Sent, next. About 5 seconds a business.</div></div></div>
+      <div class="step"><span class="check done">${ico("check")}</span><div class="txt"><h3>Call list works today</h3><div class="muted small">Landlines and numbers without WhatsApp, with a script and one-tap results.</div></div></div>
+      <div class="step"><span class="check">3</span><div class="txt"><h3>Auto-send and the reply bot</h3><div class="muted small">Arrives with the Lead Agent server. About ₹0.86 per message, sent slowly and safely.</div></div></div>
+      <div style="height:8px"></div><div class="row" style="flex-wrap:nowrap"><button class="btn brand" style="flex:1" data-mode="quick">${ico("chat",16)} Quick send</button><button class="btn" style="flex:1" data-mode="call">${ico("phone",16)} Call list</button></div></div>`;
     return;
   }
   const C = 2 * Math.PI * 50, pct = (c.sent||0) / Math.max(1, c.total||0), room = Math.max(0, c.daily_limit - c.sent_today);
@@ -1410,7 +1476,7 @@ async function loadClients(){
     LAST_LIST = leads;
     const list = $("#leadList");
     list.className = "anim";
-    list.innerHTML = (leads.length ? `<div class="spread" style="margin-bottom:6px"><span class="muted small">${leads.length} businesses</span><button class="btn ghost sm" data-action="copy-list">${ico("copy",16)} Copy numbers</button></div>` + leads.map(leadRow).join("") : `<div class="empty"><span class="e"></span>Nobody here yet.</div>`);
+    list.innerHTML = (leads.length ? `<div class="spread" style="margin-bottom:6px"><span class="muted small">${leads.length} ${leads.length === 1 ? "business" : "businesses"}</span><button class="btn ghost sm" data-action="copy-list">${ico("copy",16)} Copy numbers</button></div>` + leads.map(leadRow).join("") : `<div class="empty"><span class="e">${ico("clients",24)}</span>${$("#leadSearch").value.trim() ? "No one matches that search." : "Nobody here yet."}</div>`);
     stagger(list);
   });
 }
@@ -1476,7 +1542,7 @@ async function openLead(id){
 async function openAlerts(){
   const al = await run(() => api("/api/alerts?limit=50")); if (!al) return;
   $("#sheetBody").innerHTML = `<div class="spread"><h2>Activity</h2><button class="iconbtn" data-action="close-sheet" aria-label="Close">${ico("x",20)}</button></div>
-    <div class="card anim" id="alAnim" style="margin-top:12px">${al.length ? al.map(a => `<div class="lead" ${a.lead_id?`data-lead="${+a.lead_id}"`:""}><div class="av3d">${ico({interested:"fire",handoff:"clients","follow-up":"chat",system:"bell"}[a.kind]||"bell", 40)}</div><div class="body"><h3>${esc(a.title.replace(/^\S+\s/,""))}</h3><div class="muted small" style="white-space:pre-wrap">${esc(a.body)}</div><div class="muted small">${esc(a.created_at)}</div></div></div>`).join("") : `<div class="empty"><span class="e">${ico("inbox",24)}</span>Nothing yet.</div>`}</div>`;
+    <div class="card anim" id="alAnim" style="margin-top:12px">${al.length ? al.map(a => `<div class="lead" ${a.lead_id?`data-lead="${+a.lead_id}"`:""}><div class="av3d">${ico({interested:"fire",handoff:"clients","follow-up":"chat",system:"bell"}[a.kind]||"bell", 40)}</div><div class="body"><h3>${esc(a.title.replace(/^[^\p{L}\p{N}]+/u,""))}</h3><div class="muted small" style="white-space:pre-wrap">${esc(a.body)}</div><div class="muted small">${esc(a.created_at)}</div></div></div>`).join("") : `<div class="empty"><span class="e">${ico("inbox",24)}</span>Nothing yet.</div>`}</div>`;
   stagger($("#alAnim"));
   delete $("#sheet").dataset.id; $("#sheet").classList.add("open"); $("#scrim").classList.add("open");
 }
@@ -1485,8 +1551,8 @@ function refreshCurrent(){ if (TAB==="home") loadHome(); else if (TAB==="clients
 
 /* ================= settings ================= */
 const SETTINGS_UI = [
-  ["basic","About you","Shown in your messages.",[["OWNER_NAME","Your name"],["OWNER_PORTFOLIO","Your website / portfolio link"],["DEFAULT_LANGUAGE","Message language","select:en=English,te=Telugu"]]],
-  ["notify","Alerts on your phone","Easiest: install the free “ntfy” app, subscribe to a secret word like veera-leads-8k2x, and type the same word here.",[["NTFY_TOPIC","ntfy topic","veera-leads-8k2x"]]],
+  ["basic","About you","Shown in your messages.",[["OWNER_NAME","Your name","e.g. Ravi"],["OWNER_PORTFOLIO","Your website / portfolio link","https://your-site.com"],["DEFAULT_LANGUAGE","Message language","select:en=English,te=Telugu"]]],
+  ["notify","Alerts on your phone","Install the free “ntfy” app on your phone, subscribe to a secret word only you know (letters, numbers and dashes), and type the same word here. Your phone buzzes when a business is interested or a search finishes.",[["NTFY_TOPIC","ntfy topic","e.g. my-leads-8k2x"]]],
   ["google","Google (to find businesses)","Google Cloud → enable “Places API (New)” → create an API key.",[["GOOGLE_PLACES_API_KEY","Google API key","secret"]]],
   ["whatsapp","WhatsApp API (for auto-send)","Only needed for Auto-send and automatic bot replies.",[["WHATSAPP_TOKEN","Access token","secret"],["WHATSAPP_PHONE_NUMBER_ID","Phone number ID"],["WHATSAPP_TEMPLATE_NAME","Template name"],["WHATSAPP_TEMPLATE_LANG","Template language","en"],["WHATSAPP_TEMPLATE_PARAMS","Template variables (1 or 2)"],["WHATSAPP_VERIFY_TOKEN","Webhook verify token"],["WHATSAPP_APP_SECRET","App secret","secret"]]],
   ["limits","Safety limits","Keep these low for the first weeks.",[["DAILY_SEND_LIMIT","Max new messages per day"],["SEND_INTERVAL_SECONDS","Seconds between auto-sends"],["SEND_HOURS","Sending hours (24h)","10-19"],["AUTO_PAUSE_STOP_RATE","Pause if STOP % above"],["PRICE_INFO","Starting price the bot may mention (optional)","₹6,000"]]],
@@ -1501,7 +1567,7 @@ async function loadSettings(){
   const field = ([key,label,hint]) => {
     const v = s[key], id = "set_" + key;
     if (hint && hint.startsWith("select:")) return `<label for="${id}">${esc(label)}</label><select id="${id}" name="${key}">${hint.slice(7).split(",").map(o => o.split("=")).map(([val,t]) => `<option value="${val}" ${v===val?"selected":""}>${t}</option>`).join("")}</select>`;
-    if (hint === "secret") return `<label for="${id}">${esc(label)} ${v && v.set ? "<span style='color:var(--brand-ink)'>● saved</span>" : ""}</label><input id="${id}" name="${key}" type="password" autocomplete="off" placeholder="${v && v.set ? "Saved. Type to replace" : "Paste here"}">`;
+    if (hint === "secret") return `<label for="${id}">${esc(label)} ${v && v.set ? "<span class='pill plain' style='color:var(--up);margin-left:6px;padding:2px 8px'>Saved</span>" : ""}</label><input id="${id}" name="${key}" type="password" autocomplete="off" placeholder="${v && v.set ? "Saved. Type to replace" : "Paste here"}">`;
     return `<label for="${id}">${esc(label)}</label><input id="${id}" name="${key}" value="${esc(v)}" placeholder="${esc(hint||"")}">`;
   };
   const cur = document.documentElement.dataset.palette;
@@ -1512,10 +1578,11 @@ async function loadSettings(){
     + (admin ? `<div class="card ulist"><h2>Accounts <span class="muted small mono">${admin.users.length}</span></h2><p class="muted small" style="margin:0 0 6px">${admin.allow_signups ? "Anyone with the link can create an account" + (admin.code_required ? " using your invite code." : ".") : "New sign-ups are turned off."} Change this with ALLOW_SIGNUPS / SIGNUP_CODE on the server. Forgot password? Tap Reset link and send it to them.</p>
       ${admin.users.map(u => `<div class="lead"><div class="avatar lt" style="--h:${(u.id*67)%360}">${esc(initials(u.name || u.email))}</div><div class="body"><h3>${esc(u.name || u.email)}</h3><div class="muted small">${esc(u.email)}${u.is_admin ? " · Admin" : ""} · joined ${esc(String(u.created_at||"").slice(0,10))}</div></div><div style="text-align:right"><span class="pill plain">${u.leads} leads</span><br><button class="linkbtn" type="button" data-action="reset-link" data-uid="${u.id}">Reset link</button></div></div><div id="rl-${u.id}"></div>`).join("")}</div>` : "")
     + `<div class="card"><h3>Look</h3><p class="muted small" style="margin:4px 0 0">Night or day. It changes right away.</p>
-      <div class="swatches">${PALETTES.map(([k,name,c]) => `<button type="button" class="swatch ${k===cur?"on":""}" data-action="palette" data-p="${k}"><span class="dots">${c.map(x=>`<i style="background:${x}"></i>`).join("")}</span>${name}</button>`).join("")}</div></div>` + SETTINGS_UI.map(([k,t,d,fields]) => `<details class="card" data-sec="${k}" ${k===OPEN_SECTION?"open":""}><summary>${esc(t)}</summary><p class="muted small" style="margin:6px 0 0">${esc(d)}</p>${fields.map(field).join("")}
+      <div class="swatches">${PALETTES.map(([k,name,c]) => `<button type="button" class="swatch ${k===cur?"on":""}" data-action="palette" data-p="${k}"><span class="dots">${c.map(x=>`<i style="background:${x}"></i>`).join("")}</span>${name}</button>`).join("")}</div></div>` + SETTINGS_UI.filter(([k]) => !MOCK || !["whatsapp","more"].includes(k)).map(([k,t,d,fields]) => `<details class="card" data-sec="${k}" ${k===OPEN_SECTION?"open":""}><summary>${esc(t)}</summary><p class="muted small" style="margin:6px 0 0">${esc(d)}</p>${fields.map(field).join("")}
       ${k==="notify" ? `<div class="row" style="margin-top:12px"><button class="btn ghost sm" type="button" data-action="test-alert">Send test alert</button>${!MOCK ? `<button class="btn ghost sm" type="button" data-action="enable-notifs">Allow app alerts</button>` : ""}</div>` : ""}
       ${k==="whatsapp" ? `<p class="muted small">Webhook URL for Meta: <code>${esc(origin)}/webhook</code></p>` : ""}
       ${k==="more" ? `<p class="muted small">Vapi webhook: <code>${esc(origin)}/voice/webhook</code></p>` : ""}</details>`).join("")
+    + (MOCK ? `<div class="card"><div class="spread"><h3>Coming with the server version</h3><span class="pill plain">Later</span></div><p class="muted small" style="margin:6px 0 0">Auto-send through the WhatsApp Business API, the automatic reply bot, AI calls, and Telegram or email alerts need a server that runs all day. Everything else works now.</p></div>` : "")
     + `<button class="btn brand block big" type="submit">Save settings</button><div style="height:20px"></div>`;
   stagger($("#settingsForm")); OPEN_SECTION = "basic";
 }
@@ -1540,7 +1607,7 @@ async function pollAlerts(){
   if (TAB === "home") loadHome(); else loadStats().catch(()=>{});
 }
 async function enableNotifs(){
-  if (MOCK || !("Notification" in window)) return toast("Use the ntfy app for phone alerts", "info", "Settings → Alerts");
+  if (MOCK || !("Notification" in window)){ OPEN_SECTION = "notify"; return go("settings"); }
   const p = await Notification.requestPermission();
   toast(p === "granted" ? "Alerts are on" : "Alerts are blocked", p === "granted" ? "ok" : "warn", p === "granted" ? "" : "Allow them in your browser settings");
   if (TAB === "home") loadHome();
@@ -1598,7 +1665,7 @@ document.addEventListener("click", async ev => {
   if (a === "call-res"){ const c = $("#scard"); if (c){ c.classList.add(t.dataset.res === "not_interested" ? "out" : "skip"); await new Promise(r => setTimeout(r, REDUCED ? 0 : 380)); }
     await run(() => api("/api/call_result", {id, result:t.dataset.res})); toast({not_interested:"Noted. Next call ",no_answer:"No answer. It comes back later",callback:"OK, it comes back later"}[t.dataset.res]); return renderCall(false); }
   if (a === "copy-list"){ const txt = LAST_LIST.map(l => [l.name, l.phone_display || fmtPhone(l.phone) || "-", l.phone_type === "mobile" ? "mobile" : l.phone_type === "landline" ? "landline" : "no phone", l.email || "", l.area || ""].filter((x,i)=>i<3||x).join(" | ")).join("\n");
-    return navigator.clipboard.writeText(txt).then(() => toast(`Copied ${LAST_LIST.length} contacts `), () => toast("Couldn't copy here. Use Export on your own server.")); }
+    return navigator.clipboard.writeText(txt).then(() => toast(`Copied ${LAST_LIST.length} contacts `), () => toast("Couldn't copy here", "error", "Your browser blocked the clipboard. Try again from the app's own link.")); }
   if (a === "quick-skip") return swipe("skip", id, "/api/skip");
   if (a === "camp-start"){ const n = +$("#campLimit").value || 0; if (await run(() => api("/api/campaign/start", {limit:n}))) toast("Auto-send started", "ok", "Messages go out one by one in sending hours"); return renderCampaign(true); }
   if (a === "camp-pause"){ await run(() => api("/api/campaign/pause", {})); return renderCampaign(true); }
@@ -1656,7 +1723,8 @@ document.addEventListener("change", async ev => {
   if (t.id === "langSel"){ const r = await run(() => api("/api/language", {id:+$("#sheet").dataset.id, language:t.value})); if (r) $("#draftTxt").value = r.message; }
   if (t.id === "statusSel"){ await run(() => api("/api/status", {id:+t.dataset.id, status:t.value})); toast("Status updated "); if (t.value === "won") confetti(); }
 });
-$("#leadSearch").addEventListener("input", () => { clearTimeout(SEARCH_T); SEARCH_T = setTimeout(loadClients, 250); });
+$("#leadSearch").addEventListener("input", () => { $("#leadSearchX").classList.toggle("hide", !$("#leadSearch").value); clearTimeout(SEARCH_T); SEARCH_T = setTimeout(loadClients, 250); });
+$("#leadSearchX").addEventListener("click", () => { $("#leadSearch").value = ""; $("#leadSearchX").classList.add("hide"); $("#leadSearch").focus(); loadClients(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#sheet").classList.contains("open")) closeSheet(); });
 addEventListener("resize", () => moveSeg($("#sendSeg")));
 
@@ -1671,6 +1739,7 @@ async function boot(){
   setPalette(store.get("theme","night"));
   guilloche($("#pageBand svg.gl"));
   if (MOCK && MOCK.banner){ const b = $("#demoBanner"); b.innerHTML = MOCK.banner; b.classList.remove("hide"); }
+  if (MOCK && "serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
   if (!MOCK && "serviceWorker" in navigator){
     navigator.serviceWorker.register("/sw.js").then(r => SWREG = r).catch(() => {});
     navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.open) handleUrl(new URL(e.data.open, location.href)); });
@@ -1881,7 +1950,7 @@ form button[data-pwm-gate]:disabled{opacity:.5;cursor:not-allowed;filter:saturat
   }
   function enhance(inp){
     if (inp.dataset.pwm) return; inp.dataset.pwm = "1";
-    const form = inp.form || inp.closest("[data-pwform]") || inp.parentNode;
+    const form = inp.closest("[data-pwform]") || inp.form || inp.parentNode; // the change-password box sits inside the settings form: never lock Save settings
     // hide an existing show/hide button next to the field
     const row = inp.closest(".inrow"); if (row) row.querySelectorAll("button").forEach(b => b.style.display = "none");
     const field = document.createElement("div"); field.className = "pwm-field";
@@ -1934,6 +2003,156 @@ form button[data-pwm-gate]:disabled{opacity:.5;cursor:not-allowed;filter:saturat
 })();
 </script>
 <!-- /password strength meter -->
+<!-- own dropdowns, suggestion lists and form checks -->
+<script>
+(() => {
+  const SV = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+  const CHEV = `<svg ${SV}><path d="m6 9 6 6 6-6"/></svg>`, TICK = `<svg class="ck" ${SV}><path d="M20 6 9 17l-5-5"/></svg>`,
+    SRCH = `<svg ${SV}><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`, X = `<svg ${SV}><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
+    WARN = `<svg ${SV}><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>`;
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const small = () => matchMedia("(max-width:600px)").matches;
+  let pop, scrim, cur = null, n = 0;
+  function ensure(){
+    if (pop) return;
+    scrim = document.createElement("div"); scrim.className = "dd-scrim";
+    pop = document.createElement("div"); pop.className = "dd-pop";
+    document.body.append(scrim, pop);
+    scrim.addEventListener("click", () => close());
+    pop.addEventListener("mousedown", e => { if (!e.target.closest("input")) e.preventDefault(); });
+    pop.addEventListener("click", e => { if (e.target.closest(".dd-x")) return close();
+      const o = e.target.closest(".dd-opt"); if (o && cur) pick(cur.shown[+o.dataset.i]); });
+    pop.addEventListener("mousemove", e => { const o = e.target.closest(".dd-opt"); if (o && cur && cur.act !== +o.dataset.i){ cur.act = +o.dataset.i; mark(); } });
+  }
+  function hi(t, q){ if (!q) return esc(t); const i = t.toLowerCase().indexOf(q); return i < 0 ? esc(t) : esc(t.slice(0, i)) + "<mark>" + esc(t.slice(i, i + q.length)) + "</mark>" + esc(t.slice(i + q.length)); }
+  function paint(){
+    const q = cur.q.trim().toLowerCase();
+    cur.shown = cur.items.filter(i => !q || i.t.toLowerCase().includes(q));
+    if (cur.act >= cur.shown.length) cur.act = cur.shown.length ? 0 : -1;
+    pop.querySelector(".dd-list").innerHTML = cur.shown.length
+      ? cur.shown.map((i, k) => `<li class="dd-opt${k === cur.act ? " act" : ""}" role="option" id="ddo-${k}" data-i="${k}" aria-selected="${i.v === cur.value}">${hi(i.t, q)}${cur.mode === "select" ? TICK : ""}</li>`).join("")
+      : `<li class="dd-none">Nothing matches “${esc(cur.q.trim())}”</li>`;
+    mark();
+  }
+  function mark(){ pop.querySelectorAll(".dd-opt").forEach(o => o.classList.toggle("act", +o.dataset.i === cur.act));
+    const a = pop.querySelector(".dd-opt.act"); if (a){ a.scrollIntoView({block:"nearest"}); cur.anchor.setAttribute("aria-activedescendant", a.id); } else cur.anchor.removeAttribute("aria-activedescendant"); }
+  function place(){
+    if (!cur || pop.classList.contains("sheet")) return;
+    const r = cur.anchor.getBoundingClientRect(), navH = (document.getElementById("tabs")?.offsetHeight || 0) + 20;
+    const w = Math.min(innerWidth - 16, Math.max(r.width, 220)), left = Math.min(Math.max(8, r.left), innerWidth - w - 8);
+    const below = innerHeight - r.bottom - navH, above = r.top - 70, up = below < 220 && above > below;
+    pop.classList.toggle("up", up);
+    Object.assign(pop.style, {left:left + "px", width:w + "px", maxHeight:Math.max(160, Math.min(340, (up ? above : below) - 10)) + "px",
+      top:up ? "auto" : (r.bottom + 6) + "px", bottom:up ? (innerHeight - r.top + 6) + "px" : "auto"});
+  }
+  function open(cfg){
+    ensure();
+    if (cur && cur.anchor === cfg.anchor && cfg.mode === "suggest"){ cur.items = cfg.items; cur.q = ""; cur.act = -1; paint(); place(); return; }
+    close(true);
+    const sheet = cfg.mode === "select" && small();
+    cur = {...cfg, q:"", act:cfg.mode === "select" ? Math.max(0, cfg.items.findIndex(i => i.v === cfg.value)) : -1};
+    pop.className = "dd-pop" + (sheet ? " sheet" : ""); pop.removeAttribute("style");
+    const search = cfg.mode === "select" && cfg.items.length > 8;
+    pop.innerHTML = (sheet ? `<div class="dd-head"><b>${esc(cfg.title || "Choose one")}</b><button type="button" class="dd-x" aria-label="Close">${X}</button></div>` : "")
+      + (search ? `<div class="dd-search">${SRCH}<input type="text" placeholder="Search ${cfg.items.length} options" aria-label="Search options" autocomplete="off" spellcheck="false"></div>` : "")
+      + `<ul class="dd-list" role="listbox" id="dd-list" aria-label="${esc(cfg.title || "Options")}"></ul>`;
+    paint(); place();
+    cfg.anchor.setAttribute("aria-expanded", "true"); cfg.anchor.setAttribute("aria-controls", "dd-list");
+    const si = pop.querySelector(".dd-search input");
+    if (si){ si.addEventListener("input", () => { if (!cur) return; cur.q = si.value; cur.act = 0; paint(); }); si.addEventListener("keydown", keys); if (!sheet) setTimeout(() => si.focus(), 0); }
+    requestAnimationFrame(() => { pop.classList.add("open"); if (sheet) scrim.classList.add("open"); });
+  }
+  function close(quiet){
+    if (!cur) return; const c = cur; cur = null;
+    pop.classList.remove("open"); scrim.classList.remove("open");
+    c.anchor.setAttribute("aria-expanded", "false"); c.anchor.removeAttribute("aria-activedescendant");
+    if (!quiet && c.mode === "select" && document.contains(c.anchor) && !small()) c.anchor.focus({preventScroll:true});
+  }
+  function pick(it){ if (!cur || !it) return; const c = cur; close(); c.onPick(it.v); }
+  function keys(e){
+    if (!cur) return;
+    const k = e.key, len = cur.shown.length;
+    if (k === "ArrowDown" || k === "ArrowUp"){ e.preventDefault(); if (!len) return; cur.act = k === "ArrowDown" ? (cur.act + 1) % len : (cur.act <= 0 ? len - 1 : cur.act - 1); mark(); }
+    else if (k === "Home" && cur.mode === "select"){ e.preventDefault(); cur.act = 0; mark(); }
+    else if (k === "End" && cur.mode === "select"){ e.preventDefault(); cur.act = len - 1; mark(); }
+    else if (k === "Enter"){ if (cur.act >= 0 && cur.shown[cur.act]){ e.preventDefault(); pick(cur.shown[cur.act]); } }
+    else if (k === "Escape"){ e.preventDefault(); e.stopPropagation(); close(); }
+    else if (k === "Tab") close(true);
+    else if (cur.mode === "select" && k.length === 1 && !e.target.closest(".dd-search") && /\S/.test(k)){
+      const i = cur.shown.findIndex(o => o.t.toLowerCase().startsWith(k.toLowerCase())); if (i >= 0){ cur.act = i; mark(); } }
+  }
+  /* <select> → button + list in the app's own style. The real select stays hidden in the form, so values and change events work as before. */
+  function enhanceSelect(s){
+    if (s.dataset.dd || s.multiple) return; s.dataset.dd = "1";
+    const w = document.createElement("div"); w.className = "dd" + (s.style.width === "auto" ? " inline" : "");
+    if (s.style.margin) w.style.margin = s.style.margin;
+    s.parentNode.insertBefore(w, s); w.appendChild(s);
+    s.classList.add("dd-native"); s.tabIndex = -1; s.setAttribute("aria-hidden", "true");
+    const b = document.createElement("button"); b.type = "button"; b.className = "dd-btn"; b.id = (s.id || "dd" + (++n)) + "-btn";
+    b.setAttribute("aria-haspopup", "listbox"); b.setAttribute("aria-expanded", "false");
+    const lab = s.id ? document.querySelector(`label[for="${CSS.escape(s.id)}"]`) : null; if (lab) lab.htmlFor = b.id;
+    const title = s.getAttribute("aria-label") || (lab ? lab.textContent.trim() : "") || "Choose one";
+    w.appendChild(b);
+    const render = () => { const o = s.options[s.selectedIndex]; const ph = !o || o.value === "";
+      b.classList.toggle("ph", ph); b.setAttribute("aria-label", `${title}: ${o ? o.text : ""}`);
+      b.innerHTML = `<span class="dd-val">${esc(o ? o.text : "")}</span><span class="dd-ic">${CHEV}</span>`; };
+    render(); s.addEventListener("change", render);
+    const show = () => open({mode:"select", anchor:b, title, value:s.value,
+      items:[...s.options].filter(o => !o.disabled && o.value !== "").map(o => ({v:o.value, t:o.text})),
+      onPick:v => { if (s.value === v) return; s.value = v; render(); s.dispatchEvent(new Event("change", {bubbles:true})); }});
+    b.addEventListener("click", () => cur && cur.anchor === b ? close() : show());
+    b.addEventListener("keydown", e => { if (cur && cur.anchor === b) return keys(e); if (["ArrowDown","ArrowUp"].includes(e.key)){ e.preventDefault(); show(); } });
+  }
+  /* text box with the app's own suggestion list (replaces the browser's datalist) */
+  function enhanceSuggest(inp){
+    if (inp.dataset.ddS) return; inp.dataset.ddS = "1";
+    let list = []; try { list = JSON.parse(inp.dataset.suggest || "[]"); } catch(e){}
+    inp.removeAttribute("list"); inp.setAttribute("autocomplete", "off"); inp.setAttribute("role", "combobox"); inp.setAttribute("aria-autocomplete", "list"); inp.setAttribute("aria-expanded", "false");
+    const show = () => { const q = inp.value.trim().toLowerCase();
+      const items = list.filter(x => x.toLowerCase() !== q && (!q || x.toLowerCase().includes(q))).sort((a, b) => q ? (b.toLowerCase().startsWith(q) - a.toLowerCase().startsWith(q)) : 0).slice(0, 8).map(x => ({v:x, t:x}));
+      if (!items.length) return cur && cur.anchor === inp && close(true);
+      open({mode:"suggest", anchor:inp, items, onPick:v => { inp.value = v; inp.dispatchEvent(new Event("input", {bubbles:true})); }});
+      if (cur){ cur.q = inp.value; paint(); } };
+    inp.addEventListener("focus", () => { if (!inp.classList.contains("inv")) show(); }); inp.addEventListener("input", e => { if (e.isTrusted) show(); });
+    inp.addEventListener("keydown", e => { if (cur && cur.anchor === inp) keys(e); else if (e.key === "ArrowDown") show(); });
+    inp.addEventListener("blur", () => setTimeout(() => { if (cur && cur.anchor === inp && document.activeElement !== inp) close(true); }, 120));
+  }
+  const outside = e => { if (cur && !pop.contains(e.target) && !cur.anchor.contains(e.target) && e.target !== scrim) close(true); };
+  document.addEventListener("pointerdown", outside, true); document.addEventListener("click", outside, true);
+  addEventListener("scroll", () => { if (cur) place(); }, true);
+  addEventListener("resize", () => { if (cur) place(); });
+  /* form checks in the app's style instead of the browser's bubbles */
+  function msg(el){ const v = el.validity;
+    if (v.valueMissing) return el.type === "email" ? "Enter your email" : el.type === "password" ? "Enter your password" : "Please fill this in";
+    if (v.typeMismatch && el.type === "email") return "That email doesn't look right, e.g. name@example.com";
+    if (v.tooShort) return `Use at least ${el.minLength} characters (now ${el.value.length})`;
+    if (v.rangeUnderflow) return `Use ${el.min} or more`; if (v.patternMismatch) return "Numbers only";
+    return "Please check this"; }
+  function clearErr(el){ el.classList.remove("inv"); el.removeAttribute("aria-invalid"); const h = el.closest(".pwm-field"); if (h) h.classList.remove("inv");
+    const id = el.getAttribute("aria-describedby"); if (id && id.startsWith("fe-")){ document.getElementById(id)?.remove(); el.removeAttribute("aria-describedby"); } }
+  document.addEventListener("submit", e => {
+    const f = e.target; if (!(f instanceof HTMLFormElement)) return;
+    const bad = [...f.elements].filter(el => el.willValidate && !el.checkValidity());
+    [...f.elements].forEach(el => el.classList && clearErr(el));
+    if (!bad.length) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    bad.forEach(el => { const host = el.closest(".pwm-field") || el; el.classList.add("inv"); host.classList.add("inv"); el.setAttribute("aria-invalid", "true");
+      const d = document.createElement("div"); d.className = "ferr"; d.id = "fe-" + (++n); d.innerHTML = WARN + `<span>${esc(msg(el))}</span>`; host.after(d); el.setAttribute("aria-describedby", d.id);
+      el.addEventListener("input", () => clearErr(el), {once:true}); });
+    bad[0].focus();
+  }, true);
+  const scan = root => { if (!root || !root.querySelectorAll) return;
+    if (root.matches && root.matches("form")) root.noValidate = true;
+    root.querySelectorAll("form").forEach(f => f.noValidate = true);
+    if (root.matches && root.matches("select")) enhanceSelect(root);
+    root.querySelectorAll("select").forEach(enhanceSelect);
+    root.querySelectorAll("input[data-suggest]").forEach(enhanceSuggest); };
+  new MutationObserver(ms => { ms.forEach(m => m.addedNodes.forEach(x => x.nodeType === 1 && scan(x))); if (cur && !document.contains(cur.anchor)) close(true); })
+    .observe(document.body, {childList:true, subtree:true});
+  scan(document);
+})();
+</script>
+
 
 
 </body>
