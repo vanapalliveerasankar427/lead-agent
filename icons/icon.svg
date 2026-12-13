@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#23201a"/><stop offset="1" stop-color="#0e0d0c"/></linearGradient>
+<radialGradient id="glow" cx="0.5" cy="0.38" r="0.6"><stop offset="0" stop-color="#e2bd76" stop-opacity=".32"/><stop offset="1" stop-color="#e2bd76" stop-opacity="0"/></radialGradient>
+<linearGradient id="gold" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#fbe7b2"/><stop offset=".45" stop-color="#e2bd76"/><stop offset="1" stop-color="#a87a2c"/></linearGradient>
+</defs>
+<rect width="512" height="512" fill="url(#bg)"/><rect width="512" height="512" fill="url(#glow)"/>
+<path d="M256 86C174 86 112 148 112 228c0 96 108 182 132 201a19 19 0 0 0 24 0c24-19 132-105 132-201C400 148 338 86 256 86Z" fill="url(#gold)"/>
+<path d="M256 86C174 86 112 148 112 228c0 6 .4 12 1.2 18C120 160 182 104 256 104s136 56 142.8 142c.8-6 1.2-12 1.2-18C400 148 338 86 256 86Z" fill="#fff" opacity=".35"/>
+<path d="M196 178h120a26 26 0 0 1 26 26v52a26 26 0 0 1-26 26h-62l-40 32v-32h-18a26 26 0 0 1-26-26v-52a26 26 0 0 1 26-26Z" fill="#17150f"/>
+<circle cx="218" cy="230" r="13" fill="#f6dc9f"/><circle cx="256" cy="230" r="13" fill="#f6dc9f"/><circle cx="294" cy="230" r="13" fill="#f6dc9f"/>
+</svg>

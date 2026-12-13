@@ -7,7 +7,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://places.googleapis.com https://abepvnyunreausmanvum.supabase.co https://ntfy.sh; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Lead Agent">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -337,7 +338,7 @@ html{--sans:"Plus Jakarta Sans",Figtree,system-ui,-apple-system,"Segoe UI",Robot
 body{background:radial-gradient(1200px 520px at 85% -120px,color-mix(in srgb,var(--c) 13%,transparent),transparent 65%),radial-gradient(800px 420px at -10% 10%,rgba(120,140,255,.06),transparent 60%),var(--bg);background-attachment:fixed;letter-spacing:-.005em}
 header.top{background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:saturate(160%) blur(18px);-webkit-backdrop-filter:saturate(160%) blur(18px)}
 .logo b{font:800 18px/1 var(--sans);letter-spacing:-.02em}
-.logo .mark{width:26px;height:26px;padding:4px;border-radius:9px;color:#1a1407;background:linear-gradient(145deg,#f6dc9f,#c99a45);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 14px -6px rgba(226,189,118,.7)}
+.logo .mark{width:30px;height:30px;flex:none;border-radius:9px;box-shadow:0 0 0 1px rgba(226,189,118,.25),0 6px 14px -6px rgba(226,189,118,.6)}
 .band h1{font:800 32px/1.08 var(--sans);letter-spacing:-.035em}
 h2{font-weight:700;letter-spacing:-.02em}h3{font-weight:600}
 .card,.hero{border-radius:var(--r);background:var(--glass),var(--tile);box-shadow:var(--shadow);border-color:var(--line)}
@@ -523,7 +524,7 @@ body.sheet-open{overflow:hidden}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12b48f"/><stop offset="1" stop-color="#5fd9b8"/></linearGradient></defs></svg>
 
 <header class="top" id="topbar"><div class="tbar">
-  <a class="logo" href="#" data-tab="home"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg><b>Lead Agent</b></a>
+  <a class="logo" href="#" data-tab="home"><svg class="mark" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lmG" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#fbe7b2"/><stop offset=".45" stop-color="#e2bd76"/><stop offset="1" stop-color="#a87a2c"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="#1c1a16"/><path d="M256 86C174 86 112 148 112 228c0 96 108 182 132 201a19 19 0 0 0 24 0c24-19 132-105 132-201C400 148 338 86 256 86Z" fill="url(#lmG)"/><path d="M196 178h120a26 26 0 0 1 26 26v52a26 26 0 0 1-26 26h-62l-40 32v-32h-18a26 26 0 0 1-26-26v-52a26 26 0 0 1 26-26Z" fill="#17150f"/><circle cx="218" cy="230" r="13" fill="#f6dc9f"/><circle cx="256" cy="230" r="13" fill="#f6dc9f"/><circle cx="294" cy="230" r="13" fill="#f6dc9f"/></svg><b>Lead Agent</b></a>
   <button class="iconbtn" data-action="theme" aria-label="Switch light or dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
   <button class="iconbtn" data-action="alerts" aria-label="Alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="badge" id="bellBadge"></span></button>
   <button class="iconbtn" data-tab="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
