@@ -1066,9 +1066,8 @@ function otpTimer(){
 async function sendOtp(email){
   const r = await api("/api/forgot", {email});
   if (r.sent === false){ ME.reset_email = false; FORGOT_SENT = null; return renderAuth(); }
-  FORGOT_SENT = email; OTP_DIGITS = r.digits || 6; OTP_LEFT = r.resend_in || 60;
-  renderAuth();
-  if (r.demo_code) toast("Demo code: " + r.demo_code, "info", "In the real app this comes by email");
+  FORGOT_SENT = null; AUTH_MODE = "login"; renderAuth();
+  toast("Reset link sent", "ok", "Open the link in the email on this device to choose a new password. Check Spam too");
 }
 function renderReset(err){
   $("#auth").innerHTML = `<div class="band"><h1>Choose a new password</h1><div class="sub">${RESET_EMAIL ? `For ${esc(RESET_EMAIL)}` : "Checking your link…"}</div></div>
