@@ -492,6 +492,21 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 .ferr{display:flex;align-items:center;gap:6px;margin:6px 2px 0;font-size:12.5px;font-weight:500;color:var(--bad);animation:rise .2s var(--ease)}
 .ferr svg{width:14px;height:14px;flex:none}
 input.inv,textarea.inv,.pwm-field.inv{border-color:color-mix(in srgb,var(--bad) 70%,transparent)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--bad) 14%,transparent)!important}
+
+/* location card */
+.locnow{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+.locnow.unset{background:var(--tile-2);border:1px dashed var(--line-2)}
+.locnow .lico{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;color:#1a1407;background:linear-gradient(145deg,#f6dc9f,#c99a45);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 16px -8px rgba(201,154,69,.8)}
+.locnow.unset .lico{background:var(--tile-3);color:var(--mut);box-shadow:none}
+.locnow .lico .lic{width:22px;height:22px}
+.locnow .v{flex:1;display:flex;flex-direction:column;gap:2px}
+.locnow .k{font-size:12px;color:var(--mut)}.locnow b{font:700 17px/1.25 var(--sans);letter-spacing:-.01em}.locnow .s{font-size:12.5px;color:var(--mut)}.locnow .s.mono{font-size:11.5px;color:var(--ph)}
+@media(max-width:480px){.locnow{flex-wrap:wrap}.locnow>.btn{width:100%}}
+.locwarn{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--warn-soft);color:var(--warn);font-size:13px}.locwarn .lic{flex:none;margin-top:1px}
+.loclabel{margin:16px 2px 8px;font-size:13px;font-weight:600;color:var(--mut)}
+.locseg{margin:0 0 12px}.locseg button{flex:1 1 0;padding:9px 6px;font-size:13.5px;gap:6px}
+.locpanel>label:first-child{margin-top:0}
+.locsteps{margin:0 0 12px;padding-left:20px;color:var(--mut);font-size:13.5px;line-height:1.6}.locsteps b{color:var(--ink);font-weight:600}
 </style>
 <script>try{document.documentElement.dataset.palette=JSON.parse(localStorage.getItem("la_theme"))||"night"}catch(e){document.documentElement.dataset.palette="night"}</script>
 </head>
@@ -578,7 +593,7 @@ input.inv,textarea.inv,.pwm-field.inv{border-color:color-mix(in srgb,var(--bad) 
 <script>
 /* In-browser backend: real businesses from Google Places (your own API key), saved in this browser. No sample data. */
 window.LEAD_AGENT_MOCK = (() => {
-const PRESETS = {"cities": {"Hyderabad": ["Ameerpet", "Banjara Hills", "Jubilee Hills", "Madhapur", "Gachibowli", "Kondapur", "Kukatpally", "KPHB Colony", "Miyapur", "Chandanagar", "Lingampally", "Nizampet", "Bachupally", "Manikonda", "Tolichowki", "Mehdipatnam", "Attapur", "Rajendranagar", "Himayatnagar", "Narayanaguda", "Abids", "Koti", "Nampally", "Charminar", "Secunderabad", "Begumpet", "Somajiguda", "Panjagutta", "SR Nagar", "Erragadda", "Sanath Nagar", "Moosapet", "Dilsukhnagar", "LB Nagar", "Kothapet", "Vanasthalipuram", "Hayathnagar", "Uppal", "Habsiguda", "Tarnaka", "Malkajgiri", "ECIL", "AS Rao Nagar", "Kompally", "Alwal", "Bowenpally", "Shamshabad", "Masab Tank"], "Vijayawada": ["Benz Circle", "Governorpet", "Patamata", "Moghalrajpuram", "Labbipet", "Gunadala", "Bhavanipuram", "Auto Nagar", "Poranki", "Kanuru"], "Visakhapatnam": ["MVP Colony", "Dwaraka Nagar", "Gajuwaka", "Madhurawada", "Seethammadhara", "Rushikonda", "Asilmetta", "Maddilapalem", "Pendurthi", "NAD Junction"], "Warangal": ["Hanamkonda", "Kazipet", "Subedari", "Nakkalagutta", "Hunter Road"]}, "categories": ["clinics", "dental clinic", "skin clinic", "physiotherapy", "diagnostic centre", "hospital", "hotels", "restaurants", "cafe", "bakery", "gym", "beauty salon", "play school", "coaching centre", "interior designer", "real estate agent", "car service", "boutique"], "coords": {"Ameerpet": [17.4375, 78.4483], "Banjara Hills": [17.4156, 78.4347], "Jubilee Hills": [17.4325, 78.4073], "Madhapur": [17.4483, 78.3915], "Gachibowli": [17.4401, 78.3489], "Kondapur": [17.461, 78.363], "Kukatpally": [17.4849, 78.4138], "KPHB Colony": [17.4933, 78.3996], "Miyapur": [17.4968, 78.3614], "Chandanagar": [17.493, 78.327], "Lingampally": [17.4931, 78.3175], "Nizampet": [17.517, 78.387], "Bachupally": [17.544, 78.363], "Manikonda": [17.4045, 78.387], "Tolichowki": [17.399, 78.415], "Mehdipatnam": [17.395, 78.441], "Attapur": [17.371, 78.43], "Rajendranagar": [17.32, 78.4], "Himayatnagar": [17.401, 78.487], "Narayanaguda": [17.396, 78.488], "Abids": [17.392, 78.476], "Koti": [17.385, 78.486], "Nampally": [17.39, 78.468], "Charminar": [17.3616, 78.4747], "Secunderabad": [17.4399, 78.4983], "Begumpet": [17.444, 78.467], "Somajiguda": [17.424, 78.458], "Panjagutta": [17.426, 78.451], "SR Nagar": [17.441, 78.439], "Erragadda": [17.457, 78.432], "Sanath Nagar": [17.456, 78.443], "Moosapet": [17.47, 78.425], "Dilsukhnagar": [17.3687, 78.5247], "LB Nagar": [17.3457, 78.5522], "Kothapet": [17.368, 78.545], "Vanasthalipuram": [17.327, 78.565], "Hayathnagar": [17.327, 78.604], "Uppal": [17.405, 78.559], "Habsiguda": [17.418, 78.542], "Tarnaka": [17.428, 78.538], "Malkajgiri": [17.452, 78.526], "ECIL": [17.47, 78.57], "AS Rao Nagar": [17.479, 78.553], "Kompally": [17.536, 78.487], "Alwal": [17.504, 78.51], "Bowenpally": [17.477, 78.485], "Shamshabad": [17.254, 78.429], "Masab Tank": [17.401, 78.453]}};
+const PRESETS = {"cities": {"Hyderabad": ["Ameerpet", "Banjara Hills", "Jubilee Hills", "Madhapur", "Gachibowli", "Kondapur", "Kukatpally", "KPHB Colony", "Miyapur", "Chandanagar", "Lingampally", "Nizampet", "Bachupally", "Manikonda", "Tolichowki", "Mehdipatnam", "Attapur", "Rajendranagar", "Himayatnagar", "Narayanaguda", "Abids", "Koti", "Nampally", "Charminar", "Secunderabad", "Begumpet", "Somajiguda", "Panjagutta", "SR Nagar", "Erragadda", "Sanath Nagar", "Moosapet", "Dilsukhnagar", "LB Nagar", "Kothapet", "Vanasthalipuram", "Hayathnagar", "Uppal", "Habsiguda", "Tarnaka", "Malkajgiri", "ECIL", "AS Rao Nagar", "Kompally", "Alwal", "Bowenpally", "Shamshabad", "Masab Tank"], "Vijayawada": ["Benz Circle", "Governorpet", "Patamata", "Moghalrajpuram", "Labbipet", "Gunadala", "Bhavanipuram", "Auto Nagar", "Poranki", "Kanuru"], "Visakhapatnam": ["MVP Colony", "Dwaraka Nagar", "Gajuwaka", "Madhurawada", "Seethammadhara", "Rushikonda", "Asilmetta", "Maddilapalem", "Pendurthi", "NAD Junction"], "Warangal": ["Hanamkonda", "Kazipet", "Subedari", "Nakkalagutta", "Hunter Road"]}, "categories": ["clinics", "dental clinic", "skin clinic", "physiotherapy", "diagnostic centre", "hospital", "hotels", "restaurants", "cafe", "bakery", "gym", "beauty salon", "play school", "coaching centre", "interior designer", "real estate agent", "car service", "boutique"], "coords": {"Ameerpet": [17.4375, 78.4483], "Banjara Hills": [17.4156, 78.4347], "Jubilee Hills": [17.4325, 78.4073], "Madhapur": [17.4483, 78.3915], "Gachibowli": [17.4401, 78.3489], "Kondapur": [17.461, 78.363], "Kukatpally": [17.4849, 78.4138], "KPHB Colony": [17.4933, 78.3996], "Miyapur": [17.4968, 78.3614], "Chandanagar": [17.493, 78.327], "Lingampally": [17.4931, 78.3175], "Nizampet": [17.517, 78.387], "Bachupally": [17.544, 78.363], "Manikonda": [17.4045, 78.387], "Tolichowki": [17.399, 78.415], "Mehdipatnam": [17.395, 78.441], "Attapur": [17.371, 78.43], "Rajendranagar": [17.32, 78.4], "Himayatnagar": [17.401, 78.487], "Narayanaguda": [17.396, 78.488], "Abids": [17.392, 78.476], "Koti": [17.385, 78.486], "Nampally": [17.39, 78.468], "Charminar": [17.3616, 78.4747], "Secunderabad": [17.4399, 78.4983], "Begumpet": [17.444, 78.467], "Somajiguda": [17.424, 78.458], "Panjagutta": [17.426, 78.451], "SR Nagar": [17.441, 78.439], "Erragadda": [17.457, 78.432], "Sanath Nagar": [17.456, 78.443], "Moosapet": [17.47, 78.425], "Dilsukhnagar": [17.3687, 78.5247], "LB Nagar": [17.3457, 78.5522], "Kothapet": [17.368, 78.545], "Vanasthalipuram": [17.327, 78.565], "Hayathnagar": [17.327, 78.604], "Uppal": [17.405, 78.559], "Habsiguda": [17.418, 78.542], "Tarnaka": [17.428, 78.538], "Malkajgiri": [17.452, 78.526], "ECIL": [17.47, 78.57], "AS Rao Nagar": [17.479, 78.553], "Kompally": [17.536, 78.487], "Alwal": [17.504, 78.51], "Bowenpally": [17.477, 78.485], "Shamshabad": [17.254, 78.429], "Masab Tank": [17.401, 78.453], "Beeramguda": [17.5195, 78.296], "Ramachandrapuram": [17.508, 78.295], "BHEL Township": [17.497, 78.305], "Ameenpur": [17.528, 78.326], "Patancheru": [17.533, 78.264], "Tellapur": [17.461, 78.285], "Nallagandla": [17.471, 78.307], "Kokapet": [17.396, 78.337], "Narsingi": [17.388, 78.356], "Financial District": [17.414, 78.342], "Hitech City": [17.4474, 78.3762], "Pragathi Nagar": [17.524, 78.396], "Balanagar": [17.471, 78.443], "Jeedimetla": [17.512, 78.444], "Quthbullapur": [17.505, 78.459], "Gandimaisamma": [17.57, 78.417], "Medchal": [17.629, 78.481], "Boduppal": [17.414, 78.579], "Nagole": [17.372, 78.566], "Saroornagar": [17.352, 78.531], "Shaikpet": [17.406, 78.398]}};
 const KEY = "la_live_v1"; try { localStorage.removeItem("la_demo_v8"); } catch(e){}
 /* ---------- Accounts and data: Supabase Auth + one private row per user in leadagent_data (RLS) ---------- */
 const SB_URL = "https://abepvnyunreausmanvum.supabase.co", SB_KEY = "sb_publishable_bZ2ym_CembVZ_B2tY7K8ig_jyEqvK9I";
@@ -623,7 +638,9 @@ async function loadUser(){ S = ls.get(keyU(), null) || fresh();
   const u = userOf();
   /* old builds gave every new account Veera's name and portfolio: give other people their own */
   if (u && S.settings.OWNER_NAME === "Veera" && !/veera/i.test(u.name + " " + u.email)){ S.settings.OWNER_NAME = u.name; if (S.settings.OWNER_PORTFOLIO === "https://veerasankar.com") S.settings.OWNER_PORTFOLIO = ""; S.leads.forEach(l => { if (l.status === "drafted") l.draft_message = draft(l); }); }
-  if (u && !S.settings.OWNER_NAME) S.settings.OWNER_NAME = u.name; LOADED = true; }
+  if (u && !S.settings.OWNER_NAME) S.settings.OWNER_NAME = u.name;
+  S.leads.forEach(l => { if (!l.area && l.address) l.area = areaFromAddress(l.address); });
+  LOADED = true; }
 const cfg = k => S.settings[k];
 let bulk = {running:false}, camp = {running:false, paused_reason:""}, bulkTimer = null, campTimer = null;
 
@@ -636,6 +653,15 @@ function score(l){ let s = !l.website ? 50 : 35; if (l.rating >= 4) s += 15; s +
 const SOCIAL_HOSTS = ["facebook.com","instagram.com","justdial.com","practo.com","zomato.com","swiggy.com","sulekha.com","indiamart.com","linktr.ee","wa.me","whatsapp.com","google.com","business.site","g.page"];
 function nearestArea(lat, lng){ let best = "", bd = 1e9; for (const [a, c] of Object.entries(PRESETS.coords || {})){ const d = (c[0]-lat)**2 + (c[1]-lng)**2; if (d < bd){ bd = d; best = a; } } return bd < 0.0009 ? best : ""; }
 const digits = x => String(x || "").replace(/\D/g, "");
+/* the locality in a Google address: "…, Madhura Nagar, Beeramguda, Hyderabad, Telangana 502032" → "Beeramguda" */
+function areaFromAddress(addr){
+  const parts = String(addr || "").split(",").map(x => x.trim().replace(/\s*\(.*\)$/, "")).filter(Boolean);
+  const known = Object.keys(PRESETS.coords || {}).map(a => a.toLowerCase());
+  for (let i = 0; i < parts.length; i++) if (known.includes(parts[i].toLowerCase())) return Object.keys(PRESETS.coords).find(a => a.toLowerCase() === parts[i].toLowerCase());
+  const ci = parts.findIndex(x => /^(hyderabad|secunderabad|vijayawada|visakhapatnam|warangal|telangana|andhra pradesh)\b/i.test(x));
+  const cand = (ci > 0 ? parts.slice(0, ci) : parts.slice(0, -1)).filter(x => !/\d{3,}|\+|^(plot|h\.? ?no|d\.? ?no|door|flat|shop|floor|beside|near|opp|above|behind|road|rd\b|street|lane)/i.test(x) && x.length < 40);
+  return cand.length ? cand[cand.length - 1] : "";
+}
 function normPhone(intl, nat){ let d = digits(intl); if (!d){ d = digits(nat).replace(/^0/, ""); if (d) d = "91" + d; } return d; }
 /* one Places (New) Text Search, up to `max` results (pages of 20) */
 async function placesSearch(query, max, near){
@@ -645,7 +671,8 @@ async function placesSearch(query, max, near){
   const out = []; let token = "";
   for (let page = 0; page < 3 && out.length < max; page++){
     const body = {textQuery:query, pageSize:Math.min(20, max - out.length), languageCode:"en", regionCode:"IN"};
-    if (near) body.locationBias = {circle:{center:{latitude:near.lat, longitude:near.lng}, radius:Math.min(50000, near.radius_km * 1000)}};
+    if (near){ const dLat = near.radius_km / 111, dLng = near.radius_km / (111 * Math.cos(near.lat * Math.PI / 180));
+      body.locationRestriction = {rectangle:{low:{latitude:near.lat - dLat, longitude:near.lng - dLng}, high:{latitude:near.lat + dLat, longitude:near.lng + dLng}}}; body.rankPreference = "DISTANCE"; }
     if (token) body.pageToken = token;
     let r;
     try { r = await fetch("https://places.googleapis.com/v1/places:searchText", {method:"POST", headers:{"Content-Type":"application/json", "X-Goog-Api-Key":key, "X-Goog-FieldMask":FIELDS}, body:JSON.stringify(body)}); }
@@ -658,16 +685,18 @@ async function placesSearch(query, max, near){
   return out;
 }
 /* save one real place as a lead: 1 = new, 0 = already saved / closed, -1 = has its own website */
-function addPlace(pl, category, area){
+const kmBetween = (a, b) => { const r = x => x * Math.PI / 180, h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lng - a.lng) / 2) ** 2; return 2 * 6371 * Math.asin(Math.sqrt(h)); };
+function addPlace(pl, category, area, near){
   if (!pl || !pl.id) return 0;
   if (pl.businessStatus && pl.businessStatus !== "OPERATIONAL") return 0;
   if (S.leads.some(l => l.place_id === pl.id)) return 0;
   const site = pl.websiteUri || null, host = (site || "").toLowerCase();
   if (site && !SOCIAL_HOSTS.some(h => host.includes(h))) return -1;
   const lat = pl.location ? pl.location.latitude : null, lng = pl.location ? pl.location.longitude : null;
+  if (near && lat != null && kmBetween(near, {lat, lng}) > near.radius_km) return -2;
   const phone = normPhone(pl.internationalPhoneNumber, pl.nationalPhoneNumber);
   const l = {id:S.nextId++, place_id:pl.id, name:(pl.displayName && pl.displayName.text) || "Business", category,
-    area:area || (lat != null ? nearestArea(lat, lng) : "") || "", address:pl.formattedAddress || "",
+    area:area || areaFromAddress(pl.formattedAddress) || (lat != null ? nearestArea(lat, lng) : "") || "", address:pl.formattedAddress || "",
     phone, phone_display:pl.nationalPhoneNumber || pl.internationalPhoneNumber || "",
     rating:pl.rating || 0, reviews:pl.userRatingCount || 0, website:site, maps_url:pl.googleMapsUri || `https://www.google.com/maps/place/?q=place_id:${pl.id}`,
     lat, lng, mob:mobile(phone), whatsapp_status:"unknown", status:"drafted", email:null, alt_phone:null, call_attempts:0, language:cfg("DEFAULT_LANGUAGE"), created_at:now()};
@@ -677,8 +706,8 @@ function addPlace(pl, category, area){
 async function searchOne(category, area, city, max, near){
   const q = near ? `${category}` : `${category} in ${area}${city && !area.includes(city) ? ", " + city : ""}`;
   const places = await placesSearch(q, max, near);
-  let n = 0, s = 0; places.forEach(pl => { const r = addPlace(pl, category, near ? "" : area); if (r > 0) n++; if (r < 0) s++; });
-  save(); return {found:places.length, new_leads:n, skipped_has_website:s, drafted:n};
+  let n = 0, s = 0, far = 0; places.forEach(pl => { const r = addPlace(pl, category, near ? "" : area, near); if (r > 0) n++; if (r === -1) s++; if (r === -2) far++; });
+  save(); return {found:places.length, new_leads:n, skipped_has_website:s, skipped_far:far, drafted:n};
 }
 /* ---------- drafter ---------- */
 const BEN = {clinic:["ఆన్‌లైన్ అపాయింట్‌మెంట్ బుకింగ్, డాక్టర్ ప్రొఫైల్, టైమింగ్స్, Google లో ఇంకా ఎక్కువ మందికి కనిపించడం","online appointment booking, doctor profiles, timings, and showing up for more patients on Google"],
@@ -838,14 +867,14 @@ async function route(p, q, b, post){
     if (!b.categories?.length || !b.areas?.length) throw new Error("Pick at least one category and one area.");
     if (bulk.running) throw new Error("A bulk search is already running.");
     const combos = b.areas.flatMap(a => b.categories.map(c => [c, a]));
-    bulk = {running:true, city:b.city, total:combos.length, done:0, found:0, new_leads:0, skipped_has_website:0, errors:0, current:"", log:[], finished_at:null};
+    bulk = {running:true, city:b.city, total:combos.length, done:0, found:0, new_leads:0, skipped_has_website:0, skipped_far:0, errors:0, current:"", log:[], finished_at:null};
     if (!cfg("GOOGLE_PLACES_API_KEY")){ bulk.running = false; throw new Error("Add your Google API key in Settings first. Without it the app can't find real businesses."); }
     const per = Math.max(1, Math.min(60, +b.per_search || 20));
     (async () => {
       for (const [c, a] of combos){
         if (!bulk.running) break;
         bulk.current = near ? `${c} near you` : `${c} in ${a}, ${bulk.city}`;
-        try { const r = await searchOne(c, a, bulk.city, per, near); bulk.found += r.found; bulk.new_leads += r.new_leads; bulk.skipped_has_website += r.skipped_has_website; if (r.new_leads) bulk.log.push(`${t()}  ${c} · ${a}: +${r.new_leads} new`); }
+        try { const r = await searchOne(c, a, bulk.city, per, near); bulk.found += r.found; bulk.new_leads += r.new_leads; bulk.skipped_has_website += r.skipped_has_website; bulk.skipped_far += r.skipped_far || 0; if (r.new_leads) bulk.log.push(`${t()}  ${c} · ${a}: +${r.new_leads} new`); }
         catch(e){ bulk.errors++; bulk.log.push(`${t()}  ${c} · ${a}: ${e.message}`); if (/key|refused/i.test(e.message)){ bulk.running = false; break; } }
         bulk.done++; save();
       }
@@ -1202,6 +1231,7 @@ function alertRow(a){
     <div class="body"><h3>${esc(a.title.replace(/^[^\p{L}\p{N}]+/u,""))}</h3><div class="muted small">${esc(a.body.split("\n")[0])}</div></div><span class="muted small">${esc(time)}</span></div>`;
 }
 const fmtPhone = p => { p = String(p||"").replace(/\D/g,""); if (p.length === 12 && p.startsWith("91")) p = p.slice(2); return p.length === 10 ? p.slice(0,5) + " " + p.slice(5) : p; };
+const showPh = l => (l.mob || l.phone_type === "mobile") && l.phone ? fmtPhone(l.phone) : (l.phone_display || fmtPhone(l.phone));
 const telOf = p => { p = String(p||"").replace(/\D/g,""); if (p.length === 10) p = "91" + p; return "+" + p; };
 const isSample = l => !!l.is_sample;
 // Sample businesses have fake numbers: their buttons carry NO real link, so nothing can open WhatsApp or the dialer.
@@ -1212,7 +1242,7 @@ function avatar(l){
   return `<div class="av3d" data-k="${CAT_KEY(l.category || l.name)}">${ico(CAT_KEY(l.category || l.name))}${l.status === "interested" ? `<i class="flame"></i>` : ""}</div>`;
 }
 function contactLine(l){
-  const ph = esc(l.phone_display || fmtPhone(l.phone));
+  const ph = esc(showPh(l));
   if (l.phone_type === "mobile" && l.whatsapp_status === "yes") return `<div class="cline mobile">${ico("mobile",16)} ${ph} <span class="ctag wa">WhatsApp</span></div>`;
   if (l.phone_type === "mobile" && l.whatsapp_status === "no") return `<div class="cline landline">${ico("mobile",16)} ${ph} <span class="ctag">No WhatsApp · call</span></div>`;
   if (l.phone_type === "mobile") return `<div class="cline mobile">${ico("mobile",16)} ${ph} <span class="ctag">WhatsApp not checked</span></div>`;
@@ -1223,7 +1253,7 @@ function contactLine(l){
 }
 function reachLine(l){
   const parts = [];
-  if (l.phone) parts.push(`<span>${ico(l.phone_type === "mobile" ? "mobile" : "phone",14)} <span class="mono">${esc(l.phone_display || fmtPhone(l.phone))}</span></span>`);
+  if (l.phone) parts.push(`<span>${ico(l.phone_type === "mobile" ? "mobile" : "phone",14)} <span class="mono">${esc(showPh(l))}</span></span>`);
   if (l.alt_phone) parts.push(`<span>${ico("phone",14)} <span class="mono">${esc(fmtPhone(l.alt_phone))}</span></span>`);
   if (l.email) parts.push(`<span>${ico("mail",14)} ${esc(l.email)}</span>`);
   if (l.social_name) parts.push(`<span>${ico("link",14)} ${esc(l.social_name)} page</span>`);
@@ -1259,19 +1289,40 @@ let FIND_MODE = store.get("findMode", "near"), MY_LOC = store.get("myloc", null)
 const tilesHTML = n => `<div class="card"><h2>${n}. What kind of business?</h2><p class="muted small" style="margin:0 0 12px">Tap all that you want.</p>
   <div class="tiles">${PRESETS.categories.map(c => `<button class="tile ${sel.cats.has(c)?"on":""}" data-cat="${esc(c)}"><span class="em" data-k="${CAT_KEY(c)}">${ico(CAT_KEY(c), 44)}</span><span>${esc(c[0].toUpperCase()+c.slice(1))}</span></button>`).join("")}</div></div>`;
 const IN_FRAME = (() => { try { return window.self !== window.top; } catch(e){ return true; } })();
+let LOC_TAB = store.get("locTab", "gps");
+/* a name people recognise for a spot: "Beeramguda" or "1.2 km from Lingampally" */
+function placeName(loc){
+  if (!loc) return "";
+  if (loc.src === "area" && loc.area) return loc.area;
+  let best = "", bd = 1e9; for (const [a, c] of Object.entries(PRESETS.coords || {})){ const d = distKm(loc, {lat:c[0], lng:c[1]}); if (d < bd){ bd = d; best = a; } }
+  if (!best || bd > 15) return loc.src === "pin" ? "Your pinned spot" : "Your location";
+  return bd < 1.5 ? `Near ${best}` : `${fmtKm(bd)} from ${best}`;
+}
 function locCard(){
   const coords = PRESETS.coords || {};
-  const pick = `<select id="locPick" aria-label="Pick your area"><option value="">${MY_LOC ? "Change: pick an area" : "Or pick your area"}</option>${Object.keys(coords).sort().map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join("")}</select>`;
-  const pin = `<details style="margin-top:12px"><summary class="small">Paste a Google Maps pin</summary>
-    <p class="muted small" style="margin:8px 0">In Google Maps, long-press your spot, copy the numbers like <code>17.44861, 78.39083</code> or the share link, and paste here.</p>
-    <form data-form="pin" class="row" style="flex-wrap:nowrap"><input name="pin" placeholder="17.44861, 78.39083" inputmode="decimal" autocomplete="off"><button class="btn">Set</button></form></details>`;
-  const gpsBtn = (label, cls) => `<button class="btn ${cls}" data-action="locate">${ico("pin")} ${label}</button>`;
-  const frameNote = IN_FRAME ? `<p class="muted small" style="margin:8px 0 0">This preview can't read GPS. On the app's own link (installed on your phone) the button asks for location. Here, paste a Maps pin or pick an area.</p>` : "";
-  if (!MY_LOC) return `<div class="card"><h2>1. Where are you?</h2><p class="muted small" style="margin:0 0 12px">We search around your exact spot and show how far each business is.</p>
-    ${gpsBtn("Use my location", "brand block big")}<div id="locMsg" class="muted small" style="margin:8px 0 12px">${IN_FRAME ? "" : "Your phone will ask to share location. Tap Allow, and turn on Precise location."}</div>${frameNote}${pick}${pin}</div>`;
-  const how = MY_LOC.src === "gps" ? `GPS · accurate to ±${Math.round(MY_LOC.acc||0)} m` : MY_LOC.src === "pin" ? "Exact pin from Google Maps" : "Centre of the area (approximate)";
-  return `<div class="card"><h2>1. Where are you?</h2><div class="crow" style="border:0;padding-top:4px"><span class="ic">${ico("pin")}</span><div class="v"><b>${esc(MY_LOC.label || "Your location")}</b><span class="mono">${(+MY_LOC.lat).toFixed(5)}, ${(+MY_LOC.lng).toFixed(5)}</span><br><span>${how}</span></div><div class="acts">${gpsBtn(MY_LOC.src === "gps" ? "Refresh" : "Use GPS", "sm")}</div></div>
-    <div id="locMsg" class="muted small" style="margin:0 0 8px"></div>${MY_LOC.src === "gps" && MY_LOC.acc > 100 ? `<p class="small" style="color:var(--warn);margin:0 0 8px">This is rough. Turn on Precise location for your browser and phone GPS, then tap Refresh near a window.</p>` : ""}${frameNote}${pick}${pin}</div>`;
+  const src = MY_LOC ? MY_LOC.src : "";
+  const how = {gps:`Your phone's GPS · accurate to about ${Math.round(MY_LOC?.acc || 0)} m`, pin:"An exact pin you pasted from Google Maps", area:"The centre of the area you picked (approximate)"}[src] || "";
+  const mapUrl = MY_LOC ? `https://www.google.com/maps/search/?api=1&query=${(+MY_LOC.lat).toFixed(6)},${(+MY_LOC.lng).toFixed(6)}` : "";
+  const now = MY_LOC
+    ? `<div class="locnow"><span class="lico">${ico("pin")}</span><div class="v"><span class="k">Searching around</span><b>${esc(placeName(MY_LOC))}</b><span class="s">${esc(how)}</span><span class="s mono">${(+MY_LOC.lat).toFixed(5)}, ${(+MY_LOC.lng).toFixed(5)}</span></div><a class="btn sm" href="${esc(mapUrl)}" target="_blank" rel="noopener noreferrer">${ico("link",16)} Check on map</a></div>
+       ${src === "gps" && MY_LOC.acc > 100 ? `<p class="locwarn">${ico("bell",16)} GPS is rough here (±${Math.round(MY_LOC.acc)} m). Turn on Precise location, go near a window, and tap Use my location again. Or paste a pin.</p>` : ""}`
+    : `<div class="locnow unset"><span class="lico">${ico("pin")}</span><div class="v"><b>No location set yet</b><span class="s">Choose one of the three ways below. Distances to every business are measured from this spot.</span></div></div>`;
+  const tabs = [["gps","target","My GPS"],["area","realty","Pick an area"],["pin","pin","Paste a pin"]];
+  const seg = `<div class="seg locseg" role="tablist" aria-label="How to set your location">${tabs.map(([k,ic,l]) => `<button type="button" role="tab" aria-selected="${LOC_TAB===k}" data-loctab="${k}" class="${LOC_TAB===k?"on":""}">${ico(ic,16)} ${l}</button>`).join("")}</div>`;
+  let panel;
+  if (LOC_TAB === "area"){
+    const names = Object.keys(coords).sort((x, y) => x.localeCompare(y));
+    panel = `<label for="locPick">Area in Hyderabad</label><select id="locPick" aria-label="Area in Hyderabad"><option value="">Choose an area…</option>${names.map(a => `<option value="${esc(a)}" ${src === "area" && MY_LOC.area === a ? "selected" : ""}>${esc(a)}</option>`).join("")}</select>
+      <p class="muted small" style="margin:8px 2px 0">We search around the centre of that area. For your exact spot, use GPS or a pin.</p>`;
+  } else if (LOC_TAB === "pin"){
+    panel = `<ol class="locsteps"><li>Open <b>Google Maps</b> and long-press your exact spot.</li><li>Copy the numbers it shows, like <code>17.44861, 78.39083</code>, or tap Share and copy the link.</li><li>Paste here and tap Set.</li></ol>
+      <form data-form="pin" class="row" style="flex-wrap:nowrap"><input name="pin" placeholder="17.44861, 78.39083 or a Maps link" inputmode="text" autocomplete="off" required aria-label="Google Maps pin"><button class="btn brand">Set</button></form>`;
+  } else {
+    panel = `<button class="btn brand block big" data-action="locate">${ico("target",20)} ${src === "gps" ? "Update my location" : "Use my location"}</button>
+      <div id="locMsg" class="muted small" style="margin:8px 2px 0">${IN_FRAME ? "This preview can't read GPS. Open leadagentindia.com directly, or paste a pin." : "Your phone asks to share location. Tap Allow, and turn on Precise location."}</div>`;
+  }
+  return `<div class="card"><h2>1. Where should we search?</h2><p class="muted small" style="margin:0 0 12px">Businesses are found around this spot, nearest first.</p>${now}
+    <div class="loclabel">${MY_LOC ? "Change location" : "Set your location"}</div>${seg}<div class="locpanel">${panel}</div></div>`;
 }
 function renderFindForm(){
   const cities = Object.keys(PRESETS.cities); if (!cities.includes(sel.city)) sel.city = cities[0];
@@ -1279,7 +1330,7 @@ function renderFindForm(){
   if (!sel.areas.size) areas.slice(0,6).forEach(a => sel.areas.add(a));
   const seg = `<div class="seg" id="findSeg"><span class="ind"></span>${[["near",ico("pin",18)+" Near me"],["city",ico("realty",18)+" City"],["one",ico("find",18)+" One place"]].map(([k,l]) => `<button data-fmode="${k}" class="${FIND_MODE===k?"on":""}">${l}</button>`).join("")}</div>`;
   let body = "";
-  if (FIND_MODE === "near") body = locCard() + `<div class="card"><h2>2. How far?</h2><div class="chips" style="margin-top:10px">${[1,2,5,10,20].map(k => `<button class="chip ${RADIUS===k?"on":""}" data-radius="${k}">Within ${k} km</button>`).join("")}</div></div>` + tilesHTML(3)
+  if (FIND_MODE === "near") body = locCard() + `<div class="card"><h2>2. How far?</h2><div class="chips" style="margin-top:10px">${[1,2,5,10,20].map(k => `<button class="chip ${RADIUS===k?"on":""}" data-radius="${k}">Within ${k} km</button>`).join("")}</div><p class="muted small" id="radiusNote" style="margin:10px 2px 0">${radiusNote()}</p></div>` + tilesHTML(3)
     + `<div class="card"><div id="estimate" class="muted small" style="text-align:center;margin-bottom:12px">&nbsp;</div><button class="btn brand block big" data-action="near-start" ${MY_LOC?"":"disabled"}>${ico("find",22)} Find businesses near me</button>
        <p class="muted small" style="text-align:center;margin:10px 0 0">Nearest first. Businesses that already have a website are skipped.</p></div>`;
   else if (FIND_MODE === "city") body = tilesHTML(1) + `<div class="card"><h2>2. Where?</h2>
@@ -1297,7 +1348,8 @@ function renderFindForm(){
   stagger($("#findAnim")); requestAnimationFrame(() => moveSeg($("#findSeg")));
   if (FIND_MODE !== "one") estimate();
 }
-function setLoc(loc){ MY_LOC = loc; store.set("myloc", loc); if (TAB === "find") renderFindForm(); toast("Location set", "ok", loc.label || "Your location"); }
+function radiusNote(){ return MY_LOC ? `Only businesses within ${RADIUS} km of ${esc(placeName(MY_LOC).replace(/^Near /, ""))} are kept. Farther ones are skipped.` : "Set your location first."; }
+function setLoc(loc){ MY_LOC = loc; store.set("myloc", loc); if (TAB === "find") renderFindForm(); toast("Location set", "ok", placeName(loc)); }
 let LOC_WATCH = null;
 async function locate(){
   const msg = (t, warn) => { const m = $("#locMsg"); if (m){ m.textContent = t; m.style.color = warn ? "var(--warn)" : ""; } };
@@ -1307,7 +1359,7 @@ async function locate(){
   msg("Asking for your location…");
   let best = null; const t0 = Date.now();
   const done = () => { if (LOC_WATCH != null){ navigator.geolocation.clearWatch(LOC_WATCH); LOC_WATCH = null; } clearTimeout(stopT);
-    if (best) setLoc({lat:best.latitude, lng:best.longitude, acc:best.accuracy, src:"gps", label:"Your current location", at:Date.now()}); };
+    if (best){ LOC_TAB = "gps"; setLoc({lat:best.latitude, lng:best.longitude, acc:best.accuracy, src:"gps", label:"Your current location", at:Date.now()}); } };
   const stopT = setTimeout(() => { if (best) done(); else { if (LOC_WATCH != null) navigator.geolocation.clearWatch(LOC_WATCH); LOC_WATCH = null; msg("No GPS signal yet. Go near a window or outside and tap again, or paste a Maps pin.", true); } }, 25000);
   LOC_WATCH = navigator.geolocation.watchPosition(pos => {
       const c = pos.coords; if (!best || c.accuracy < best.accuracy) best = c;
@@ -1350,7 +1402,7 @@ function renderBulk(b){
   }
   $("#bvTitle").textContent = b.running ? `Searching ${b.city}…` : "Search finished";
   $("#bvBtn").innerHTML = b.running ? `<button class="btn danger sm" data-action="bulk-cancel">Stop</button>` : `<button class="btn ghost sm" data-action="bulk-new">New search</button>`;
-  $("#bvNow").textContent = b.running ? (b.current ? `Now: ${b.current}` : "Starting…") : `Found ${b.new_leads} new businesses. Their messages are ready.`;
+  $("#bvNow").textContent = b.running ? (b.current ? `Now: ${b.current}` : "Starting…") : `Found ${b.new_leads} new ${b.new_leads === 1 ? "business" : "businesses"}. Their messages are ready.${b.skipped_far ? ` ${b.skipped_far} ${b.skipped_far === 1 ? "was" : "were"} farther than your distance and skipped.` : ""}`;
   $("#bvRing").style.strokeDashoffset = C * (1 - pct);
   $("#bvPct").textContent = Math.round(pct*100) + "%";
   $("#bvNew").textContent = b.new_leads; $("#bvSkip").textContent = b.skipped_has_website; $("#bvDone").textContent = `${b.done}/${b.total}`;
@@ -1378,7 +1430,7 @@ async function renderQuick(first){
     <div class="card scard ${first ? "" : "in"}" id="scard">
       <div class="row" style="flex-wrap:nowrap">${avatar(l)}<div style="flex:1"><h3>${esc(l.name)}</h3><div class="muted small">${esc(l.area||"")} · ${esc(l.rating ?? "–")} rating · ${esc(l.reviews ?? 0)} reviews</div></div></div>
       <div class="msgbox">${esc(l.draft_message)}</div>
-      ${l.phone_type === "mobile" && l.whatsapp_status !== "no" ? `<a class="btn wa block big" ${lnk(l, l.wa_link, "wa")} data-action="wa-opened">${ico("chat")} WhatsApp <span class="mono" style="font-size:13px;opacity:.8">${esc(l.phone_display || fmtPhone(l.phone))}</span></a>` : ""}
+      ${l.phone_type === "mobile" && l.whatsapp_status !== "no" ? `<a class="btn wa block big" ${lnk(l, l.wa_link, "wa")} data-action="wa-opened">${ico("chat")} WhatsApp <span class="mono" style="font-size:13px;opacity:.8">${esc(showPh(l))}</span></a>` : ""}
       ${(() => { const o = [];
         if (l.email) o.push(`<a class="btn sm" ${lnk(l, `mailto:${encodeURIComponent(l.email)}?subject=${encodeURIComponent("A website for " + l.name)}&body=${encodeURIComponent(l.draft_message||"")}`, "mail")}>${ico("mail",16)} Email</a>`);
         if (l.social_name && l.website) o.push(`<a class="btn sm" ${lnk(l, l.website, "web")}>${ico("link",16)} ${esc(l.social_name)}</a>`);
@@ -1395,7 +1447,7 @@ async function renderCall(first){
     <div class="stack">${d.remaining > 1 ? `<div class="peek"></div>` : ""}
     <div class="card scard ${first ? "" : "in"}" id="scard">
       <div class="row" style="flex-wrap:nowrap">${avatar(l)}<div style="flex:1"><h3>${esc(l.name)}</h3><div class="muted small">${esc(l.category||"")} · ${esc(l.area||"")}</div></div></div>
-      <div class="bignum">${esc(l.phone_display || fmtPhone(l.phone))}</div>
+      <div class="bignum">${esc(showPh(l))}</div>
       <div style="text-align:center"><span class="ctag">${l.phone_type==="mobile" ? (l.whatsapp_status==="no" ? "Mobile · not on WhatsApp" : "Mobile") : "Landline · call only"}</span>${tries ? ` <span class="ctag">Tried ${tries}×</span>` : ""}</div>
       <div style="height:16px"></div>
       <a class="btn brand block big" ${lnk(l, "tel:" + telOf(l.phone), "tel")}>${ico("phone",22)} Call now</a>
@@ -1483,7 +1535,7 @@ async function loadClients(){
 
 /* ================= lead sheet ================= */
 function contactCard(l, ready){
-  const ph = esc(l.phone_display || fmtPhone(l.phone)), waText = ready && l.draft_message ? `?text=${encodeURIComponent(l.draft_message)}` : "";
+  const ph = esc(showPh(l)), waText = ready && l.draft_message ? `?text=${encodeURIComponent(l.draft_message)}` : "";
   const waOf = p => `https://wa.me/${telOf(p).slice(1)}${waText}`;
   const waState = l.phone_type !== "mobile" ? "no" : l.whatsapp_status;
   const reach = [["WhatsApp", waState === "yes" ? true : waState === "unknown" ? "?" : false], ["Call", !!(l.phone || l.alt_phone)], ["Email", !!l.email], [l.social_name ? l.social_name + " page" : "", !!l.social_name]].filter(([, ok]) => ok);
@@ -1620,6 +1672,7 @@ document.addEventListener("click", async ev => {
     return toast("Sample business", "info", {wa:"With a real business this opens WhatsApp with your message ready", tel:"With a real business this opens your phone dialer", mail:"With a real business this opens your email app with the message ready", web:"With a real business this opens their page"}[sl.dataset.sample] || ""); }
   const wt = ev.target.closest("[data-wa-tab]"); if (wt){ LEAD_WA = wt.dataset.waTab; store.set("leadWa", LEAD_WA); LEAD_CONTACT = ""; return loadClients(); }
   const au = ev.target.closest("[data-auth]"); if (au){ AUTH_MODE = au.dataset.auth; FORGOT_SENT = null; return renderAuth(); }
+  const lt = ev.target.closest("[data-loctab]"); if (lt){ LOC_TAB = lt.dataset.loctab; store.set("locTab", LOC_TAB); return renderFindForm(); }
   const t = ev.target.closest("[data-tab],[data-goto],[data-lead],[data-action],[data-cat],[data-area],[data-status-chip],[data-contact-chip],[data-dist-chip],[data-mode],[data-fmode],[data-radius]");
   if (!t) return;
   const a = t.dataset.action, id = +t.dataset.id;
@@ -1635,7 +1688,7 @@ document.addEventListener("click", async ev => {
   if (a === "close-sheet") return closeSheet();
   if (a === "alerts") return openAlerts();
   if (t.dataset.fmode){ FIND_MODE = t.dataset.fmode; store.set("findMode", FIND_MODE); return renderFindForm(); }
-  if (t.dataset.radius){ RADIUS = +t.dataset.radius; store.set("radius", RADIUS); $$("[data-radius]").forEach(c => c.classList.toggle("on", c === t)); return estimate(); }
+  if (t.dataset.radius){ RADIUS = +t.dataset.radius; store.set("radius", RADIUS); $$("[data-radius]").forEach(c => c.classList.toggle("on", c === t)); const rn = $("#radiusNote"); if (rn) rn.innerHTML = radiusNote(); return estimate(); }
   if (a === "locate") return locate();
   if (a === "near-start"){
     if (!MY_LOC) return toast("Set your location first");
@@ -1664,7 +1717,7 @@ document.addEventListener("click", async ev => {
   if (a === "call-yes"){ $("#callYes").classList.toggle("hide"); return; }
   if (a === "call-res"){ const c = $("#scard"); if (c){ c.classList.add(t.dataset.res === "not_interested" ? "out" : "skip"); await new Promise(r => setTimeout(r, REDUCED ? 0 : 380)); }
     await run(() => api("/api/call_result", {id, result:t.dataset.res})); toast({not_interested:"Noted. Next call ",no_answer:"No answer. It comes back later",callback:"OK, it comes back later"}[t.dataset.res]); return renderCall(false); }
-  if (a === "copy-list"){ const txt = LAST_LIST.map(l => [l.name, l.phone_display || fmtPhone(l.phone) || "-", l.phone_type === "mobile" ? "mobile" : l.phone_type === "landline" ? "landline" : "no phone", l.email || "", l.area || ""].filter((x,i)=>i<3||x).join(" | ")).join("\n");
+  if (a === "copy-list"){ const txt = LAST_LIST.map(l => [l.name, showPh(l) || "-", l.phone_type === "mobile" ? "mobile" : l.phone_type === "landline" ? "landline" : "no phone", l.email || "", l.area || ""].filter((x,i)=>i<3||x).join(" | ")).join("\n");
     return navigator.clipboard.writeText(txt).then(() => toast(`Copied ${LAST_LIST.length} contacts `), () => toast("Couldn't copy here", "error", "Your browser blocked the clipboard. Try again from the app's own link.")); }
   if (a === "quick-skip") return swipe("skip", id, "/api/skip");
   if (a === "camp-start"){ const n = +$("#campLimit").value || 0; if (await run(() => api("/api/campaign/start", {limit:n}))) toast("Auto-send started", "ok", "Messages go out one by one in sending hours"); return renderCampaign(true); }
@@ -1717,7 +1770,7 @@ document.addEventListener("submit", async ev => {
 });
 document.addEventListener("change", async ev => {
   const t = ev.target;
-  if (t.id === "locPick" && t.value){ const c = (PRESETS.coords||{})[t.value]; if (c) setLoc({lat:c[0], lng:c[1], src:"area", label:`${t.value}, Hyderabad`}); return; }
+  if (t.id === "locPick" && t.value){ const c = (PRESETS.coords||{})[t.value]; if (c) setLoc({lat:c[0], lng:c[1], src:"area", area:t.value, label:`${t.value}, Hyderabad`}); return; }
   if (t.id === "city"){ sel.city = t.value; sel.areas.clear(); renderFindForm(); }
   if (t.id === "allAreas"){ sel.all = t.checked; $("#areaPick").classList.toggle("hide", sel.all); estimate(); }
   if (t.id === "langSel"){ const r = await run(() => api("/api/language", {id:+$("#sheet").dataset.id, language:t.value})); if (r) $("#draftTxt").value = r.message; }
