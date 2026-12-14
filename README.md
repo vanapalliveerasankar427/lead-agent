@@ -15,3 +15,9 @@ Accounts and data are stored in Supabase (one private row per user, protected by
 Searches run inside the app: keep it open until a search finishes. If it closes mid-search, open Find and tap **Resume**. Big searches (more than 40 Google requests) ask before starting, because Google charges per request.
 
 Automatic WhatsApp sending, the automatic reply bot and AI calls need the server version.
+
+## Updates
+Installed apps update themselves. When you push a change, the app notices it the next time someone opens it or comes back to it (and every 15 minutes while open), then reloads with the new version, so nobody needs to uninstall and reinstall. If they're in the middle of something (a search, an open sheet, typing), it waits and shows an **Update** button. The home-screen icon and app name are cached by the phone, so a new icon shows only after reinstalling.
+
+## iPhone
+iPhones have no Install button. The app shows iPhone users a step-by-step guide: Share → Add to Home Screen → Add. If the page was opened inside another app (Instagram, etc.) it tells them to open it in Safari first.

@@ -516,6 +516,14 @@ body.sheet-open{overflow:hidden}
 .card.install{border-color:color-mix(in srgb,var(--c) 30%,transparent)}
 .card.install .lico{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;color:#1a1407;background:linear-gradient(145deg,#f6dc9f,#c99a45);margin-right:4px}
 .card.install .iconbtn{width:32px;height:32px;margin:-4px -6px 0 0}
+.ios-share{width:18px;height:18px;vertical-align:-3px;color:#0a84ff;display:inline-block}
+.ios-steps{margin:0;padding:0;list-style:none;counter-reset:s}
+.ios-steps li{counter-increment:s;position:relative;padding:12px 12px 12px 48px;margin:0 0 8px;border-radius:14px;background:color-mix(in srgb,var(--c-txt,#fff) 6%,transparent);line-height:1.5}
+.ios-steps li::before{content:counter(s);position:absolute;left:12px;top:11px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#1a1407;background:linear-gradient(145deg,#f6dc9f,#c99a45)}
+.ios-arrow{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;font-size:13px;opacity:.85;animation:iosbob 1.4s ease-in-out infinite}
+.ios-arrow .ios-share{width:24px;height:24px}
+@keyframes iosbob{50%{transform:translateY(6px)}}.ios-arrow.top{animation-name:iosbobup}@keyframes iosbobup{50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.ios-arrow{animation:none}}
 </style>
 <script>try{document.documentElement.dataset.palette=JSON.parse(localStorage.getItem("la_theme"))||"night"}catch(e){document.documentElement.dataset.palette="night"}</script>
 </head>
@@ -559,6 +567,7 @@ body.sheet-open{overflow:hidden}
       <div class="ix-card"><small>Your voice</small><h3>Edit every message before it goes.</h3></div>
     </div>
     <p class="ix-fine">You need your own Google API key to search. Lead Agent never sends a message without your tap.</p>
+    <div id="ixInstall" style="max-width:560px;margin:18px auto 0"></div>
   </div></section>
 
   <section data-view="login"><div class="auth" id="auth"></div></section>
@@ -967,6 +976,7 @@ async function route(p, q, b, post){
   if (p === "/api/search") return searchOne(b.category, b.area, b.city || "", Math.max(1, Math.min(60, +b.per_search || 20)));
   throw new Error("This needs the Lead Agent server.");
 }
+api.busy = () => !!bulk.running;
 Object.defineProperty(api, "banner", {get:() => cfg("GOOGLE_PLACES_API_KEY") ? "" : `<span><b>Connect Google</b> to find real businesses near you. Add your API key in Settings.</span><button class="btn sm ghost" data-tab="settings" data-open="google">Open Settings</button>`});
 return api;
 })();
@@ -1128,7 +1138,7 @@ function go(tab, fromPop){
 }
 let ME = {};
 let AUTH_MODE = "login";
-function showIntro(me){ LOGGED_IN = false; if (me) ME = me; go("intro");
+function showIntro(me){ LOGGED_IN = false; if (me) ME = me; go("intro"); const ii = $("#ixInstall"); if (ii) ii.innerHTML = installCard("intro");
   const pick = mode => { store.set("introSeen", true); AUTH_MODE = mode; showLogin(); };
   $("#ixStart").onclick = () => pick("signup"); $("#ixLogin").onclick = () => pick("login"); }
 function showLogin(me){ LOGGED_IN = false; if (me) ME = me; AUTH_MODE = ME.needs_setup ? "signup" : AUTH_MODE; go("login"); renderAuth(); }
@@ -1736,15 +1746,36 @@ const STANDALONE = () => matchMedia("(display-mode: standalone)").matches || nav
 const IS_IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); INSTALL_EVT = e; if (TAB === "home") loadHome(); });
 addEventListener("appinstalled", () => { INSTALL_EVT = null; store.set("installHide", true); toast("Lead Agent is installed", "ok", "Open it from your home screen"); if (TAB === "home") loadHome(); });
+const UA = navigator.userAgent;
+const IOS_INAPP = IS_IOS && /FBAN|FBAV|Instagram|Line\/|LinkedInApp|Snapchat|GSA\/|Twitter/i.test(UA);   // a browser inside another app: can't add to Home Screen
+const IOS_OTHER = IS_IOS && !IOS_INAPP && /CriOS|FxiOS|EdgiOS|OPiOS/i.test(UA);                     // Chrome, Firefox or Edge on iPhone
+const SHARE_SVG = `<svg class="ios-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Share"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>`;
+const ADD_SVG = `<svg class="ios-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-label="Add"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>`;
+function iosSteps(){
+  if (IOS_INAPP) return [`This page is open inside another app. Tap <b>⋯</b> or the compass icon and choose <b>Open in Safari</b>.`, `In Safari, follow these same steps again.`];
+  return [
+    IOS_OTHER ? `Tap the Share button ${SHARE_SVG} in the address bar at the top.` : `Tap the Share button ${SHARE_SVG} at the bottom of Safari. If you don't see it, scroll up a little.`,
+    `Scroll down the list and tap <b>Add to Home Screen</b> ${ADD_SVG}`,
+    `Turn on <b>Open as Web App</b> if you see it, then tap <b>Add</b> at the top right.`,
+    `Open <b>Lead Agent</b> from your Home Screen. It opens full screen and updates by itself.`];
+}
 function installCard(where){
   if (STANDALONE()) return "";
   if (where === "home" && (store.get("installHide", false) || (!INSTALL_EVT && !IS_IOS))) return "";
   const how = INSTALL_EVT ? `<button class="btn brand sm" type="button" data-action="install">${ico("plus",16)} Install</button>`
-    : "";
+    : IS_IOS ? `<button class="btn brand sm" type="button" data-action="install-help">How?</button>` : "";
   const steps = INSTALL_EVT ? "One tap. It opens full screen, like WhatsApp, with its own icon."
-    : IS_IOS ? "In Safari tap the Share button, then <b>Add to Home Screen</b>."
+    : IS_IOS ? (IOS_INAPP ? "Open this page in Safari first, then add it to your Home Screen." : `Tap ${SHARE_SVG} Share, then <b>Add to Home Screen</b>. Tap How? for the steps.`)
     : "In Chrome tap the <b>⋮</b> menu, then <b>Install app</b> or <b>Add to Home screen</b>.";
-  return `<div class="card install"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><span class="lico">${ico("mobile",20)}</span><div style="flex:1"><h3>Install Lead Agent on your phone</h3><p class="muted small" style="margin:4px 0 0">${steps}</p></div>${how}${where === "home" ? `<button class="iconbtn" type="button" data-action="install-hide" aria-label="Hide">${ico("x",18)}</button>` : ""}</div></div>`;
+  return `<div class="card install"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><span class="lico">${ico("mobile",20)}</span><div style="flex:1"><h3>Install Lead Agent on your ${IS_IOS ? "iPhone" : "phone"}</h3><p class="muted small" style="margin:4px 0 0">${steps}</p></div>${how}${where === "home" ? `<button class="iconbtn" type="button" data-action="install-hide" aria-label="Hide">${ico("x",18)}</button>` : ""}</div></div>`;
+}
+function openInstallHelp(){
+  $("#sheetBody").innerHTML = `<div class="spread"><h2>Add to your iPhone</h2><button class="iconbtn" data-action="close-sheet" aria-label="Close">${ico("x",20)}</button></div>
+    <p class="muted small" style="margin:6px 0 14px">iPhones don't show an Install button. It takes four taps in ${IOS_OTHER ? "your browser" : "Safari"}, once.</p>
+    <ol class="ios-steps">${iosSteps().map(s => `<li>${s}</li>`).join("")}</ol>
+    ${IOS_INAPP ? "" : `<div class="ios-arrow ${IOS_OTHER ? "top" : ""}" aria-hidden="true">${SHARE_SVG}<span>Share is ${IOS_OTHER ? "up here" : "down here"}</span></div>`}
+    <button class="btn ghost block" style="margin-top:14px" data-action="close-sheet">Got it</button>`;
+  delete $("#sheet").dataset.id; $("#sheet").classList.add("open"); $("#scrim").classList.add("open"); sheetShown();
 }
 async function doInstall(){ if (!INSTALL_EVT) return; INSTALL_EVT.prompt(); const r = await INSTALL_EVT.userChoice.catch(() => null); INSTALL_EVT = null; if (r && r.outcome === "accepted") store.set("installHide", true); refreshCurrent(); if (TAB === "settings") loadSettings(); }
 
@@ -1838,6 +1869,7 @@ document.addEventListener("click", async ev => {
   if (a === "test-alert"){ const r = await run(() => api("/api/test_alert", {})); if (r){ toast("Test alert sent → " + r.channels.join(", ")); setTimeout(pollAlerts, 400); } return; }
   if (a === "enable-notifs") return enableNotifs();
   if (a === "install") return doInstall();
+  if (a === "install-help") return openInstallHelp();
   if (a === "install-hide"){ store.set("installHide", true); return loadHome(); }
   if (a === "palette"){ setPalette(t.dataset.p); return toast("Look updated "); }
   if (a === "theme"){ setPalette(document.documentElement.dataset.palette === "day" ? "night" : "day"); return; }
@@ -1907,7 +1939,8 @@ async function boot(){
   setPalette(store.get("theme","night"));
   guilloche($("#pageBand svg.gl"));
   if (MOCK && MOCK.banner){ const b = $("#demoBanner"); b.innerHTML = MOCK.banner; b.classList.remove("hide"); }
-  if (MOCK && "serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+  if (MOCK && "serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).then(r => { SWREG = r; }).catch(() => {});
+  checkUpdate();
   if (!MOCK && "serviceWorker" in navigator){
     navigator.serviceWorker.register("/sw.js").then(r => SWREG = r).catch(() => {});
     navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.open) handleUrl(new URL(e.data.open, location.href)); });
@@ -1927,6 +1960,37 @@ async function boot(){
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") pollAlerts(); });
   pollAlerts();
 }
+/* ================= automatic updates =================
+   Installed apps update themselves: the app checks the live page now and then (on open, when you come back to it,
+   and every 15 minutes). If it changed, the new service worker is fetched and the app reloads, unless you're busy
+   (a search running, a sheet open or typing), in which case it waits and offers an Update button. */
+let PAGE_HASH = null, UPDATE_READY = false, UPDATING = false;
+const hashOf = async t => { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].slice(0, 12).map(x => x.toString(16).padStart(2, "0")).join(""); };
+async function livePage(){ const r = await fetch(location.pathname + "?u=" + Date.now(), {cache:"no-store", credentials:"same-origin"}); if (!r.ok) throw new Error(r.status); return hashOf(await r.text()); }
+function busyNow(){ const el = document.activeElement;
+  return $("#sheet").classList.contains("open") || !!(el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && el.value) || !!(MOCK && MOCK.busy && MOCK.busy()); }
+async function applyUpdate(){
+  if (UPDATING) return; UPDATING = true;
+  try { const reg = await navigator.serviceWorker?.getRegistration(); if (reg){ await reg.update().catch(() => {});
+      const w = reg.installing || reg.waiting; if (w) await new Promise(res => { const t = setTimeout(res, 4000); navigator.serviceWorker.addEventListener("controllerchange", () => { clearTimeout(t); res(); }, {once:true}); w.postMessage && w.postMessage("skip"); }); } } catch(e){}
+  try { sessionStorage.setItem("la_updated", "1"); } catch(e){}
+  location.reload();
+}
+async function checkUpdate(){
+  if (!navigator.onLine || UPDATING || location.protocol !== "https:") return;
+  let h; try { h = await livePage(); } catch(e){ return; }
+  if (PAGE_HASH === null){ PAGE_HASH = h; return; }
+  if (h === PAGE_HASH) return;
+  UPDATE_READY = true;
+  if (!busyNow()) return applyUpdate();
+  toast("A new version of Lead Agent is ready", "info", "It updates by itself when you're done, or tap Update", {label:"Update", fn:applyUpdate});
+}
+setInterval(() => { if (document.visibilityState === "visible") checkUpdate(); }, 15 * 60 * 1000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkUpdate(); });
+addEventListener("online", checkUpdate);
+/* an update found while you were busy goes in as soon as you aren't */
+setInterval(() => { if (UPDATE_READY && !UPDATING && document.visibilityState === "visible" && !busyNow()) applyUpdate(); }, 5000);
+try { if (sessionStorage.getItem("la_updated")){ sessionStorage.removeItem("la_updated"); setTimeout(() => toast("Lead Agent updated", "ok", "You're on the newest version"), 1200); } } catch(e){}
 function handleUrl(u){
   let tab = u.searchParams.get("tab"); const st = u.searchParams.get("status"), lead = u.searchParams.get("lead");
   if (tab === "leads") tab = "clients";
