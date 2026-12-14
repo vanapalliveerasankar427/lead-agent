@@ -639,11 +639,44 @@ const fresh = () => ({leads:[], msgs:{}, chat:{}, enq:{}, alerts:[], nextId:1, n
 const keyU = () => KEY + ":" + (uid() || "none");
 let S = (uid() && ls.get(keyU(), null)) || fresh(), FORGOT_EMAIL = "", LOADED = false;
 let pushT = null, pushing = false, pushAgain = false;
+/* Two devices (phone + laptop) can change the same account. Never let one copy wipe the other:
+   merge them lead by lead (matched on the Google place id), keeping the most recently changed version of each. */
+const MAX_ALERTS = 200;
+function merge(a, b){
+  if (!b || !b.settings) return a; if (!a || !a.settings) return b;
+  const [base, other] = (a.savedAt || 0) >= (b.savedAt || 0) ? [a, b] : [b, a];
+  const out = JSON.parse(JSON.stringify(base)); out.msgs = out.msgs || {}; out.chat = out.chat || {}; out.enq = out.enq || {}; out.alerts = out.alerts || [];
+  const byPlace = new Map(out.leads.map(l => [l.place_id || ("id:" + l.id), l]));
+  const used = new Set(out.leads.map(l => l.id)); let next = Math.max(out.nextId || 1, other.nextId || 1, ...out.leads.map(l => l.id + 1), 1);
+  const copyExtras = (fromId, toId) => { ["msgs","chat","enq"].forEach(k => { if (other[k] && other[k][fromId] !== undefined) out[k][toId] = JSON.parse(JSON.stringify(other[k][fromId])); else delete out[k][toId]; }); };
+  (other.leads || []).forEach(ol => {
+    const mine = byPlace.get(ol.place_id || ("id:" + ol.id));
+    if (mine){ if ((ol.t || 0) > (mine.t || 0)){ const id = mine.id; Object.keys(mine).forEach(k => delete mine[k]); Object.assign(mine, JSON.parse(JSON.stringify(ol)), {id}); copyExtras(ol.id, id); } return; }
+    const nl = JSON.parse(JSON.stringify(ol)); if (used.has(nl.id)) nl.id = next++; used.add(nl.id); next = Math.max(next, nl.id + 1);
+    copyExtras(ol.id, nl.id); out.leads.push(nl); byPlace.set(nl.place_id || ("id:" + nl.id), nl);
+  });
+  out.nextId = next;
+  const seen = new Set(out.alerts.map(x => x.created_at + "|" + x.title + "|" + x.body)); let na = Math.max(out.nextAlert || 1, other.nextAlert || 1, ...out.alerts.map(x => x.id + 1), 1);
+  (other.alerts || []).forEach(x => { const k = x.created_at + "|" + x.title + "|" + x.body; if (seen.has(k)) return; seen.add(k); out.alerts.push({...x, id:na++}); });
+  out.alerts.sort((p, q) => String(q.created_at).localeCompare(String(p.created_at)) || q.id - p.id); out.alerts = out.alerts.slice(0, MAX_ALERTS); out.nextAlert = na;
+  if (other.sentDay && other.sentDay === out.sentDay) out.sentToday = Math.max(out.sentToday || 0, other.sentToday || 0);
+  out.savedAt = Math.max(a.savedAt || 0, b.savedAt || 0);
+  return out;
+}
+const busy = () => (typeof bulk !== "undefined" && bulk.running);
 async function pushNow(){ if (!uid()) return; if (pushing){ pushAgain = true; return; } pushing = true;
-  try { await SB.push(S); } catch(e){ console.warn("sync failed", e.message); } finally { pushing = false; if (pushAgain){ pushAgain = false; pushNow(); } } }
-const save = () => { if (!uid()) return; S.savedAt = Date.now(); ls.set(keyU(), S); clearTimeout(pushT); pushT = setTimeout(pushNow, 1500); };
+  try {
+    const remote = await SB.pull().catch(() => undefined);
+    if (remote && remote.settings && (remote.savedAt || 0) > (S.savedAt || 0) - 1){
+      const m = merge(S, remote); m.savedAt = Date.now();
+      if (!busy()){ S = m; ls.set(keyU(), S); await SB.push(S); } else { await SB.push(m); }   // while a search is writing to S, only upload the merged copy
+    } else await SB.push(S);
+  } catch(e){ console.warn("sync failed", e.message); } finally { pushing = false; if (pushAgain){ pushAgain = false; pushNow(); } } }
+const save = () => { if (!uid()) return; S.savedAt = Date.now(); if (S.alerts.length > MAX_ALERTS) S.alerts.length = MAX_ALERTS; ls.set(keyU(), S); clearTimeout(pushT); pushT = setTimeout(pushNow, 1500); };
 async function loadUser(){ S = ls.get(keyU(), null) || fresh();
-  try { const remote = await SB.pull(); if (remote && remote.settings && (!S.savedAt || (remote.savedAt || 0) >= S.savedAt)){ S = remote; ls.set(keyU(), S); } else if (S.savedAt) pushNow(); } catch(e){ console.warn("load failed", e.message); }
+  try { const remote = await SB.pull(); if (remote && remote.settings){ const m = merge(S, remote); const changed = JSON.stringify(m) !== JSON.stringify(remote); S = m; ls.set(keyU(), S); if (changed) pushNow(); } else if (S.savedAt) pushNow(); } catch(e){ console.warn("load failed", e.message); }
+  if (S.bulk && S.bulk.running){ S.bulk.running = false; S.bulk.paused = true; S.bulk.current = ""; }   // the app was closed mid-search: offer Resume
+  bulk = S.bulk || {running:false};
   const u = userOf();
   /* old builds gave every new account Veera's name and portfolio: give other people their own */
   if (u && S.settings.OWNER_NAME === "Veera" && !/veera/i.test(u.name + " " + u.email)){ S.settings.OWNER_NAME = u.name; if (S.settings.OWNER_PORTFOLIO === "https://veerasankar.com") S.settings.OWNER_PORTFOLIO = ""; S.leads.forEach(l => { if (l.status === "drafted") l.draft_message = draft(l); }); }
@@ -735,12 +768,14 @@ function draft(l){
 
 /* ---------- reply bot (port of agent.py) ---------- */
 const TE = /[ఀ-౿]/;
-const STOP=["stop","unsubscribe","block","dont message","don't message","spam","మెసేజ్ చేయొద్దు"];
-const NO=["no","nope","not interested","vaddu","vadhu","avasaram ledu","వద్దు","వద్దండి","అవసరం లేదు","ఆసక్తి లేదు","already have"];
+const STOP=["stop","unsubscribe","block","dont message","don't message","do not message","dont call","don't call","do not call","dont contact","don't contact","do not contact","spam","మెసేజ్ చేయొద్దు","కాల్ చేయొద్దు"];
+const NO=["no","nope","not interested","not now","no need","not needed","dont need","don't need","do not need","dont want","don't want","vaddu","vadhu","avasaram ledu","వద్దు","వద్దండి","అవసరం లేదు","ఆసక్తి లేదు","already have","have a website","వెబ్‌సైట్ ఉంది","వెబ్సైట్ ఉంది"];
 const YES=["yes","yess","yeah","ya","ok","okay","sure","interested","haa","ha","avunu","sare","kavali","details","please","అవును","సరే","కావాలి","ఓకే","చెప్పండి"];
 const PRICE=["price","cost","charge","rate","how much","budget","entha","enta","ఎంత","ధర","ఖర్చు"];
 const has = (t, ws) => { t = t.toLowerCase(); const tok = new Set(t.match(/[a-z']+/g) || []); return ws.some(w => (TE.test(w) || w.includes(" ")) ? t.includes(w) : tok.has(w)); };
-function classify(t){ if (has(t,STOP)) return "stop"; if (has(t,NO)) return (has(t,YES) && !has(t,["not interested","వద్దు"])) ? "yes" : "no"; if (has(t,PRICE)) return "price"; if (has(t,YES)) return "yes"; return "unclear"; }
+/* "no" wins over soft words like "ok" or "please"; a price question or a clear yes ("yes", "interested", "kavali") still counts */
+const STRONG_YES = ["yes","yess","yeah","interested","kavali","avunu","అవును","కావాలి"];
+function classify(t){ if (has(t,STOP)) return "stop"; if (has(t,NO)){ if (has(t,["not interested","not now","no need","dont need","don't need","do not need","వద్దు","అవసరం లేదు"])) return "no"; if (has(t,PRICE)) return "price"; return has(t,STRONG_YES) ? "yes" : "no"; } if (has(t,PRICE)) return "price"; if (has(t,YES)) return "yes"; return "unclear"; }
 const EN = ["yes","send","details","please","interested","price","how","what","thanks","not","the","much","website","need","want","call","who","is","this","me"];
 const langOf = (t, fb) => { if (TE.test(t)) return "te"; const w = t.toLowerCase().match(/[a-z]+/g) || []; return (w.some(x => EN.includes(x)) && !w.some(x => ["avunu","sare","kavali","entha","vaddu"].includes(x))) ? "en" : fb; };
 const NEEDS = {clinic:["అపాయింట్‌మెంట్ బుకింగ్, డాక్టర్ వివరాలు, ట్రీట్మెంట్లు, గ్యాలరీ","appointment booking, doctor details, treatments, gallery"],hotel:["రూమ్ ఫోటోలు, ధరలు, ఆన్‌లైన్ బుకింగ్","room photos, tariffs, online booking, location map"],restaurant:["మెనూ, ఫోటోలు, ఆన్‌లైన్ ఆర్డర్","menu, photos, online ordering, table booking"],default:["సర్వీసులు, ఫోటోలు, WhatsApp బటన్","services, photos, contact form, WhatsApp button"]};
@@ -819,9 +854,28 @@ const fakeReply = () => {};
 async function api(path, body){
   await new Promise(r => setTimeout(r, 60));
   const [p, qs] = path.split("?"); const q = Object.fromEntries(new URLSearchParams(qs || "")); const b = body || {};
-  const out = await route(p, q, b, body !== undefined); save(); return JSON.parse(JSON.stringify(out));
+  const out = await route(p, q, b, body !== undefined);
+  if (body !== undefined && b.id != null){ const l = S.leads.find(x => x.id === +b.id); if (l) l.t = Date.now(); }   // marks which copy of a lead is newest, for merging devices
+  save(); return JSON.parse(JSON.stringify(out));
 }
 const dayKey = () => now().slice(0, 10);
+const bulkView = () => { const {combos, ...v} = bulk; return {...v, log:(bulk.log || []).slice(-12)}; };
+async function runBulk(){
+  const job = bulk, near = job.near || null;
+  while (job.running && job.done < job.total){
+    const [c, a] = job.combos[job.done];
+    job.current = near ? `${c} near you` : `${c} in ${a}, ${job.city}`;
+    try { const r = await searchOne(c, a, job.city, job.per, near); job.found += r.found; job.new_leads += r.new_leads; job.skipped_has_website += r.skipped_has_website; job.skipped_far += r.skipped_far || 0; if (r.new_leads) job.log.push(`${t()}  ${c} · ${a}: +${r.new_leads} new`); }
+    catch(e){ job.errors++; job.log.push(`${t()}  ${c} · ${a}: ${e.message}`);
+      if (/key|refused|internet/i.test(e.message)){ job.running = false; job.paused = true; job.current = ""; job.log.push(`${t()}  Paused. Fix the problem, then tap Resume.`); save(); return; } }
+    if (bulk !== job) return;   // logged out or a new search replaced this one
+    job.done++; job.log = job.log.slice(-30); save();
+  }
+  if (bulk !== job || !job.running) return;
+  job.running = false; job.paused = false; job.current = ""; job.finished_at = now(); job.log.push(`${t()}  Finished. Messages written for ${job.new_leads} new leads.`);
+  S.alerts.unshift({id:S.nextAlert++, kind:"system", title:"Search finished", body:`${job.new_leads} new leads in ${job.city} (${job.skipped_has_website} skipped: already have a website)`, lead_id:null, created_at:now()}); ntfy("Search finished", S.alerts[0].body);
+  save();
+}
 async function route(p, q, b, post){
   if (S.sentDay !== dayKey()){ S.sentDay = dayKey(); S.sentToday = 0; }
   if (p === "/api/me"){ if (uid()) await SB.token(); if (uid() && !LOADED) await loadUser(); const u = userOf(); return {ok:!!u, user:u, needs_setup:false, signup_open:true, code_required:false, demo_mode:false}; }
@@ -832,11 +886,11 @@ async function route(p, q, b, post){
       if (!SB.keep(j)) throw new Error(`Check your email (${email}) and tap the link to confirm your account, then log in.`); }
     else { try { await SB.signIn(email, b.password); } catch(e){ throw new Error(/confirm/i.test(e.message) || e.code === "email_not_confirmed" ? "Please confirm your email first. Check your inbox for the link." : /invalid/i.test(e.message) ? "Email or password is wrong" : e.message); } }
     await loadUser(); if (b.name) S.settings.OWNER_NAME = b.name; return {ok:true, user:userOf()}; }
-  if (p === "/api/logout"){ clearTimeout(pushT); await pushNow(); await SB.signOut(); S = fresh(); return {ok:true}; }
+  if (p === "/api/logout"){ bulk.running = false; clearTimeout(pushT); await pushNow(); await SB.signOut(); S = fresh(); bulk = {running:false}; LOADED = false; return {ok:true}; }
   if (p === "/api/password"){ const u = userOf(); if (!u) throw new Error("Please log in again");
     if (!b.new || b.new.length < 8) throw new Error("New password must be at least 8 characters");
     try { await SB.signIn(u.email, b.old || ""); } catch(e){ throw new Error("Current password is wrong"); }
-    await SB.setPassword(b.new); await SB.signOut(); S = fresh(); return {ok:true}; }
+    bulk.running = false; clearTimeout(pushT); await pushNow(); await SB.setPassword(b.new); await SB.signOut(); S = fresh(); bulk = {running:false}; LOADED = false; return {ok:true}; }
   if (p === "/api/forgot"){ const email = (b.email || "").trim().toLowerCase(); await SB.recover(email); FORGOT_EMAIL = email; return {ok:true, sent:true, resend_in:60, digits:6}; }
   if (p === "/api/forgot/verify"){ try { await SB.verifyRecovery(FORGOT_EMAIL || b.email, (b.code || "").trim()); } catch(e){ throw new Error("That code isn't right or has expired. Tap Resend for a new one"); } return {ok:true, token:"sb-session"}; }
   if (p === "/api/reset/check"){ const u = userOf(); return u ? {ok:true, email:u.email} : {ok:false}; }
@@ -874,31 +928,26 @@ async function route(p, q, b, post){
     const s = {...S.settings}; ["GOOGLE_PLACES_API_KEY","WHATSAPP_TOKEN","WHATSAPP_APP_SECRET","ANTHROPIC_API_KEY","VAPI_API_KEY","VAPI_WEBHOOK_SECRET","TELEGRAM_BOT_TOKEN","SMTP_PASS"].forEach(k => s[k] = {set:!!S.settings[k]}); return s;
   }
   if (p === "/api/bulk/estimate"){ const n = (b.categories || []).length * (b.near ? 1 : (b.areas || []).length); return {searches:n, google_requests:n * Math.ceil((b.per_search || 20) / 20), max_results:n * (b.per_search || 20)}; }
-  if (p === "/api/bulk/status") return {...bulk, log:(bulk.log || []).slice(-12)};
+  if (p === "/api/bulk/status") return bulkView();
   if (p === "/api/bulk/start"){
     const near = b.near || null;
     if (near){ b.areas = ["near you"]; b.city = `${near.radius_km} km around you`; }
     if (!b.categories?.length || !b.areas?.length) throw new Error("Pick at least one category and one area.");
     if (bulk.running) throw new Error("A bulk search is already running.");
     const combos = b.areas.flatMap(a => b.categories.map(c => [c, a]));
-    bulk = {running:true, city:b.city, total:combos.length, done:0, found:0, new_leads:0, skipped_has_website:0, skipped_far:0, errors:0, current:"", log:[], finished_at:null};
-    if (!cfg("GOOGLE_PLACES_API_KEY")){ bulk.running = false; throw new Error("Add your Google API key in Settings first. Without it the app can't find real businesses."); }
+    if (!cfg("GOOGLE_PLACES_API_KEY")) throw new Error("Add your Google API key in Settings first. Without it the app can't find real businesses.");
     const per = Math.max(1, Math.min(60, +b.per_search || 20));
-    (async () => {
-      for (const [c, a] of combos){
-        if (!bulk.running) break;
-        bulk.current = near ? `${c} near you` : `${c} in ${a}, ${bulk.city}`;
-        try { const r = await searchOne(c, a, bulk.city, per, near); bulk.found += r.found; bulk.new_leads += r.new_leads; bulk.skipped_has_website += r.skipped_has_website; bulk.skipped_far += r.skipped_far || 0; if (r.new_leads) bulk.log.push(`${t()}  ${c} · ${a}: +${r.new_leads} new`); }
-        catch(e){ bulk.errors++; bulk.log.push(`${t()}  ${c} · ${a}: ${e.message}`); if (/key|refused/i.test(e.message)){ bulk.running = false; break; } }
-        bulk.done++; save();
-      }
-      if (bulk.running || bulk.done >= bulk.total){ bulk.running = false; bulk.current = ""; bulk.finished_at = now(); bulk.log.push(`${t()}  Finished. Messages written for ${bulk.new_leads} new leads.`);
-        S.alerts.unshift({id:S.nextAlert++, kind:"system", title:"Search finished", body:`${bulk.new_leads} new leads in ${bulk.city} (${bulk.skipped_has_website} skipped: already have a website)`, lead_id:null, created_at:now()}); ntfy("Search finished", S.alerts[0].body); }
-      save();
-    })();
-    return {...bulk};
+    /* the job lives in your saved data, so if the app is closed mid-search it can be resumed where it stopped */
+    bulk = S.bulk = {running:true, paused:false, city:b.city, combos, per, near, total:combos.length, done:0, found:0, new_leads:0, skipped_has_website:0, skipped_far:0, errors:0, current:"", log:[], finished_at:null};
+    runBulk();
+    return bulkView();
   }
-  if (p === "/api/bulk/cancel"){ if (bulk.running){ bulk.running = false; bulk.finished_at = now(); bulk.log.push(`${t()}  Stopped by you.`); } return {ok:true}; }
+  if (p === "/api/bulk/resume"){
+    if (bulk.running) throw new Error("A search is already running.");
+    if (!bulk.paused || !bulk.combos || bulk.done >= bulk.total) throw new Error("Nothing to resume. Start a new search.");
+    bulk.running = true; bulk.paused = false; bulk.log.push(`${t()}  Resumed.`); runBulk(); return bulkView();
+  }
+  if (p === "/api/bulk/cancel"){ if (bulk.running || bulk.paused){ bulk.running = false; bulk.paused = false; bulk.finished_at = now(); bulk.log.push(`${t()}  Stopped by you.`); } return {ok:true}; }
   if (p === "/api/campaign/status") return {...camp, log:(camp.log || []).slice(-12), remaining:(camp.queue || []).length, sent_today:S.sentToday, daily_limit:+cfg("DAILY_SEND_LIMIT"), ...quality(), eligible:eligible(q.category, +q.min_score || 0).length, api:false};
   if (p === "/api/campaign/start") throw new Error("Automatic sending needs the WhatsApp Business API on a server. For now use Quick send: it opens WhatsApp with the message ready, one business at a time.");
   if (p === "/api/campaign/pause"){ camp.running = false; camp.paused_reason = "Paused by you."; return route("/api/campaign/status", {}, {}, false); }
@@ -993,7 +1042,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const store = {get(k,d){try{const v=localStorage.getItem("la_"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("la_"+k,JSON.stringify(v))}catch(e){}}};
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let STATS = {}, PRESETS = {cities:{},categories:[],lead_categories:[]}, TAB = "home", LEAD_STATUS = "drafted", SWREG = null, LOGGED_IN = true, SEND_MODE = "quick";
-const sel = {cats:new Set(store.get("cats",["clinics","dental clinic","hotels","restaurants"])), city:store.get("city","Hyderabad"), all:store.get("allAreas",true), areas:new Set(store.get("areas",[]))};
+const sel = {cats:new Set(store.get("cats",["clinics","dental clinic","hotels","restaurants"])), city:store.get("city","Hyderabad"), all:store.get("allAreas",false), areas:new Set(store.get("areas",[]))};
 const EMOJI = {"clinics":"","dental clinic":"","skin clinic":"","physiotherapy":"","diagnostic centre":"","hospital":"","hotels":"","restaurants":"","cafe":"","bakery":"","gym":"","beauty salon":"","play school":"","coaching centre":"","interior designer":"","real estate agent":"","car service":"","boutique":""};
 const emojiFor = c => { c = String(c||"").toLowerCase(); for (const k in EMOJI) if (c.includes(k.replace(/s$/,""))) return EMOJI[k]; if (/hotel|lodg|resort|inn/.test(c)) return ""; if (/restaur|food|mess|biryani/.test(c)) return ""; if (/clinic|doctor|medical|physio|pediatric/.test(c)) return ""; return ""; };
 const STATUS = {drafted:"Ready",contacted:"Messaged",replied:"Replied",interested:"Interested",not_interested:"Not interested",do_not_contact:"Said STOP",won:"Won",skipped:"Skipped",new:"New"};
@@ -1109,10 +1158,10 @@ function renderForgot(err, email){
   if (FORGOT_SENT) return renderOtp(err);
   let body;
   if (ME.reset_email || MOCK) body = `<form id="forgotForm"><label for="fEmail">Email</label><input id="fEmail" name="email" type="email" autocomplete="email" required value="${esc(email||"")}" placeholder="you@example.com">
-      ${err ? `<div class="err">${esc(err)}</div>` : ""}<div style="height:16px"></div><button class="btn brand block big">Send code</button></form><div style="height:8px"></div>${back}`;
+      ${err ? `<div class="err">${esc(err)}</div>` : ""}<div style="height:16px"></div><button class="btn brand block big">Send reset link</button></form><div style="height:8px"></div>${back}`;
   else body = `<p style="margin:0 0 8px">Ask the admin of this app for a reset link. They can make one in <b>Settings → Accounts</b> and send it to you on WhatsApp.</p>
       <p class="muted small" style="margin:0 0 16px">If you are the admin, run <code>python server.py reset-link your@email</code> on the server. To let people reset by email themselves, set MAIL_HOST, MAIL_USER, MAIL_PASS and PUBLIC_URL.</p>${back}`;
-  $("#auth").innerHTML = `<div class="band"><h1>Reset your password</h1><div class="sub">We'll email you a 6-digit code</div></div><div class="card">${body}</div>`;
+  $("#auth").innerHTML = `<div class="band"><h1>Reset your password</h1><div class="sub">We'll email you a link to choose a new password</div></div><div class="card">${body}</div>`;
 }
 function maskEmail(e){ const [u, d] = String(e).split("@"); return d ? `${u.slice(0, 2)}${"•".repeat(Math.max(1, Math.min(6, u.length - 2)))}@${d}` : e; }
 function renderOtp(err){
@@ -1207,7 +1256,7 @@ async function loadHome(){
     const s = STATS, messaged = s.contacted + s.replied + s.interested + s.not_interested + s.do_not_contact + (s.won||0);
     const replied = s.replied + s.interested + s.not_interested + s.do_not_contact + (s.won||0);
     const notifOK = (s.notify||[]).length > 1 || (!MOCK && "Notification" in window && Notification.permission === "granted");
-    const steps = [[s.places, "Connect Google", "So the app can find businesses", "settings", "google"], [!!(s.owner && s.portfolio), "Add your name and work link", "They go into every message you send", "settings", "basic"], [notifOK, "Turn on phone alerts", "Free ntfy app: a buzz when someone is interested", "settings", "notify"]];
+    const steps = [[s.places, "Connect Google", "So the app can find businesses", "settings", "google"], [!!s.owner, "Add your name", "It goes into every message you send. A work link is optional", "settings", "basic"], [notifOK, "Turn on phone alerts", "Free ntfy app: a buzz when someone is interested", "settings", "notify"]];
     const done = steps.filter(x => x[0]).length;
     const hot = await api("/api/leads?status=interested&limit=5");
     const al = await api("/api/alerts?limit=6");
@@ -1299,7 +1348,7 @@ async function loadFind(){
   await run(async () => {
     if (!PRESETS.categories.length) PRESETS = await api("/api/presets");
     const b = await api("/api/bulk/status");
-    if (b.running || (b.finished_at && store.get("showBulkResult", false))) return renderBulk(b);
+    if (b.running || b.paused || (b.finished_at && store.get("showBulkResult", false))) return renderBulk(b);
     renderFindForm();
   });
 }
@@ -1331,7 +1380,7 @@ function locCard(){
   if (LOC_TAB === "area"){
     const names = Object.keys(coords).sort((x, y) => x.localeCompare(y));
     panel = `<label for="locPick">Area in Hyderabad</label><select id="locPick" aria-label="Area in Hyderabad"><option value="">Choose an area…</option>${names.map(a => `<option value="${esc(a)}" ${src === "area" && MY_LOC.area === a ? "selected" : ""}>${esc(a)}</option>`).join("")}</select>
-      <p class="muted small" style="margin:8px 2px 0">We search around the centre of that area. For your exact spot, use GPS or a pin.</p>`;
+      <p class="muted small" style="margin:8px 2px 0">We search around the centre of that area. For your exact spot, or a city other than Hyderabad, use GPS or a pin.</p>`;
   } else if (LOC_TAB === "pin"){
     panel = `<ol class="locsteps"><li>Open <b>Google Maps</b> and long-press your exact spot.</li><li>Copy the numbers it shows, like <code>17.44861, 78.39083</code>, or tap Share and copy the link.</li><li>Paste here and tap Set.</li></ol>
       <form data-form="pin" class="row" style="flex-wrap:nowrap"><input name="pin" placeholder="17.44861, 78.39083 or a Maps link" inputmode="text" autocomplete="off" required aria-label="Google Maps pin"><button class="btn brand">Set</button></form>`;
@@ -1409,6 +1458,19 @@ async function estimate(){
   const e = await run(() => api("/api/bulk/estimate", {categories:[...sel.cats], areas:chosenAreas(), per_search:20}));
   if (e && $("#estimate")) $("#estimate").innerHTML = e.searches ? `<b style="color:var(--ink)">${sel.cats.size} types × ${chosenAreas().length} areas</b> → up to <b style="color:var(--ink)">${e.max_results.toLocaleString("en-IN")}</b> businesses · ${e.google_requests} Google searches` : "Pick at least one business type and area";
 }
+/* Google charges per search: ask before a big one */
+async function costOk(body){
+  const e = await run(() => api("/api/bulk/estimate", body)); if (!e) return false;
+  if (e.google_requests <= 40) return true;
+  return confirm(`This makes about ${e.google_requests} Google searches, which uses up your Google free credit quickly and may cost money after it. Start anyway?\n\nTip: pick fewer areas or business types.`);
+}
+/* keep the screen on while a search runs, so the phone doesn't sleep and stop it */
+let WAKE = null;
+async function wakeLock(on){
+  try { if (on && !WAKE && navigator.wakeLock && document.visibilityState === "visible"){ WAKE = await navigator.wakeLock.request("screen"); WAKE.addEventListener("release", () => { WAKE = null; }); }
+    else if (!on && WAKE){ const w = WAKE; WAKE = null; await w.release(); } } catch(e){}
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && LOGGED_IN) api("/api/bulk/status").then(s => { if (s && s.running) wakeLock(true); }).catch(() => {}); });
 function renderBulk(b){
   const pct = b.total ? b.done / b.total : 0, C = 2 * Math.PI * 50;
   if (!$("#bulkView")){
@@ -1418,14 +1480,15 @@ function renderBulk(b){
       <div class="feed" id="bvFeed"></div></div></div>`;
     stagger($("#bulkView"));
   }
-  $("#bvTitle").textContent = b.running ? `Searching ${b.city}…` : "Search finished";
-  $("#bvBtn").innerHTML = b.running ? `<button class="btn danger sm" data-action="bulk-cancel">Stop</button>` : `<button class="btn ghost sm" data-action="bulk-new">New search</button>`;
-  $("#bvNow").textContent = b.running ? (b.current ? `Now: ${b.current}` : "Starting…") : `Found ${b.new_leads} new ${b.new_leads === 1 ? "business" : "businesses"}. Their messages are ready.${b.skipped_far ? ` ${b.skipped_far} ${b.skipped_far === 1 ? "was" : "were"} farther than your distance and skipped.` : ""}`;
+  wakeLock(!!b.running);
+  $("#bvTitle").textContent = b.running ? `Searching ${b.city}…` : b.paused ? "Search paused" : "Search finished";
+  $("#bvBtn").innerHTML = b.running ? `<button class="btn danger sm" data-action="bulk-cancel">Stop</button>` : b.paused ? `<span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn brand sm" data-action="bulk-resume">Resume</button><button class="btn ghost sm" data-action="bulk-cancel">Stop</button></span>` : `<button class="btn ghost sm" data-action="bulk-new">New search</button>`;
+  $("#bvNow").textContent = b.running ? (b.current ? `Now: ${b.current}. Keep the app open.` : "Starting…") : b.paused ? `Stopped after ${b.done} of ${b.total} searches (the app was closed, or Google refused). Tap Resume to carry on.` : `Found ${b.new_leads} new ${b.new_leads === 1 ? "business" : "businesses"}. Their messages are ready.${b.skipped_far ? ` ${b.skipped_far} ${b.skipped_far === 1 ? "was" : "were"} farther than your distance and skipped.` : ""}`;
   $("#bvRing").style.strokeDashoffset = C * (1 - pct);
   $("#bvPct").textContent = Math.round(pct*100) + "%";
   $("#bvNew").textContent = b.new_leads; $("#bvSkip").textContent = b.skipped_has_website; $("#bvDone").textContent = `${b.done}/${b.total}`;
   $("#bvFeed").innerHTML = (b.log||[]).slice(-6).reverse().map(x => `<div>${esc(x.replace(/^\S+\s+/,""))}</div>`).join("");
-  if (!b.running && !$("#bvSend")){ const d = document.createElement("div"); d.id = "bvSend"; d.innerHTML = `<button class="btn brand block big" data-tab="send">Send messages →</button>`; $("#bulkView").appendChild(d); confetti(); }
+  if (!b.running && !b.paused && !$("#bvSend")){ const d = document.createElement("div"); d.id = "bvSend"; d.innerHTML = `<button class="btn brand block big" data-tab="send">Send messages →</button>`; $("#bulkView").appendChild(d); confetti(); }
   clearTimeout(BULK_POLL);
   if (b.running && TAB === "find") BULK_POLL = setTimeout(async () => { const n = await run(() => api("/api/bulk/status")); if (n) renderBulk(n); }, MOCK ? 600 : 2500);
 }
@@ -1516,7 +1579,8 @@ async function renderCampaign(first){
 
 /* ================= clients ================= */
 let SEARCH_T = null, LEAD_CONTACT = "", LEAD_DIST = "", LAST_LIST = [], LEAD_WA = store.get("leadWa", "with");
-async function loadClients(){
+let SHOWN = 300;
+async function loadClients(keepShown){
   await run(async () => {
     await loadStats();
     const tabs = [["drafted","Ready",STATS.drafted],["contacted","Messaged",STATS.contacted],["replied","Replied",STATS.replied],["interested","Interested",STATS.interested],["","All",STATS.total],["not_interested","Not interested",STATS.not_interested],["do_not_contact","Said STOP",STATS.do_not_contact],["skipped","Skipped",STATS.skipped||0],["won","Won",STATS.won||0]];
@@ -1542,11 +1606,10 @@ async function loadClients(){
       if (LEAD_DIST) leads = leads.filter(l => l._d != null && l._d <= +LEAD_DIST);
       leads.sort((a, b) => (a._d ?? 1e9) - (b._d ?? 1e9));
     } else $("#distChips").innerHTML = `<button class="chip" data-tab="find" data-findnear="1">${ico("pin",16)} Set your location to see distances</button>`;
-    leads = leads.slice(0, 300);
-    LAST_LIST = leads;
+    LAST_LIST = leads; if (!keepShown) SHOWN = 300; const total = leads.length; leads = leads.slice(0, SHOWN);
     const list = $("#leadList");
     list.className = "anim";
-    list.innerHTML = (leads.length ? `<div class="spread" style="margin-bottom:6px"><span class="muted small">${leads.length} ${leads.length === 1 ? "business" : "businesses"}</span><button class="btn ghost sm" data-action="copy-list">${ico("copy",16)} Copy numbers</button></div>` + leads.map(leadRow).join("") : `<div class="empty"><span class="e">${ico("clients",24)}</span>${$("#leadSearch").value.trim() ? "No one matches that search." : "Nobody here yet."}</div>`);
+    list.innerHTML = (leads.length ? `<div class="spread" style="margin-bottom:6px"><span class="muted small">${total} ${total === 1 ? "business" : "businesses"}${total > leads.length ? ` · showing ${leads.length}` : ""}</span><button class="btn ghost sm" data-action="copy-list">${ico("copy",16)} Copy numbers</button></div>` + leads.map(leadRow).join("") + (total > leads.length ? `<button class="btn ghost block" style="margin-top:10px" data-action="show-more">Show ${Math.min(300, total - leads.length)} more</button>` : "") : `<div class="empty"><span class="e">${ico("clients",24)}</span>${$("#leadSearch").value.trim() ? "No one matches that search." : "Nobody here yet."}</div>`);
     stagger(list);
   });
 }
@@ -1739,16 +1802,19 @@ document.addEventListener("click", async ev => {
   if (a === "near-start"){
     if (!MY_LOC) return toast("Set your location first");
     if (!sel.cats.size) return toast("Pick a business type");
+    if (!(await costOk({categories:[...sel.cats], near:true, per_search:60}))) return;
     const b = await run(() => api("/api/bulk/start", {categories:[...sel.cats], per_search:60, near:{lat:MY_LOC.lat, lng:MY_LOC.lng, radius_km:RADIUS}}));
     if (b){ store.set("showBulkResult", true); toast("Searching near you", "info"); renderBulk(b); } return;
   }
   if (t.dataset.distChip !== undefined){ LEAD_DIST = t.dataset.distChip; return loadClients(); }
   if (a === "bulk-start"){
     if (!sel.cats.size || !chosenAreas().length) return toast("Pick a business type and an area");
+    if (!(await costOk({categories:[...sel.cats], areas:chosenAreas(), per_search:20}))) return;
     const b = await run(() => api("/api/bulk/start", {city:sel.city, categories:[...sel.cats], areas:chosenAreas(), per_search:20}));
-    if (b){ store.set("showBulkResult", true); toast("Searching", "info", "You can leave this screen. We'll tell you when it's done"); renderBulk(b); } return;
+    if (b){ store.set("showBulkResult", true); toast("Searching", "info", "Keep Lead Agent open until it finishes. If it closes, tap Resume"); renderBulk(b); } return;
   }
-  if (a === "bulk-cancel"){ await run(() => api("/api/bulk/cancel", {})); return toast("Stopping", "info"); }
+  if (a === "bulk-cancel"){ await run(() => api("/api/bulk/cancel", {})); wakeLock(false); toast("Stopping", "info"); const n = await run(() => api("/api/bulk/status")); if (n) renderBulk(n); return; }
+  if (a === "bulk-resume"){ const b = await run(() => api("/api/bulk/resume", {})); if (b){ toast("Resumed", "info", "Keep Lead Agent open until it finishes"); renderBulk(b); } return; }
   if (a === "bulk-new"){ store.set("showBulkResult", false); return renderFindForm(); }
   if (a === "demo"){ const r = await run(() => api("/api/demo", {})); if (r){ toast(`${r.added} sample businesses added`); LEAD_STATUS = "drafted"; go("clients"); } return; }
   if (a === "save-draft"){ await run(() => api("/api/save_draft", {id, message:$("#draftTxt").value})); return toast("Saved "); }
@@ -1763,6 +1829,7 @@ document.addEventListener("click", async ev => {
   if (a === "call-yes"){ $("#callYes").classList.toggle("hide"); return; }
   if (a === "call-res"){ const c = $("#scard"); if (c){ c.classList.add(t.dataset.res === "not_interested" ? "out" : "skip"); await new Promise(r => setTimeout(r, REDUCED ? 0 : 380)); }
     await run(() => api("/api/call_result", {id, result:t.dataset.res})); toast({not_interested:"Noted. Next call ",no_answer:"No answer. It comes back later",callback:"OK, it comes back later"}[t.dataset.res]); return renderCall(false); }
+  if (a === "show-more"){ SHOWN += 300; return loadClients(true); }
   if (a === "copy-list"){ const txt = LAST_LIST.map(l => [l.name, showPh(l) || "-", l.phone_type === "mobile" ? "mobile" : l.phone_type === "landline" ? "landline" : "no phone", l.email || "", l.area || ""].filter((x,i)=>i<3||x).join(" | ")).join("\n");
     return navigator.clipboard.writeText(txt).then(() => toast(`Copied ${LAST_LIST.length} contacts `), () => toast("Couldn't copy here", "error", "Your browser blocked the clipboard. Try again from the app's own link.")); }
   if (a === "quick-skip") return swipe("skip", id, "/api/skip");
@@ -1850,6 +1917,7 @@ async function boot(){
   if (hp.get("access_token") && window.LA_SB){ try { const u = await window.LA_SB.call("/auth/v1/user", {headers:window.LA_SB.hdr(hp.get("access_token"))}); window.LA_SB.keep({access_token:hp.get("access_token"), refresh_token:hp.get("refresh_token"), expires_in:+hp.get("expires_in") || 3600, user:u}); recovery = hp.get("type") === "recovery"; } catch(e){} history.replaceState(null, "", location.pathname); }
   else if (hp.get("error_description")){ toast(hp.get("error_description"), "error"); history.replaceState(null, "", location.pathname); }
   ME = await fetchMe();
+  if (MOCK){ const bn = $("#demoBanner"); bn.innerHTML = MOCK.banner; bn.classList.toggle("hide", !MOCK.banner || !ME.ok); }   // the banner depends on the account's saved key, known only after loading it
   if (recovery) return openReset("sb-session");
   const rt = new URL(location.href).searchParams.get("reset");
   if (rt) return openReset(rt);

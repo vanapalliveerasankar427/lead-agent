@@ -10,4 +10,8 @@ Finds local businesses that have no website (Google Places), writes a WhatsApp m
 
 Only real businesses from Google are shown, with their real phone numbers. Messages are sent by you through WhatsApp (one tap opens WhatsApp with the message ready).
 
-Data is saved in your browser. Automatic WhatsApp sending, AI calls, email password reset and shared multi-user accounts need the server version.
+Accounts and data are stored in Supabase (one private row per user, protected by row-level security), with a copy in the browser for speed. If you use the app on two devices, their changes are merged lead by lead.
+
+Searches run inside the app: keep it open until a search finishes. If it closes mid-search, open Find and tap **Resume**. Big searches (more than 40 Google requests) ask before starting, because Google charges per request.
+
+Automatic WhatsApp sending, the automatic reply bot and AI calls need the server version.
