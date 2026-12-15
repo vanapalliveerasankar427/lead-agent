@@ -862,7 +862,7 @@ const eligible = (cat, min) => sorted(S.leads.filter(l => l.status === "drafted"
 function stats(){
   const st = ["new","drafted","contacted","replied","interested","not_interested","do_not_contact","won","skipped"], o = {};
   st.forEach(s => o[s] = S.leads.filter(l => l.status === s).length);
-  return {...o, total:S.leads.length, sent_today:S.sentToday, daily_limit:+cfg("DAILY_SEND_LIMIT"), whatsapp_api:false, voice:false, places:!!cfg("GOOGLE_PLACES_API_KEY"), ai:false,
+  return {...o, ready:eligible("", 0).length, total:S.leads.length, sent_today:S.sentToday, daily_limit:+cfg("DAILY_SEND_LIMIT"), whatsapp_api:false, voice:false, places:!!cfg("GOOGLE_PLACES_API_KEY"), ai:false,
     owner:cfg("OWNER_NAME"), portfolio:cfg("OWNER_PORTFOLIO"), notify:["app", ...(cfg("NTFY_TOPIC") ? ["ntfy"] : [])], send_interval:cfg("SEND_INTERVAL_SECONDS"), bulk_running:!!bulk.running, campaign_running:!!camp.running};
 }
 function canContact(l){
@@ -1289,7 +1289,7 @@ async function loadHome(){
     const al = await api("/api/alerts?limit=6");
     let hero;
     if (s.interested) hero = `<div class="hero hotbg"><svg class="gl" aria-hidden="true"></svg><div class="k">${s.interested} interested</div><h2>${s.interested === 1 ? "<em>1 business</em> wants a website. Call them" : `<em>${s.interested} businesses</em> want a website. Call them`}</h2><button class="btn" data-goto="clients" data-status="interested">See who →</button></div>`;
-    else if (s.drafted) hero = `<div class="hero"><svg class="gl" aria-hidden="true"></svg><div class="k">Next step</div><h2><em>${s.drafted.toLocaleString("en-IN")} businesses</em> are ready for your message</h2><button class="btn" data-tab="send">Start sending →</button></div>`;
+    else if (s.ready ?? s.drafted) { const n = s.ready ?? s.drafted; hero = `<div class="hero"><svg class="gl" aria-hidden="true"></svg><div class="k">Next step</div><h2><em>${n.toLocaleString("en-IN")} ${n === 1 ? "business" : "businesses"}</em> ${n === 1 ? "is" : "are"} ready for your message</h2><button class="btn" data-tab="send">Start sending →</button></div>`; }
     else if (s.total) hero = `<div class="hero"><svg class="gl" aria-hidden="true"></svg><div class="k">All sent</div><h2>Waiting for replies. Find more businesses meanwhile?</h2><button class="btn" data-tab="find">Find more →</button></div>`;
     else hero = `<div class="hero"><svg class="gl" aria-hidden="true"></svg><div class="k">Step 1</div><h2>Find businesses with <em>no website</em> near you</h2><button class="btn" data-tab="find">Find businesses →</button></div>`;
     const job = (s.bulk_running || s.campaign_running) ? `<div class="card"><div class="spread"><h3>${s.bulk_running ? "Finding businesses…" : "Sending messages…"}</h3><button class="btn ghost sm" data-tab="${s.bulk_running ? "find" : "send"}">Open</button></div><div class="bar"><i id="jobBar" style="width:5%"></i></div></div>` : "";
@@ -1929,7 +1929,11 @@ document.addEventListener("submit", async ev => {
     const r = await run(() => api("/api/search", {category:$("#sCat").value, area:$("#sArea").value, max:60}));
     btn.disabled = false; btn.textContent = "Search";
     if (r){ toast(`${r.new_leads} new businesses found`); LEAD_STATUS = "drafted"; go("clients"); } return; }
-  if (f.id === "settingsForm"){ const data = Object.fromEntries(new FormData(f)); if (await run(() => api("/api/settings", data))){ toast("Saved "); OPEN_SECTION = ""; loadSettings(); if (MOCK){ const bn = $("#demoBanner"); bn.innerHTML = MOCK.banner; bn.classList.toggle("hide", !MOCK.banner); } loadStats().catch(()=>{}); } return; }
+  if (f.id === "settingsForm"){ const data = Object.fromEntries(new FormData(f));
+    if (data.OWNER_PORTFOLIO){ let u = data.OWNER_PORTFOLIO.trim(); if (u && !/^https?:\/\//i.test(u)) u = "https://" + u;
+      if (u && !/^https?:\/\/[^\s/.]+\.[^\s]{2,}$/i.test(u)) { toast("That website link doesn't look right. Example: https://your-site.com", "error"); return; }
+      data.OWNER_PORTFOLIO = u; }
+    if (await run(() => api("/api/settings", data))){ toast("Saved "); OPEN_SECTION = ""; loadSettings(); if (MOCK){ const bn = $("#demoBanner"); bn.innerHTML = MOCK.banner; bn.classList.toggle("hide", !MOCK.banner); } loadStats().catch(()=>{}); } return; }
   if (f.dataset.form === "sim") return simulate(+f.dataset.id, $("#simTxt").value);
   if (f.dataset.form === "pin"){ const p = parsePin(new FormData(f).get("pin")); if (!p) return toast("Couldn't read that pin", "error", "Paste numbers like 17.44861, 78.39083"); return setLoc({...p, src:"pin", label:"Pinned location", at:Date.now()}); }
   if (f.dataset.form === "contact"){ const data = Object.fromEntries(new FormData(f)); data.id = +f.dataset.id; if (await run(() => api("/api/contact", data))){ toast("Contact saved "); openLead(data.id); } return; }
