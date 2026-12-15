@@ -14,7 +14,17 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Lead Agent</title>
+<title>Lead Agent · Find shops without a website</title>
+<meta name="description" content="Lead Agent finds clinics, hotels, gyms and shops near you that have no website, writes a WhatsApp message for each, and tells you who is interested. Built for website makers in India.">
+<link rel="canonical" href="https://leadagentindia.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lead Agent">
+<meta property="og:title" content="Lead Agent · Find shops without a website">
+<meta property="og:description" content="Find local businesses with no website, message them on WhatsApp, and track who is interested.">
+<meta property="og:url" content="https://leadagentindia.com/">
+<meta property="og:image" content="https://leadagentindia.com/icons/icon-512.png?v=23">
+<meta name="twitter:card" content="summary">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -271,6 +281,10 @@ nav.tabs button.on i{background:var(--tile-2);color:var(--c-txt)}
 .skel{height:56px;border-radius:10px;margin:8px 0;background:var(--tile-2)}
 .confetti{display:none}
 /* auth */
+.la-back{display:inline-block;margin:0 0 10px;font-size:14px}
+.la-agree{margin-top:12px;text-align:center}.la-agree a{color:inherit;text-decoration:underline}
+.la-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;max-width:960px;margin:34px auto 8px;padding:16px 4px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line,rgba(127,127,127,.2));font-size:13px;opacity:.75}
+.la-foot nav{display:flex;gap:16px}.la-foot a{color:inherit;text-decoration:none}.la-foot a:hover{text-decoration:underline}
 .auth{max-width:420px;margin:6vh auto 0}
 .auth .seg{margin-top:4px}
 .err{padding:12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--bad) 40%,transparent);background:var(--bad-soft);font-size:14px;margin-top:12px}
@@ -401,6 +415,7 @@ html[data-sec=intro] #demoBanner,html[data-sec=login] #demoBanner{display:none!i
 .ix h1{font:400 clamp(44px,10vw,82px)/.95 "Instrument Serif",Georgia,serif;letter-spacing:-.02em;margin:18px 0 18px}
 .ix h1 i{color:var(--c-txt);font-style:italic}
 .ix h1 span{font:800 .62em/1 var(--sans);letter-spacing:-.04em;background:linear-gradient(90deg,#f6dc9f,#c99a45);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-palette=day] .ix h1 span{background:linear-gradient(90deg,#9c7a2e,#6f5418);-webkit-background-clip:text;background-clip:text}
 .ix-copy p{color:var(--mut);font-size:17px;line-height:1.6;max-width:32em}
 .ix-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .ix-btn{min-height:54px;padding:0 24px;border-radius:999px;font:700 16px var(--sans);border:1px solid var(--line-2);background:transparent;color:var(--ink);cursor:pointer;transition:transform .15s,box-shadow .2s}
@@ -568,6 +583,7 @@ body.sheet-open{overflow:hidden}
     </div>
     <p class="ix-fine">You need your own Google API key to search. Lead Agent never sends a message without your tap.</p>
     <div id="ixInstall" style="max-width:560px;margin:18px auto 0"></div>
+    <footer class="la-foot"><span>© <span id="laYear"></span> Lead Agent · a Pro Apps product</span><nav><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="mailto:support.proapps@gmail.com">Contact</a></nav></footer>
   </div></section>
 
   <section data-view="login"><div class="auth" id="auth"></div></section>
@@ -1138,8 +1154,8 @@ function go(tab, fromPop){
 }
 let ME = {};
 let AUTH_MODE = "login";
-function showIntro(me){ LOGGED_IN = false; if (me) ME = me; go("intro"); const ii = $("#ixInstall"); if (ii) ii.innerHTML = installCard("intro");
-  const pick = mode => { store.set("introSeen", true); AUTH_MODE = mode; showLogin(); };
+function showIntro(me){ LOGGED_IN = false; const yy = $("#laYear"); if (yy) yy.textContent = new Date().getFullYear(); if (me) ME = me; go("intro"); const ii = $("#ixInstall"); if (ii) ii.innerHTML = installCard("intro");
+  const pick = mode => { store.set("introSeen", true); AUTH_MODE = mode; try { history.pushState({auth:mode}, "", location.pathname + "?auth=" + mode); } catch(e){} showLogin(); };
   $("#ixStart").onclick = () => pick("signup"); $("#ixLogin").onclick = () => pick("login"); }
 function showLogin(me){ LOGGED_IN = false; if (me) ME = me; AUTH_MODE = ME.needs_setup ? "signup" : AUTH_MODE; go("login"); renderAuth(); }
 let RESET_TOKEN = "", RESET_EMAIL = "", FORGOT_SENT = null;
@@ -1150,7 +1166,7 @@ function renderAuth(err){
   if (AUTH_MODE === "reset") return renderReset(err);
   const head = setup ? ["Create your admin account", "You're the first person here. This account will manage the app."]
     : AUTH_MODE === "signup" ? ["Create your account", "Find local businesses that need a website"] : ["Log in", "See your businesses and their replies"];
-  $("#auth").innerHTML = `<div class="band"><h1>${head[0]}</h1><div class="sub">${head[1]}</div></div>
+  $("#auth").innerHTML = `${setup ? "" : `<button type="button" class="linkbtn la-back" data-auth="intro">← Back to home</button>`}<div class="band"><h1>${head[0]}</h1><div class="sub">${head[1]}</div></div>
     <div class="card">${!setup && canSign ? `<div class="seg"><button type="button" data-auth="login" class="${AUTH_MODE==="login"?"on":""}">Log in</button><button type="button" data-auth="signup" class="${AUTH_MODE==="signup"?"on":""}">Create account</button></div>` : ""}
       <form id="authForm">
         ${AUTH_MODE === "signup" ? `<label for="aName">Your name</label><input id="aName" name="name" autocomplete="name" placeholder="e.g. Ravi Kumar" value="${esc(keep.name)}">` : ""}
@@ -1160,7 +1176,8 @@ function renderAuth(err){
         ${AUTH_MODE === "signup" && ME.code_required ? `<label for="aCode">Invite code</label><input id="aCode" name="code" required placeholder="Ask the admin">` : ""}
         ${err ? `<div class="err">${esc(err)}</div>` : ""}
         <div style="height:16px"></div><button class="btn brand block big">${AUTH_MODE === "signup" ? "Create account" : "Log in"}</button>
-      </form>${!canSign && !setup ? `<p class="muted small" style="margin-top:12px">New accounts are closed. Ask the admin to invite you.</p>` : ""}</div>`;
+      </form>${!canSign && !setup ? `<p class="muted small" style="margin-top:12px">New accounts are closed. Ask the admin to invite you.</p>` : ""}
+      ${AUTH_MODE === "signup" ? `<p class="muted small la-agree">By creating an account you agree to the <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</p>` : ""}</div>`;
 }
 let OTP_T = null, OTP_LEFT = 0, OTP_DIGITS = 6;
 function renderForgot(err, email){
@@ -1699,6 +1716,7 @@ addEventListener("popstate", e => {
   if (BACK_PENDING){ BACK_PENDING = false; if (GO_AFTER_BACK){ const t = GO_AFTER_BACK; GO_AFTER_BACK = null; go(t); } return; }
   if ($("#sheet").classList.contains("open")) return closeSheet(true, true);
   const st = e.state || {}; if (LOGGED_IN && st.tab && st.tab !== TAB) go(st.tab, true);
+  else if (!LOGGED_IN && TAB === "login" && !st.auth) showIntro();
 });
 function refreshCurrent(){ if (TAB==="home") loadHome(); else if (TAB==="clients") loadClients(); else if (TAB==="send" && SEND_MODE==="quick") renderQuick(true).catch(()=>{}); else if (TAB==="send" && SEND_MODE==="call") renderCall(true).catch(()=>{}); }
 
@@ -1713,7 +1731,10 @@ const SETTINGS_UI = [
 ];
 let OPEN_SECTION = "basic";
 const PALETTES = [["night","Dark",["#121315","#f1ede4","#d4af6a"],"#121315"],["day","Light",["#f6f3ec","#201c14","#9c7a2e"],"#f6f3ec"]];
-function setPalette(p){ const x = PALETTES.find(q => q[0] === p) || PALETTES[0]; document.documentElement.dataset.palette = x[0]; store.set("theme", x[0]); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = x[3]; $$(".swatch").forEach(b => b.classList.toggle("on", b.dataset.p === x[0])); }
+function setPalette(p){ const x = PALETTES.find(q => q[0] === p) || PALETTES[0]; document.documentElement.dataset.palette = x[0]; store.set("theme", x[0]); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = x[3]; $$(".swatch").forEach(b => b.classList.toggle("on", b.dataset.p === x[0]));
+  const tb = document.querySelector('[data-action=theme]'); if (tb){ const day = x[0] === "day";
+    tb.querySelector("svg").innerHTML = day ? '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>' : '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>';
+    tb.setAttribute("aria-label", day ? "Switch to dark" : "Switch to light"); } }
 async function loadSettings(){
   const s = await run(() => api("/api/settings")); if (!s) return;
   const origin = MOCK ? "https://your-app-link" : location.origin;
@@ -1811,7 +1832,7 @@ document.addEventListener("click", async ev => {
   if (sl){ ev.preventDefault(); ev.stopPropagation();
     return toast("Sample business", "info", {wa:"With a real business this opens WhatsApp with your message ready", tel:"With a real business this opens your phone dialer", mail:"With a real business this opens your email app with the message ready", web:"With a real business this opens their page"}[sl.dataset.sample] || ""); }
   const wt = ev.target.closest("[data-wa-tab]"); if (wt){ LEAD_WA = wt.dataset.waTab; store.set("leadWa", LEAD_WA); LEAD_CONTACT = ""; return loadClients(); }
-  const au = ev.target.closest("[data-auth]"); if (au){ AUTH_MODE = au.dataset.auth; FORGOT_SENT = null; return renderAuth(); }
+  const au = ev.target.closest("[data-auth]"); if (au){ if (au.dataset.auth === "intro"){ if (history.state && history.state.auth) history.back(); else showIntro(); return; } AUTH_MODE = au.dataset.auth; FORGOT_SENT = null; return renderAuth(); }
   const lt = ev.target.closest("[data-loctab]"); if (lt){ LOC_TAB = lt.dataset.loctab; store.set("locTab", LOC_TAB); return renderFindForm(); }
   const t = ev.target.closest("[data-tab],[data-goto],[data-lead],[data-action],[data-cat],[data-area],[data-status-chip],[data-contact-chip],[data-dist-chip],[data-mode],[data-fmode],[data-radius]");
   if (!t) return;
@@ -1949,6 +1970,7 @@ async function boot(){
   const hp = new URLSearchParams(location.hash.slice(1)); let recovery = false;
   if (hp.get("access_token") && window.LA_SB){ try { const u = await window.LA_SB.call("/auth/v1/user", {headers:window.LA_SB.hdr(hp.get("access_token"))}); window.LA_SB.keep({access_token:hp.get("access_token"), refresh_token:hp.get("refresh_token"), expires_in:+hp.get("expires_in") || 3600, user:u}); recovery = hp.get("type") === "recovery"; } catch(e){} history.replaceState(null, "", location.pathname); }
   else if (hp.get("error_description")){ toast(hp.get("error_description"), "error"); history.replaceState(null, "", location.pathname); }
+  { const am = new URLSearchParams(location.search).get("auth"); if (am === "signup" || am === "login") AUTH_MODE = am; }
   ME = await fetchMe();
   if (MOCK){ const bn = $("#demoBanner"); bn.innerHTML = MOCK.banner; bn.classList.toggle("hide", !MOCK.banner || !ME.ok); }   // the banner depends on the account's saved key, known only after loading it
   if (recovery) return openReset("sb-session");
@@ -2196,7 +2218,7 @@ form button[data-pwm-gate]:disabled{opacity:.5;cursor:not-allowed;filter:saturat
     const anchor = row || field; anchor.parentNode.insertBefore(sug, anchor);
     const meter = document.createElement("div"); meter.className = "pwm-meter"; meter.setAttribute("aria-live","polite");
     meter.innerHTML = `<div class="pwm-row"><span>Password strength</span><b>—</b></div><div class="pwm-bar"><i></i><i></i><i></i><i></i></div>
-      <div class="pwm-crack">${I.clock}<span>Use 12+ characters with a mix of everything.</span></div>
+      <div class="pwm-crack">${I.clock}<span>8 is the minimum. 12+ with a mix is strongest.</span></div>
       <ul class="pwm-list"><li>${"<i>"+I.tick+"</i>"}12+ characters</li><li><i>${I.tick}</i>Upper & lowercase</li><li><i>${I.tick}</i>A number</li><li><i>${I.tick}</i>A symbol</li></ul><div class="pwm-note"></div>`;
     anchor.after(meter);
     // 3D lock at the top of a sign-up / reset card
@@ -2215,7 +2237,7 @@ form button[data-pwm-gate]:disabled{opacity:.5;cursor:not-allowed;filter:saturat
       lis.forEach((li, i) => li.classList.toggle("ok", c[i]));
       segs.forEach((g, i) => g.classList.toggle("on", !!p && i < Math.max(1, s)));
       lab.textContent = p ? LABELS[s] : "—"; lab.style.color = p ? col : "";
-      crack.innerHTML = p ? `Time to crack · <b>${crackTime(bits)}</b>` : "Use 12+ characters with a mix of everything.";
+      crack.innerHTML = p ? `Time to crack · <b>${crackTime(bits)}</b>` : "8 is the minimum. 12+ with a mix is strongest.";
       note.textContent = !p ? "" : p.length < 8 ? `${8 - p.length} more character${8 - p.length === 1 ? "" : "s"} needed` : s < 2 ? "Add a number, a symbol or a capital letter" : "";
       if (gate) gate.disabled = s < 2;
       if (lock){ if (p) lock.dataset.s = s; else delete lock.dataset.s; const closed = !!p && s >= 3; lock.classList.toggle("closed", closed); if (closed && !wasClosed && navigator.vibrate) try { navigator.vibrate(12); } catch(e){} wasClosed = closed; }
