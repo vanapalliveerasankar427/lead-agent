@@ -1409,7 +1409,7 @@ function locCard(){
     panel = `<label for="locPick">Area in Hyderabad</label><select id="locPick" aria-label="Area in Hyderabad"><option value="">Choose an area…</option>${names.map(a => `<option value="${esc(a)}" ${src === "area" && MY_LOC.area === a ? "selected" : ""}>${esc(a)}</option>`).join("")}</select>
       <p class="muted small" style="margin:8px 2px 0">We search around the centre of that area. For your exact spot, or a city other than Hyderabad, use GPS or a pin.</p>`;
   } else if (LOC_TAB === "pin"){
-    panel = `<ol class="locsteps"><li>Open <b>Google Maps</b> and long-press your exact spot.</li><li>Copy the numbers it shows, like <code>17.44861, 78.39083</code>, or tap Share and copy the link.</li><li>Paste here and tap Set.</li></ol>
+    panel = `<ol class="locsteps"><li>Open <b>Google Maps</b> and long-press your exact spot.</li><li>Copy the numbers it shows at the top, like <code>17.44861, 78.39083</code>. (Share links like maps.app.goo.gl don't carry the numbers, so copy the numbers instead.)</li><li>Paste here and tap Set.</li></ol>
       <form data-form="pin" class="row" style="flex-wrap:nowrap"><input name="pin" placeholder="17.44861, 78.39083 or a Maps link" inputmode="text" autocomplete="off" required aria-label="Google Maps pin"><button class="btn brand">Set</button></form>`;
   } else {
     panel = `<button class="btn brand block big" data-action="locate">${ico("target",20)} ${src === "gps" ? "Update my location" : "Use my location"}</button>
@@ -1935,7 +1935,7 @@ document.addEventListener("submit", async ev => {
       data.OWNER_PORTFOLIO = u; }
     if (await run(() => api("/api/settings", data))){ toast("Saved "); OPEN_SECTION = ""; loadSettings(); if (MOCK){ const bn = $("#demoBanner"); bn.innerHTML = MOCK.banner; bn.classList.toggle("hide", !MOCK.banner); } loadStats().catch(()=>{}); } return; }
   if (f.dataset.form === "sim") return simulate(+f.dataset.id, $("#simTxt").value);
-  if (f.dataset.form === "pin"){ const p = parsePin(new FormData(f).get("pin")); if (!p) return toast("Couldn't read that pin", "error", "Paste numbers like 17.44861, 78.39083"); return setLoc({...p, src:"pin", label:"Pinned location", at:Date.now()}); }
+  if (f.dataset.form === "pin"){ const p = parsePin(new FormData(f).get("pin")); if (!p) return toast("Couldn't read that pin", "error", /goo\.gl|maps\.app/i.test(new FormData(f).get("pin") || "") ? "Short share links can't be read. In Google Maps, long-press the spot and copy the numbers." : "Paste numbers like 17.44861, 78.39083"); return setLoc({...p, src:"pin", label:"Pinned location", at:Date.now()}); }
   if (f.dataset.form === "contact"){ const data = Object.fromEntries(new FormData(f)); data.id = +f.dataset.id; if (await run(() => api("/api/contact", data))){ toast("Contact saved "); openLead(data.id); } return; }
   if (f.dataset.form === "callyes"){ const data = Object.fromEntries(new FormData(f)); data.id = +f.dataset.id; data.result = "interested"; if (await run(() => api("/api/call_result", data))){ toast("Saved as interested "); confetti(); renderCall(false); } return; }
   if (f.dataset.form === "manual"){ const data = Object.fromEntries(new FormData(f)); data.id = +f.dataset.id; if (await run(() => api("/api/manual_interest", data))){ toast("Marked interested "); confetti(); closeSheet(); } }
